@@ -1,16 +1,25 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){var S=["en","pt","es"],c=null;try{c=localStorage.getItem('atlas_lang')}catch(e){}if(S.indexOf(c)<0){c=null;var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var i=0;i<n.length&&!c;i++){var q=String(n[i]).toLowerCase().split('-')[0];if(S.indexOf(q)>=0)c=q;}}if(c&&c!=='en')location.replace(c+location.search+location.hash);})();</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atlas do Mundo</title>
+<title>Atlas of the World</title>
+<link rel="alternate" hreflang="en" href="https://atlasoftheworld.org/en">
+<link rel="alternate" hreflang="pt-BR" href="https://atlasoftheworld.org/pt">
+<link rel="alternate" hreflang="es" href="https://atlasoftheworld.org/es">
+<link rel="alternate" hreflang="x-default" href="https://atlasoftheworld.org/">
+<link rel="canonical" href="https://atlasoftheworld.org/">
+<meta property="og:url" content="https://atlasoftheworld.org/en">
+<meta property="og:locale" content="en">
 <link rel="icon" href="data:,">
-<meta property="og:title" content="Atlas do Mundo">
+<meta property="og:title" content="Atlas of the World">
 <meta property="og:type" content="website">
-<meta property="og:description" content="O mundo em dados, com fonte e ano: economia, comércio por produto, população, energia, riscos, transportes e turismo em mapas interativos.">
-<meta property="og:image" content="og.png">
+<meta property="og:description" content="The world in data, with source and year: economy, trade by product, population, energy, risks, transport and tourism in interactive maps.">
+<meta property="og:image" content="https://atlasoftheworld.org/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Atlas do Mundo: mapas com dados de fontes oficiais sobre economia, população, política, energia, comércio, transportes, turismo e cultura, cada um com fonte e ano.">
+<meta name="description" content="Atlas of the World: maps with data from official sources on economy, population, politics, energy, trade, transport, tourism and culture, each with source and year.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -442,7 +451,7 @@ body.lgopen #legend .lgx{display:block}
 #imgAct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}#imgMsg{font-size:12.5px;color:var(--ink2)}
 #ola{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;width:min(440px,calc(100% - 24px));padding:18px 20px}
 #ola h3{font-family:Cinzel,Georgia,serif;color:var(--gold2);letter-spacing:.08em;margin-bottom:8px}#ola p,#ola li{font-size:14px;line-height:1.5;color:var(--ink2)}#ola ul{margin:8px 0 14px 18px}
-@media (min-width:761px){ body:not(.mw760) #chips{display:grid;grid-template-columns:repeat(2,max-content);column-gap:6px;row-gap:4px;align-items:center} body:not(.mw760) #legend{max-height:calc(calc(100vh / var(--fz)) - 430px)} }
+@media (min-width:761px){ body:not(.mw760) #chips{display:grid;grid-template-columns:repeat(3,max-content);column-gap:6px;row-gap:4px;align-items:center} body:not(.mw760) #legend{max-height:calc(calc(100vh / var(--fz)) - 430px)} }
 @media (max-width:760px){#timeline.frozen #yearBig,#timeline.frozen #play{visibility:hidden}}
 body.mw760 #timeline.frozen #yearBig,body.mw760 #timeline.frozen #play{visibility:hidden}
 /* v0.41 */
@@ -483,10 +492,17 @@ body.mw760 #chips{top:auto!important} body.mw760 #tools{top:auto;bottom:calc(100
 .flag{height:22px;width:auto;border-radius:3px;vertical-align:-3px;margin-right:10px;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
 .flag.sm{height:12px;margin-right:6px;vertical-align:-1px;border-radius:2px}
 #stHead h2 .flag{height:26px;vertical-align:-4px}
+#langBtn svg{opacity:.85;flex:none}
+#langMenu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;gap:2px;padding:8px;min-width:170px;z-index:30}
+#langMenu.open{display:flex}
+#langMenu .chip{background:none;border:0;box-shadow:none;justify-content:flex-start;padding:9px 10px;font-size:13.500px;border-radius:9px;backdrop-filter:none;text-decoration:none}
+#langMenu .chip:hover,#langMenu .chip.on{background:rgba(255,240,210,.08)}
+@media (max-width:760px){ #langMenu{top:auto;bottom:calc(100% + 6px)} }
+body.mw760 #langMenu{top:auto;bottom:calc(100% + 6px)}
 </style>
 </head>
 <body>
-<div id="boot"><b>ATLAS DO MUNDO</b><span>carregando o mapa…</span></div>
+<div id="boot"><b>ATLAS OF THE WORLD</b><span>carregando o mapa…</span></div>
 
 <div id="space"></div>
 <div id="map"></div>
@@ -494,7 +510,7 @@ body.mw760 #chips{top:auto!important} body.mw760 #tools{top:auto;bottom:calc(100
 <div id="vignette"></div>
 
 <div id="top">
-  <div id="brand" class="panel"><h1>ATLAS DO MUNDO</h1><small>O mundo em dados, com fonte e ano</small><div id="proto">v0.49 · dados observados e projeções oficiais</div></div>
+  <div id="brand" class="panel"><h1>ATLAS OF THE WORLD</h1><small>The world in data, with source and year</small><div id="proto">v0.49 · observed data and official projections</div></div>
   <div id="modes" class="panel"></div>
   <div id="right" class="panel">
     <div class="seg" id="scen" style="display:none"></div>
@@ -503,12 +519,12 @@ body.mw760 #chips{top:auto!important} body.mw760 #tools{top:auto;bottom:calc(100
 </div>
 
 <div id="chips">
-  <button class="chip panel" data-k="cities"><i></i>Cidades</button>
-  <button class="chip panel on" data-k="labels"><i></i>Nomes</button>
+  <button class="chip panel" data-k="cities"><i></i>Cities</button>
+  <button class="chip panel on" data-k="labels"><i></i>Names</button>
   <button class="chip panel" data-k="rank"><i></i>Ranking</button>
-  <button class="chip panel" id="statsBtn"><i style="background:#e3b75a"></i>Estatísticas do país</button>
-  <div id="fzc" class="panel" title="Tamanho do texto"><button data-fz="-1">A−</button><span id="fzv">100%</span><button data-fz="1">A+</button></div>
-  <button class="chip panel" id="aboutBtn"><i style="background:#8fe6dc"></i>Sobre os dados</button>
+  <button class="chip panel" id="statsBtn"><i style="background:#e3b75a"></i>Country statistics</button>
+  <div id="fzc" class="panel" title="Text size"><button data-fz="-1">A−</button><span id="fzv">100%</span><button data-fz="1">A+</button></div>
+  <button class="chip panel" id="aboutBtn"><i style="background:#8fe6dc"></i>About the data</button>
 </div>
 
 <div id="legend" class="panel"></div>
@@ -522,7 +538,7 @@ body.mw760 #chips{top:auto!important} body.mw760 #tools{top:auto;bottom:calc(100
 <div id="about"><div class="panel" id="aboutBox"></div></div>
 <div id="stats"><div class="panel" id="statsBox"></div></div>
 <div id="timeline" class="panel">
-  <button id="play" title="Reproduzir"><svg viewBox="0 0 24 24"><path id="playIco" d="M7 4l13 8-13 8z"/></svg></button>
+  <button id="play" title="Play"><svg viewBox="0 0 24 24"><path id="playIco" d="M7 4l13 8-13 8z"/></svg></button>
   <div id="yearBig">2025</div>
   <div id="track">
     <div id="evmarks"></div>
@@ -532,6 +548,7 @@ body.mw760 #chips{top:auto!important} body.mw760 #tools{top:auto;bottom:calc(100
 </div>
 
 <script src="deck.js"></script>
-<script src="atlas.js"></script>
+<script src="data.js"></script>
+<script src="app.en.js"></script>
 </body>
 </html>
