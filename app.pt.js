@@ -2589,4 +2589,17 @@ const _rankListCL = rankList;
 rankList = function(mode, unit){ if(unit==='c') return _rankListCL.apply(this, arguments); CL.raw++; try{ return _rankListCL.apply(this, arguments); } finally{ CL.raw--; } };
 for(const k in RKC) delete RKC[k];
 
+// ---------------- 31. produtos: seletor à vista na barra de abas; ida e volta entre dois países em arcos separados e de cores diferentes
+{ const pxOpts = () => { const D=PXD(), onlyQ= st.mode==='pxprod'; return D.g.map(([g,ks])=>{ const o=ks.filter(k=>D.p[k] && (!onlyQ || D.p[k].q)).map(k=>`<option value="${k}" ${k===st.pxk?'selected':''}>${D.p[k].n}</option>`).join(''); return o? `<optgroup label="${g}">${o}</optgroup>` : ''; }).join(''); };
+  const _drawModesPX = drawModes;
+  drawModes = function(){ _drawModesPX(); try{ if(!PXSIDE[st.mode] || !window.PRODP) return; const row=document.querySelector('#modes .mrow'); if(!row || row.querySelector('#pxTop')) return;
+      const w=document.createElement('label'); w.className='pxtop'; w.innerHTML=`<span>${'Produto'}</span><select id="pxTop">${pxOpts()}</select>`; row.insertBefore(w, row.firstChild); const s=w.querySelector('select'); s.onchange=()=>pxSet(s.value); }catch(e){} };
+  const _layersPX = layers;
+  layers = function(){ const L=_layersPX(); const i=L.findIndex(l=>l && l.id==='pxflows'); if(i<0) return L; const iso= st.sel&&R[st.sel]? R[st.sel].iso : null, G=[246,217,143,235], T=[95,208,197,235];
+    L[i]=L[i].clone({getTilt:16, getSourceColor:f=> !iso? G : f[0]===iso? G : T, getTargetColor:f=> !iso? T : f[0]===iso? G : T, updateTriggers:{getSourceColor:[st.sel], getTargetColor:[st.sel], getWidth:[st.pxk, st.sel]}}); return L; };
+  const _legendPX = legend;
+  legend = function(){ _legendPX(); try{ if(!PXSIDE[st.mode] || st.mode==='pxprod') return; const el=document.getElementById('legend'), b=el&&el.querySelector('.pxw'); if(!b || el.querySelector('.pxkey')) return;
+      b.insertAdjacentHTML('afterend', `<div class="pxkey"><span><i style="background:#f6d98f"></i>${'Para quem vende'}</span><span><i style="background:#5fd0c5"></i>${'De quem compra'}</span></div>`); }catch(e){} };
+  if(PXSIDE[st.mode]){ drawModes(); legend(); render(); } }
+
 loadChunk('base').catch(()=>{});
