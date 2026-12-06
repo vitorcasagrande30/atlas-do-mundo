@@ -1871,7 +1871,8 @@ spark = function(id){ const m=MODE(st.mode), t=tlOf(); if(!t || m.type==='cat') 
   return g+`<text x="${P}" y="${H-1}" fill="#8d8370" font-size="10">${a}</text><text x="${W-P}" y="${H-1}" fill="#8d8370" font-size="10" text-anchor="end">${b}</text></svg><div class="sleg">${obs.length>1? '<span><i style="background:#d8dfeb"></i>observado</span>':''}${b>cut? `<span><i style="background:#6fb6e0"></i>projeção oficial (${ofiSrc(st.mode)})</span>`:''}</div>`; };
 // resumo em texto: só o que as fontes oficiais dizem
 function resumo(id){ const r=R[id], iso=r.iso, c=CTRY[iso], o=SIM.base.regions[id], parts=[];
-  const p0=o.pop[0], p50=o.pop[5], p100=o.pop[NI]; if(p0&&p100){ const g=(p100/p0-1)*100; parts.push(`População: ${cf(p0)} em 2025. A ${r.sub&&iso==='BRA'?'projeção do IBGE e da ONU':'ONU'} aponta ${cf(p50)} em 2050 e ${cf(p100)} em 2100 (${g>=0?'+':'−'}${nf(Math.abs(g))}%)`+(o.age[0]!=null&&o.age[NI]!=null? `; os idosos vão de ${nf(o.age[0])}% para ${nf(o.age[NI])}%.` : '.')); }
+  let POP=o.pop, AGE=o.age; if(window.CLF===iso && CREG[iso] && CREG[iso].length>1){ const rs=CREG[iso].map(x=>SIM.base.regions[x.id]).filter(Boolean); POP=o.pop.map((_,i)=>rs.reduce((t,x)=>t+(x.pop[i]||0),0)); AGE=o.age.map((_,i)=>{ let t=0, w=0; rs.forEach(x=>{ if(x.age[i]!=null && x.pop[i]){ t+=x.age[i]*x.pop[i]; w+=x.pop[i]; } }); return w? t/w : null; }); }
+  const p0=POP[0], p50=POP[5], p100=POP[NI]; if(p0&&p100){ const g=(p100/p0-1)*100; parts.push(`População: ${cf(p0)} em 2025. A ${r.sub&&iso==='BRA'?'projeção do IBGE e da ONU':'ONU'} aponta ${cf(p50)} em 2050 e ${cf(p100)} em 2100 (${g>=0?'+':'−'}${nf(Math.abs(g))}%)`+(AGE[0]!=null&&AGE[NI]!=null? `; os idosos vão de ${nf(AGE[0])}% para ${nf(AGE[NI])}%.` : '.')); }
   const f=IMFC[iso]; if(f){ const g=(Math.pow(f[6],1/6)-1)*100; parts.push(`O FMI projeta ${g>=0?'crescimento de':'queda de'} ${nf(Math.abs(g),1)}% ao ano na renda por pessoa de 2026 a 2031${c&&c.fis&&c.fis.debt? ` e dívida pública de ${nf(c.fis.debt[0])}% para ${nf(c.fis.debt[6])}% do PIB` : ''}.`); }
   return parts.length? `<div class="resumo">${parts.join(' ')}</div>` : ''; }
 clsBlock = function(id){ const c=SIM.base.regions[id].cls[0];
@@ -2262,7 +2263,7 @@ setTimeout(tipFront, 0); setTimeout(tipFront, 1500);
 const _panel41 = panel;
 panel = function(){ _panel41(); if(st.tp || st.city || !st.sel) return; const r=R[st.sel]; if(!r || !r.sub || !uniform(r.iso)) return; const el=document.getElementById('region'), h=el.querySelector('.rh h2'); if(!h) return;
   const cn=DATA.names[r.iso]||r.iso; h.textContent=cn; const rh=el.querySelector('.rh'); if(rh && !el.querySelector('.natnote')) rh.insertAdjacentHTML('afterend', `<div class="natnote">${MODE(st.mode).label}: dado do país inteiro, igual em todos os estados e regiões. Você tocou em ${r.name}.</div>`);
-  const rs=el.querySelector('.resumo'); const P0='População:'; if(rs && rs.innerHTML.startsWith(P0)) rs.innerHTML='População de '+r.name+rs.innerHTML.slice(P0.length-1); };
+  const rs=el.querySelector('.resumo'); const P0='População:'; if(rs && window.CLF!==r.iso && rs.innerHTML.startsWith(P0)) rs.innerHTML='População de '+r.name+rs.innerHTML.slice(P0.length-1); };
 
 // ---------------- 18. gráfico da ficha com escala: valores no eixo, anos embaixo, pico fora da escala anotado
 const sparkNum = v => { const a=Math.abs(v); return a>=1e4? cf(v, a>=1e6? 1 : 0) : a>=100? nf(v) : a>=10? nf(v, v%1? 1 : 0) : nf(v, v%1? (a<1? 2 : 1) : 0); };
@@ -2327,7 +2328,7 @@ const BASICS=[['popt','População'],['pibt','PIB (dólares correntes)'],['pib',
 function basicsBlock(id){ const r=R[id], whole= !!r.sub && uniform(r.iso), c0=CTRY[r.iso], cp= whole&&c0&&c0.pop? c0.pop[0] : null, cg= whole? cval(r.iso,'pib','base',2025) : null, POP=()=> cp!=null? cp : val(id,'popabs','base',2025), GDP=()=> cg!=null? cg : val(id,'pib','base',2025);
   const cells=BASICS.map(([key,lab])=>{ let txt, yy, nat=false;
     if(key==='popt'){ const p=POP(); txt= p==null? '—' : p>=1e6? nf(p/1e6,1)+' mi' : nf(p/1e3)+' mil'; yy=2025; }
-    else if(key==='pibt'){ const k2= whole? (MAINREG[r.iso]||r).id : id, t= typeof HSER.pibtot==='function'? HSER.pibtot(k2, HYN) : null; txt= t==null? '—' : usdBig(t*1e6); const h=hGet(r.iso,'pibtot',HYN); yy= h? h[1] : ''; }
+    else if(key==='pibt'){ const hN= whole? hGet(r.iso,'pibtot',HYN) : null, t= whole? (hN? hN[0] : null) : (typeof HSER.pibtot==='function'? HSER.pibtot(id, HYN) : null); txt= t==null? '—' : usdBig(t*1e6); const h=hGet(r.iso,'pibtot',HYN); yy= h? h[1] : ''; }
     else { if(!MODE(key)) return ''; const y=nowYear(key), b= key==='pib'&&cg!=null? cg : val(id,key,'base',y); txt=fmtOf(key,b); yy= b==null? '' : (dataYear(id,key,y)||(TLR[key]? y : '')); nat= !!r.sub && !whole && key!=='pib'; }
     const go= key==='pibt'? 'pibtot' : key;
     return `<div class="bkr" data-m="${go}" data-k="${key}"><span>${lab}</span><b>${txt}</b><em>${txt==='—'? '' : yy+(nat? ' · país' : '')}</em></div>`; }).join('');
@@ -2369,7 +2370,8 @@ panel = function(){ _panel42b(); const id=st.sel; if(st.tp || st.city || !id || 
 // ---------------- 24. grupo Produtos: um produto por vez; quem exporta, quem importa, quem produz
 st.pxk = 'soja';
 const PXD = () => window.PRODP || {y:2024, g:[], p:{}};
-const pxP = () => PXD().p[st.pxk] || null;
+const pxBase = () => PXD().p[st.pxk] || null;
+const pxP = () => { const p=pxBase(); if(!p || !st.pxs || !p.s || !p.s[st.pxs]) return p; const t=p.s[st.pxs]; return t._v || (t._v={...p, ...t, s:p.s, o:p.o}); };
 const PXSIDE = {pxexp:'x', pximp:'m', pxprod:'q'};
 const pxVal = (iso, side) => { const p=pxP(); if(!p) return null; if(side==='x'){ const v=p.x[iso]; return v? v[0] : null; } if(side==='m'){ const v=p.m[iso]; return v==null? null : v; } const v=p.q&&p.q[iso]; return v==null? null : v; };
 const pxMax = side => { const p=pxP(); if(!p) return 1000; let mx=0; const o= side==='x'? p.x : side==='m'? p.m : (p.q||{}); for(const k in o){ const v= side==='x'? o[k][0] : o[k]; if(v>mx) mx=v; } return mx||1000; };
@@ -2389,13 +2391,14 @@ IDX.pxprod={d:'Quanto cada país produz do produto escolhido.', c:'Dado direto d
 for(const k in PXSIDE){ NUM_MODES.push(k); NATIONAL.add(k); FIXED.add(k); HKEY[k]=k; HSER[k]=(rid)=>pxVal(R[rid].iso, PXSIDE[k]); }
 DCM.pxexp=['obs','2024']; DCM.pximp=['obs','2024']; DCM.pxprod=['obs',()=>{ const p=pxP(); return String(p&&p.qy||2024); },'último ano da FAO'];
 { const i=GROUPS.findIndex(g=>g[0]==='Comércio mundial'); GROUPS.splice(i+1, 0, ['Produtos',['pxexp','pximp','pxprod']]); }
-function pxSet(k){ if(!PXD().p[k]) return; st.pxk=k; if(st.mode==='pxprod' && !PXD().p[k].q){ SIMV++; UNI._k=null; setMode('pxexp'); return; } SIMV++; UNI._k=null; setMode(st.mode); }
-function pxFlows(){ const p=pxP(); if(!p || st.mode==='pxprod') return []; const iso= st.sel&&R[st.sel]? R[st.sel].iso : null; return memoize('pxfl', [st.pxk, iso, st.mode].join('|'), ()=> (iso? p.f.filter(f=>f[0]===iso || f[1]===iso).slice(0,40) : p.f.slice(0,36)).filter(f=>EG_LL[f[0]] && EG_LL[f[1]])); }
+function pxStage(k){ st.pxs=k||null; SIMV++; UNI._k=null; setMode(st.mode); }
+function pxSet(k){ if(!PXD().p[k]) return; st.pxk=k; st.pxs=null; if(st.mode==='pxprod' && !PXD().p[k].q){ SIMV++; UNI._k=null; setMode('pxexp'); return; } SIMV++; UNI._k=null; setMode(st.mode); }
+function pxFlows(){ const p=pxP(); if(!p || st.mode==='pxprod') return []; const iso= st.sel&&R[st.sel]? R[st.sel].iso : null; return memoize('pxfl', [st.pxk, st.pxs||'', iso, st.mode].join('|'), ()=> (iso? p.f.filter(f=>f[0]===iso || f[1]===iso).slice(0,40) : p.f.slice(0,36)).filter(f=>EG_LL[f[0]] && EG_LL[f[1]])); }
 const _layers44 = layers;
 layers = function(){ const L=_layers44(); if(!PXSIDE[st.mode] || st.mode==='pxprod') return L; const fl=pxFlows(); if(!fl.length) return L; const mx=fl[0][2]||1, iso= st.sel&&R[st.sel]? R[st.sel].iso : null;
   L.push(new ArcLayer({id:'pxflows', data:fl, pickable:true, autoHighlight:true, highlightColor:[255,255,255,235], getSourcePosition:f=>EG_LL[f[0]], getTargetPosition:f=>EG_LL[f[1]],
     getSourceColor:f=> iso&&f[1]===iso? [95,208,197,120] : [246,217,143,235], getTargetColor:f=> iso&&f[0]===iso? [246,217,143,120] : [95,208,197,235], getWidth:f=>1.2+7*Math.sqrt(f[2]/mx), getHeight:.35, greatCircle:st.view==='globo',
-    updateTriggers:{getSourceColor:[st.sel], getTargetColor:[st.sel], getWidth:[st.pxk, st.sel]}}));
+    updateTriggers:{getSourceColor:[st.sel], getTargetColor:[st.sel], getWidth:[st.pxk, st.pxs, st.sel]}}));
   return L; };
 const _tooltip44 = tooltip;
 tooltip = function(info){ if(info && info.layer && info.layer.id==='pxflows' && info.object){ const f=info.object; return {html:`<b>${pxName()}</b><span class="v">${usdMi(f[2])}</span><br><small>${DATA.names[f[0]]||f[0]} vende para ${DATA.names[f[1]]||f[1]} · ${PXD().y}</small>`, className:'tt', style:{}}; } return _tooltip44(info); };
@@ -2415,8 +2418,8 @@ panel = function(){ _panel44(); const side=PXSIDE[st.mode]; if(!side || st.tp ||
   else { const ex=p.x[iso], tot=Object.values(p.q||{}).reduce((s,x)=>s+x,0); h=`<div class="bsc"><h4>${pxName()} · ${DATA.names[iso]||iso}</h4>`+(v!=null&&tot? `<div class="bkr" style="cursor:default"><span>Fatia da produção mundial</span><b>${nf(v/tot*100, 1)}%</b><em>${p.qy}</em></div>` : '')+(ex&&ex[1]? `<div class="bkr" style="cursor:default"><span>Exporta</span><b>${tonK(ex[1])}</b><em>${PXD().y}</em></div>` : '')+`</div>`; }
   anchor.insertAdjacentHTML('beforebegin', h); };
 // link que guarda o produto: o primeiro trecho vira, por exemplo, pxexpsoja
-const _hashMake44 = hashMake; hashMake = function(){ const h=_hashMake44(); return PXSIDE[st.mode]? h.replace(/^[a-z0-9]+/, st.mode+st.pxk) : h; };
-const _hashApply44 = hashApply; hashApply = function(h){ h=String(h||'').replace(/^#/,''); const m=h.match(/^(pxexp|pximp|pxprod)([a-z]+)-/); if(m){ st.pxk=m[2]; h=h.replace(m[1]+m[2], m[1]); SIMV++; UNI._k=null; } return _hashApply44(h); };
+const _hashMake44 = hashMake; hashMake = function(){ const h=_hashMake44(); return PXSIDE[st.mode]? h.replace(/^[a-z0-9]+/, st.mode+st.pxk+(st.pxs? '.'+st.pxs : '')) : h; };
+const _hashApply44 = hashApply; hashApply = function(h){ h=String(h||'').replace(/^#/,''); const m=h.match(/^(pxexp|pximp|pxprod)([a-z]+)(?:\.([a-z]+))?-/); if(m){ st.pxk=m[2]; st.pxs=m[3]||null; h=h.replace(m[1]+m[2]+(m[3]? '.'+m[3] : ''), m[1]); SIMV++; UNI._k=null; } return _hashApply44(h); };
 
 // ---------------- 25. estados do Brasil: o que o estado planta, cria e exporta
 const BRUF = DATA.bruf || {uf:{}};
@@ -2534,7 +2537,7 @@ try{ loadChunk('flags').then(()=>{ if(st.sel && !st.tp && !st.city) panel(); if(
 
 // ---------------- 29. PIB total é a primeira aba e a tela de entrada; o ranking de países abre junto em tela larga
 { const m=MODE('pibtot'); if(m){ m.label='PIB'; m.desc=TOTH.pibtot[5]; if(IDX.pibtot) IDX.pibtot.f='Serve para comparar o tamanho das economias. Para comparar o nível de renda entre países, veja o PIB per capita.'; const g=GROUPS.find(x=>x[1].includes('pib')); if(g && !g[1].includes('pibtot')) g[1].unshift('pibtot'); drawModes();
-    if(!/^#[a-z0-9]+-/.test(window.ATLAS_H0||'')){ const p=needData('pibtot'), go=()=>{ if(st.mode!=='pib' || st.sel) return; setMode('pibtot'); if(innerWidth>=1000 && !st.rank){ st.rank=true; try{ rank(); }catch(e){} } };
+    if(!/^#[a-z0-9.]+-/.test(window.ATLAS_H0||'')){ const p=needData('pibtot'), go=()=>{ if(st.mode!=='pib' || st.sel) return; setMode('pibtot'); if(innerWidth>=1000 && !st.rank){ st.rank=true; try{ rank(); }catch(e){} } };
       if(p) p.then(go).catch(()=>{}); else go(); } } }
 
 // ---------------- 30. país primeiro: o mapa abre por país; tocar num país mostra a ficha do país e divide só ele em estados; tocar num estado abre o estado
@@ -2568,7 +2571,7 @@ deckgl.setProps({onClick: info => { const id=info.layer&&info.layer.id; if(!info
 document.getElementById('rankBox').addEventListener('click', e=>{ if(e.target.closest && e.target.closest('.rk[data-id]') && typeof RK!=='undefined' && RK.unit==='c') CL.nextC=true; }, true);
 function setLvl(l){ if(l===st.lvl) return; st.lvl=l; st.selC=false; if(l==='r') st.open=null; else { const r=st.sel&&R[st.sel]; st.open= r&&clMulti(r.iso)? r.iso : null; } SIMV++; recomputeLabels(); legend(); render(); panel(); if(st.rank) rank(); hashSync(); }
 const _panelCL = panel;
-panel = function(){ const r=st.sel&&R[st.sel], c= !!(r && !st.tp && !st.city && st.selC && st.lvl==='c' && clMulti(r.iso)); if(c) CL.force=r.iso; try{ _panelCL(); } finally{ CL.force=null; }
+panel = function(){ const r=st.sel&&R[st.sel], c= !!(r && !st.tp && !st.city && st.selC && st.lvl==='c' && clMulti(r.iso)); if(c){ CL.force=r.iso; window.CLF=r.iso; } try{ _panelCL(); } finally{ CL.force=null; window.CLF=null; }
   if(!r || st.tp || st.city) return; const el=document.getElementById('region');
   if(c){ try{ const loc=_valCL(st.sel,'econ','base',st.year), nat=clNatv(r.iso,'econ','base',st.year), C=CATS.econ; if(loc!=null && nat!=null && loc!==nat && C && C[loc] && C[nat]) el.querySelectorAll('.badge').forEach(b=>{ if(b.textContent.trim()===C[loc][0]){ const i=b.querySelector('b'); b.lastChild.textContent=C[nat][0]; if(i) i.style.background=C[nat][1]; } }); }catch(e){}
     const n=el.querySelector('.natnote'); if(n && !clRawUni(r.iso)){ const op= st.open===r.iso; n.textContent= op? 'Valor do país inteiro. Toque num estado ou região no mapa para ver o valor de cada um.' : 'Valor do país inteiro.';
@@ -2583,9 +2586,9 @@ legend = function(){ _legendCL(); const el=document.getElementById('legend'), p0
 const _hashMakeCL = hashMake;
 hashMake = function(){ const h=_hashMakeCL(), p=h.split('-'); if(p.length>3){ if(st.lvl==='r') p[2]='r.'+p[2]; else if(st.selC) p[2]='c.'+p[2]; } return p.join('-'); };
 const _hashApplyCL = hashApply;
-hashApply = function(h){ h=String(h||'').replace(/^#/,''); const m=h.match(/^([a-z0-9]+-(?:\d{4}|foto)-)([cr])\.(.+)$/); if(m){ h=m[1]+m[3]; const id=m[3].split('-z')[0]; if(m[2]==='r'){ if(st.lvl!=='r'){ st.lvl='r'; st.open=null; SIMV++; } } else CL.hashC=id; } return _hashApplyCL(h); };
+hashApply = function(h){ h=String(h||'').replace(/^#/,''); const m=h.match(/^([a-z0-9.]+-(?:\d{4}|foto)-)([cr])\.(.+)$/); if(m){ h=m[1]+m[3]; const id=m[3].split('-z')[0]; if(m[2]==='r'){ if(st.lvl!=='r'){ st.lvl='r'; st.open=null; SIMV++; } } else CL.hashC=id; } return _hashApplyCL(h); };
 SIMV++; legend(); render();
-try{ if(/^#[a-z0-9]+-(?:\d{4}|foto)-[cr]\./.test(window.ATLAS_H0||'')) hashApply(window.ATLAS_H0); }catch(e){}
+try{ if(/^#[a-z0-9.]+-(?:\d{4}|foto)-[cr]\./.test(window.ATLAS_H0||'')) hashApply(window.ATLAS_H0); }catch(e){}
 const _rankListCL = rankList;
 rankList = function(mode, unit){ if(unit==='c') return _rankListCL.apply(this, arguments); CL.raw++; try{ return _rankListCL.apply(this, arguments); } finally{ CL.raw--; } };
 for(const k in RKC) delete RKC[k];
@@ -2597,7 +2600,7 @@ for(const k in RKC) delete RKC[k];
       const w=document.createElement('label'); w.className='pxtop'; w.innerHTML=`<span>${'Produto'}</span><select id="pxTop">${pxOpts()}</select>`; row.insertBefore(w, row.firstChild); const s=w.querySelector('select'); s.onchange=()=>pxSet(s.value); }catch(e){} };
   const _layersPX = layers;
   layers = function(){ const L=_layersPX(); const i=L.findIndex(l=>l && l.id==='pxflows'); if(i<0) return L; const iso= st.sel&&R[st.sel]? R[st.sel].iso : null, G=[246,217,143,235], T=[95,208,197,235];
-    L[i]=L[i].clone({getTilt:16, getSourceColor:f=> !iso? G : f[0]===iso? G : T, getTargetColor:f=> !iso? T : f[0]===iso? G : T, updateTriggers:{getSourceColor:[st.sel], getTargetColor:[st.sel], getWidth:[st.pxk, st.sel]}}); return L; };
+    L[i]=L[i].clone({getTilt:16, getSourceColor:f=> !iso? G : f[0]===iso? G : T, getTargetColor:f=> !iso? T : f[0]===iso? G : T, updateTriggers:{getSourceColor:[st.sel], getTargetColor:[st.sel], getWidth:[st.pxk, st.pxs, st.sel]}}); return L; };
   const _legendPX = legend;
   legend = function(){ _legendPX(); try{ if(!PXSIDE[st.mode] || st.mode==='pxprod') return; const el=document.getElementById('legend'), b=el&&el.querySelector('.pxw'); if(!b || el.querySelector('.pxkey')) return;
       b.insertAdjacentHTML('afterend', `<div class="pxkey"><span><i style="background:#f6d98f"></i>${'Para quem vende'}</span><span><i style="background:#5fd0c5"></i>${'De quem compra'}</span></div>`); }catch(e){} };
@@ -2616,5 +2619,23 @@ for(const k in RKC) delete RKC[k];
 { const _layersCK = layers;
   layers = function(){ const L=_layersCK(); for(let i=0;i<L.length;i++){ const l=L[i]; if(!l) continue; if(l.id==='regions3d') L[i]=l.clone({onClick: info=>{ const id=info.object&&info.object.properties.id; if(id) select(id, true); return true; }}); else if(l.id==='globetex') L[i]=l.clone({onClick: info=>{ const id=pickGlobe(info); if(id){ select(id, true); return true; } }}); } return L; };
   render(); }
+
+// ---------------- 33. etapas do produto (verde/torrado, bruto/lapidado…): filtro ao lado do produto; na ficha, a composição por etapa e «produz × exporta»
+{ st.pxs = st.pxs||null;
+  const stOpts = p => `<option value="">${'Todas as etapas'}</option>`+p.o.map(k=>`<option value="${k}" ${k===st.pxs?'selected':''}>${p.s[k].n}</option>`).join('');
+  const _drawModesST = drawModes;
+  drawModes = function(){ _drawModesST(); try{ const p=pxBase(), w0=document.querySelector('#modes .pxtop'); if(!w0 || !p || !p.s || st.mode==='pxprod' || document.getElementById('pxStg')) return;
+      const w=document.createElement('label'); w.className='pxtop pxstg'; w.innerHTML=`<span>${'Etapa'}</span><select id="pxStg">${stOpts(p)}</select>`; w0.insertAdjacentElement('afterend', w); const s=w.querySelector('select'); s.onchange=()=>pxStage(s.value); }catch(e){} };
+  const _legendST = legend;
+  legend = function(){ _legendST(); try{ const p=pxBase(), el=document.getElementById('legend'), box=el&&el.querySelector('#pxSel'); if(!box || !p || !p.s || st.mode==='pxprod' || el.querySelector('.pxst')) return;
+      const d=document.createElement('div'); d.className='totsw pxst'; d.innerHTML=`<span>${'Etapa'}</span><div class="tchips"><button data-s="" class="${st.pxs? '' : 'on'}">${'Todas as etapas'}</button>${p.o.map(k=>`<button data-s="${k}" class="${k===st.pxs? 'on' : ''}">${p.s[k].n}</button>`).join('')}</div>`;
+      box.insertAdjacentElement('afterend', d); d.querySelectorAll('button').forEach(b=>b.onclick=()=>pxStage(b.dataset.s)); }catch(e){} };
+  const _panelST = panel;
+  panel = function(){ _panelST(); try{ const side=PXSIDE[st.mode]; if(!side || side==='q' || st.tp || st.city || !st.sel) return; const r=R[st.sel], p=pxBase(); if(!r || !p) return; const el=document.getElementById('region'), bx=[...el.querySelectorAll('.bsc')].find(b=>b.querySelector('.pxh')||/·/.test((b.querySelector('h4')||{}).textContent||'')); if(!bx || bx.querySelector('.pxetp')) return; const iso=r.iso; let h='';
+      if(p.s){ const vs=p.o.map(k=>{ const t=p.s[k], v= side==='x'? (t.x[iso]||[0])[0] : (t.m[iso]||0); return [k, t.n, v]; }), tot=vs.reduce((a,x)=>a+x[2],0);
+        if(tot>0) h+=`<div class="pxh pxetp"><span>${'Por etapa'}</span><b></b></div>`+vs.map(([k,n,v])=>`<div class="bkr pxer${k===st.pxs?' on':''}" data-s="${k}"><span>${n}</span><b>${usdMi(v)}</b><em>${nf(v/tot*100)}%</em></div>`).join(''); }
+      if(side==='x' && p.q){ const q=p.q[iso]; h+=`<div class="bkr pxetp" style="cursor:default"><span>${'Produção no país'}</span><b>${q? tonK(q) : 'sem produção registrada'}</b><em>${q? p.qy : ''}</em></div>`; }
+      if(!h) return; bx.insertAdjacentHTML('beforeend', h); bx.querySelectorAll('.pxer').forEach(x=>x.onclick=()=>pxStage(x.dataset.s===st.pxs? '' : x.dataset.s)); }catch(e){} };
+  if(PXSIDE[st.mode]){ drawModes(); legend(); } }
 
 loadChunk('base').catch(()=>{});
