@@ -1,4 +1,4 @@
-window.ATLAS_H0=location.hash;window.ATLAS_LANG="pt";window.ATLAS_LOCALE="pt-BR";window.ATLAS_LANGS=[["en","English"],["pt","Português"],["es","Español"],["fr","Français"],["de","Deutsch"],["it","Italiano"],["ru","Русский"],["id","Bahasa Indonesia"],["ar","العربية"],["zh","中文"],["ja","日本語"],["hi","हिन्दी"]];
+window.ATLAS_H0=location.hash;window.ATLAS_LANG="pt";window.ATLAS_LOCALE="pt-BR";window.ATLAS_LANGS=[["en","English"],["pt","Português"],["es","Español"],["fr","Français"],["de","Deutsch"],["it","Italiano"]];
 window.L10N=null;
 // Atlas do Mundo — custo de vida "na mesma situação" (foto dos preços; sem projeção).
 // Mesmas regras da versão anterior, sem o motor de cenários: perfis, cesta por perfil e renda da situação.
@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.54';
+window.ATLAS_V='0.55';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2177,7 +2177,7 @@ var HASH_LAST = '', HASH_BUSY = false, HASH_READY = true;
 function hashMake(){ const t=tlOf(), ll=(v,p,n)=>Math.abs(Math.round(v))+(v<0? n : p);
   return [hk(st.mode), t? st.year : 'foto', st.sel||'mundo', 'z'+Math.round(vs.zoom*10), ll(vs.longitude,'e','w'), ll(vs.latitude,'n','s')].concat(st.view==='globo'? ['g'] : []).join('-'); }
 function hashSync(){ if(HASH_BUSY || !HASH_READY) return; const h=hashMake(); if(h===HASH_LAST) return; HASH_LAST=h; try{ history.replaceState(null, '', '#'+h); }catch(e){ try{ location.hash=h; }catch(_){} } }
-function hashApply(h){ h=String(h||'').replace(/^#/,''); const m=h.match(/^([a-z0-9]+)-(\d{4}|foto)-(.+?)-z(\d+)-(\d+)([ew])-(\d+)([ns])(?:-([gr]))?$/); if(!m || !HKEY[m[1]]) return false;
+function hashApply(h){ h=String(h||'').replace(/^#/,'').replace(/~[a-z0-9]+$/,''); const m=h.match(/^([a-z0-9]+)-(\d{4}|foto)-(.+?)-z(\d+)-(\d+)([ew])-(\d+)([ns])(?:-([gr]))?$/); if(!m || !HKEY[m[1]]) return false;
   HASH_BUSY=true; const mode=HKEY[m[1]], view= m[9]==='g'? 'globo' : 'plano', fin=()=>{ if(m[2]!=='foto' && tlOf()) setYear(+m[2]); if(m[3]!=='mundo' && R[m[3]]) select(m[3]); else if(st.sel) select(null);
     if(view!==st.view) setView(view); vs={...vs, longitude:(m[6]==='w'?-1:1)*+m[5], latitude:(m[8]==='s'?-1:1)*+m[7], zoom:+m[4]/10}; vs=clampView(vs, st.view); deckgl.setProps({initialViewState:{...vs, transitionDuration:0}}); setTimeout(recomputeLabels, 200); HASH_BUSY=false; HASH_LAST=h; };
   const p=needData(mode); setMode(mode); if(p) p.then(()=>setTimeout(fin,80)).catch(()=>{ HASH_BUSY=false; }); else fin(); return true; }
@@ -2752,14 +2752,18 @@ RKABS.S=new Set(['popt','extra','carga','mar','aereo','cabos','tur','peso','flux
   b.className='chip panel'; b.id='blocBtn'; b.innerHTML='<i style="background:#e3b75a"></i><span>'+'Blocos'+'</span>';
   m.id='blocMenu'; m.className='panel';
   const draw=()=>{ m.innerHTML='<a class="chip'+(!st.bloc?' on':'')+'" data-b=""><i></i>'+'Nenhum bloco'+'</a>'+Object.keys(BL).map(k=>'<a class="chip'+(k===st.bloc?' on':'')+'" data-b="'+k+'"><i></i>'+BL[k][0]+' <small>'+BL[k][1].size+'</small></a>').join('')+'<div class="sub2 lgnote">'+'Composição em dezembro de 2026.'+'</div>';
-    m.querySelectorAll('[data-b]').forEach(a=>a.onclick=()=>{ st.bloc=a.dataset.b||null; m.classList.remove('open'); b.classList.toggle('on', !!st.bloc); b.querySelector('span').textContent= st.bloc? BL[st.bloc][0].split(' (')[0] : 'Blocos'; SIMV++; render(); legend(); if(st.rank) rank(); draw(); }); };
+    m.querySelectorAll('[data-b]').forEach(a=>a.onclick=()=>setB(a.dataset.b)); };
+  const setB = k => { st.bloc= (k && BL[k])? k : null; m.classList.remove('open'); b.classList.toggle('on', !!st.bloc); b.querySelector('span').textContent= st.bloc? BL[st.bloc][0].split(' (')[0] : 'Blocos'; SIMV++; render(); legend(); if(st.rank) rank(); draw(); try{ if(typeof hashSync==='function') hashSync(); }catch(e){} };
+  window.BLOC_SET=setB;
   const lb=document.getElementById('langBtn'); chips.insertBefore(b, lb||null); chips.insertBefore(m, lb||null); draw();
   b.addEventListener('click', e=>{ e.stopPropagation(); const lm=document.getElementById('langMenu'); if(lm) lm.classList.remove('open'); const r=b.getBoundingClientRect(), c=chips.getBoundingClientRect(); m.style.left=Math.max(0, r.left-c.left)+'px'; m.style.right='auto'; m.classList.toggle('open'); });
   document.addEventListener('click', e=>{ if(!m.contains(e.target)) m.classList.remove('open'); });
   // mapa: quem não é membro fica esmaecido; os membros ganham contorno
   const _layersBL = layers;
   layers = function(){ const L=_layersBL(); if(!st.bloc || !BL[st.bloc]) return L; try{ const S=BL[st.bloc][1];
-      if(st.view==='globo') return L;
+      if(st.view==='globo'){ const g=L.findIndex(l=>l && l.id==='globetex'); if(g>=0 && st.mode!=='paises'){ const img=memoize('blocgl', [st.bloc,st.mode,st.scen,st.year,st.sel,SIMV].join('|'), ()=>{ const b=globeTexture(), c=document.createElement('canvas'); c.width=b.width; c.height=b.height; const x=c.getContext('2d'); x.drawImage(b,0,0); const W=c.width, H=c.height; x.fillStyle='rgba(9,13,22,.7)'; x.beginPath();
+            for(const f of COUNTRIES.features){ if(S.has(f.properties.iso)) continue; const gm=f.geometry, ps= gm.type==='Polygon'? [gm.coordinates] : gm.coordinates; for(const pl of ps) for(const r of pl){ r.forEach((q,k)=>{ const X=(q[0]+180)/360*W, Y=(90-q[1])/180*H; k? x.lineTo(X,Y) : x.moveTo(X,Y); }); x.closePath(); } }
+            x.fill('evenodd'); return c; }); L[g]=L[g].clone({image:img}); } return L; }
       const out=memoize('blocout', st.bloc, ()=>COUNTRIES.features.filter(f=>!S.has(f.properties.iso))), inn=memoize('blocin', st.bloc, ()=>COUNTRIES.features.filter(f=>S.has(f.properties.iso)));
       let i=L.findIndex(l=>l && l.id==='countries'); if(i<0) i=L.findIndex(l=>l && /^regions/.test(l.id)); if(i<0) return L;
       L.splice(i+1, 0, new GeoJsonLayer({id:'blocdim', data:out, pickable:false, filled:true, stroked:false, getFillColor:[9,13,22,175], parameters:{depthTest:false}}),
@@ -2805,5 +2809,32 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
       L.push(new ArcLayer({id:'trocas', data:d, pickable:false, getSourcePosition:x=>x.s, getTargetPosition:x=>x.t, getSourceColor:x=> x.side==='x'? [246,214,120,235] : [96,214,200,235], getTargetColor:x=> x.side==='x'? [246,214,120,235] : [96,214,200,235], getWidth:x=>1.5+7*Math.sqrt(x.v/mx), widthUnits:'pixels', getHeight:.35, getTilt:x=> x.side==='x'? 14 : -14, greatCircle:false, parameters:{depthTest:false}, updateTriggers:{getWidth:[st.trc]}}));
     }catch(e){} return L; };
   render(); }
+
+// ---------------- 43. o bloco escolhido entra no link (sufixo ~bloco)
+{ const _hashMakeBL = hashMake; hashMake = function(){ const h=_hashMakeBL(); return st.bloc? h+'~'+st.bloc : h; };
+  const _hashApplyBL = hashApply; hashApply = function(h){ h=String(h||''); const m=h.match(/~([a-z0-9]+)$/); if(m) h=h.slice(0, m.index); const r=_hashApplyBL(h); try{ const k=m? m[1] : null; if((k||null)!==(st.bloc||null) && window.BLOC_SET && (!k || window.BLOCS[k])) window.BLOC_SET(k); }catch(e){} return r; };
+  try{ const m0=String(window.ATLAS_H0||'').match(/~([a-z0-9]+)$/); if(m0 && window.BLOCS[m0[1]]) window.BLOC_SET(m0[1]); }catch(e){} }
+
+// ---------------- 44. conflitos: o mapa conta mortes dentro do território; a ficha avisa quando o governo é parte em combates fora dele (ex.: Rússia na Ucrânia)
+{ const EXT=(DATA.conf||{}).ext||{};
+  const _panelWX = panel;
+  panel = function(){ _panelWX(); try{ if(st.mode!=='conflito' || st.tp || st.city || !st.sel) return; const r=R[st.sel]; if(!r) return; const l=EXT[r.iso]; if(!l || !l.length) return; if(clMulti(r.iso) && !(st.lvl==='c' && st.open!==r.iso)) return;
+      const el=document.getElementById('region'); if(el.querySelector('.warx')) return; const tot=l.reduce((a,x)=>a+x[1],0), big=el.querySelector('.big'); if(!big) return;
+      const h=`<div class="natnote warx"><b>${tot>=1000? 'Também é parte em guerra fora do seu território.' : 'Também é parte em combates fora do seu território.'}</b> ${l.map(x=>`${nf(x[1])} ${'mortes em:'} ${DATA.names[x[0]]||x[0]}`).join(' · ')}. ${'Soma de todas as partes, de outubro de 2025 a setembro de 2026 (UCDP). A cor do mapa conta só as mortes dentro do território de cada país.'}</div>`;
+      (big.nextElementSibling||big).insertAdjacentHTML('afterend', h); }catch(e){} }; }
+
+// ---------------- 45. orientação do governo (esquerda, centro, direita) nas democracias, 1975 a 2023: classificação do BID (DPI), sem conta do Atlas
+{ const OR=DATA.orient; if(OR && OR.c){ CATS.orient={L:['Esquerda','#c5553f'], C:['Centro','#d8c06a'], R:['Direita','#3f78b5'], N:['Sem orientação econômica definida','#7a6f96'], X:['Executivo sem eleição competitiva','#3b3e48']};
+    MODES.push({k:'orient', label:'Esquerda e direita até 2023', title:'Orientação do governo', type:'cat',
+      desc:'Orientação econômica do partido do chefe do Executivo (presidente ou primeiro-ministro), mostrada só onde ele é escolhido em eleição competitiva. A série acaba em 2023: governos que assumiram depois não aparecem.',
+      src:'BID, Database of Political Institutions 2023 (variáveis EXECRLC e EIEC), situação em 1º de janeiro de cada ano, de 1975 a 2023. Licença CC BY 4.0.'});
+    IC.orient=IC.regime||IC.democ||IC.pib; HKEY.orient='orient';
+    HSER.orient=(rid,y)=>{ const s=OR.c[R[rid].iso]; if(!s) return null; const c=s[Math.max(0, Math.min(s.length-1, (y==null? OR.y1 : y)-OR.y0))]; return (!c || c==='-')? null : c; };
+    TLR.orient=[OR.y0, OR.y1, OR.y1]; DCM.orient=['obs', String(OR.y1)]; FIXED.delete('orient');
+    IDX.orient={d:'A classificação é do partido, não da pessoa nem de cada política do governo. Esquerda inclui partidos comunistas, socialistas e social-democratas; direita inclui conservadores, democrata-cristãos e liberais de mercado; centro são os que a fonte define assim.', c:'Dado direto da fonte, sem conta do Atlas.', f:'Classificações de esquerda e direita variam entre bases e são discutíveis em vários países. Use como retrato geral, não como veredito sobre um governo.'};
+    const g=GROUPS.find(x=>x[1].includes('regime')); if(g && !g[1].includes('orient')) g[1].splice(g[1].indexOf('regime')+1, 0, 'orient'); drawModes();
+    const _panelOR = panel;
+    panel = function(){ _panelOR(); try{ if(st.mode!=='orient' || st.tp || st.city || !st.sel || st.year!==OR.y1) return; const r=R[st.sel], pn=r && OR.p[r.iso]; if(!pn) return; const el=document.getElementById('region'), big=el.querySelector('.big'); if(!big || el.querySelector('.orp')) return;
+        (big.nextElementSibling||big).insertAdjacentHTML('afterend', `<div class="natnote orp">${'Partido do chefe do Executivo em 1º de janeiro de 2023: '}<b>${pn}</b></div>`); }catch(e){} }; } }
 
 loadChunk('base').catch(()=>{});
