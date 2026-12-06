@@ -2561,9 +2561,9 @@ const _selFeatCL = selFeat;
 selFeat = function(){ const r=R[st.sel]; if(r && st.selC && st.lvl==='c'){ const c=COUNTRIES.features.filter(f=>f.properties.iso===r.iso); if(c.length) return c; } return _selFeatCL(); };
 const _selectCL = select;
 select = function(id, fromMap){ const r=id&&R[id], o0=st.open;
-  if(r && st.lvl==='c' && clMulti(r.iso)){ const asC= CL.nextC || CL.hashC===id || (fromMap && st.open!==r.iso); st.open=r.iso; st.selC=!!asC; }
+  if(r && st.lvl==='c' && clMulti(r.iso)){ const asC= CL.nextC || CL.hashC===id || (fromMap && st.open!==r.iso); st.selC=!!asC; st.open= asC? (CL.keepOpen && st.open===r.iso? r.iso : null) : r.iso; }   // o país só se divide quando a pessoa pede (botão da ficha) ou quando se abre um estado direto (busca, link)
   else { st.open=null; st.selC=false; }
-  CL.nextC=false; CL.hashC=null; if(st.open!==o0) SIMV++; return _selectCL(id); };
+  CL.nextC=false; CL.hashC=null; CL.keepOpen=false; if(st.open!==o0) SIMV++; return _selectCL(id); };
 deckgl.setProps({onClick: info => { const id=info.layer&&info.layer.id; if(!info.object && id!=='globetex'){ select(null); return; } const rid=regionAt(info); if(rid) select(rid, true); }});
 document.getElementById('rankBox').addEventListener('click', e=>{ if(e.target.closest && e.target.closest('.rk[data-id]') && typeof RK!=='undefined' && RK.unit==='c') CL.nextC=true; }, true);
 function setLvl(l){ if(l===st.lvl) return; st.lvl=l; st.selC=false; if(l==='r') st.open=null; else { const r=st.sel&&R[st.sel]; st.open= r&&clMulti(r.iso)? r.iso : null; } SIMV++; recomputeLabels(); legend(); render(); panel(); if(st.rank) rank(); hashSync(); }
@@ -2571,9 +2571,10 @@ const _panelCL = panel;
 panel = function(){ const r=st.sel&&R[st.sel], c= !!(r && !st.tp && !st.city && st.selC && st.lvl==='c' && clMulti(r.iso)); if(c) CL.force=r.iso; try{ _panelCL(); } finally{ CL.force=null; }
   if(!r || st.tp || st.city) return; const el=document.getElementById('region');
   if(c){ try{ const loc=_valCL(st.sel,'econ','base',st.year), nat=clNatv(r.iso,'econ','base',st.year), C=CATS.econ; if(loc!=null && nat!=null && loc!==nat && C && C[loc] && C[nat]) el.querySelectorAll('.badge').forEach(b=>{ if(b.textContent.trim()===C[loc][0]){ const i=b.querySelector('b'); b.lastChild.textContent=C[nat][0]; if(i) i.style.background=C[nat][1]; } }); }catch(e){}
-    const n=el.querySelector('.natnote'); if(n && !clRawUni(r.iso)) n.textContent='Valor do país inteiro. Toque num estado ou região no mapa para ver o valor de cada um.'; }
+    const n=el.querySelector('.natnote'); if(n && !clRawUni(r.iso)){ const op= st.open===r.iso; n.textContent= op? 'Valor do país inteiro. Toque num estado ou região no mapa para ver o valor de cada um.' : 'Valor do país inteiro.';
+      const b=document.createElement('button'); b.className='lnk clsplit'; b.textContent= op? 'Voltar ao país inteiro' : 'Ver estados e regiões'; b.onclick=()=>{ st.open= op? null : r.iso; st.selC=true; SIMV++; render(); panel(); hashSync(); }; n.appendChild(document.createTextNode(' ')); n.appendChild(b); } }
   else if(r.sub && !uniform(r.iso)){ el.querySelectorAll('.govl, .kfb').forEach(x=>x.remove());
-    const sub=el.querySelector('.rh .sub'), t=sub&&sub.firstChild, cn=DATA.names[r.iso]; if(st.lvl==='c' && t && t.nodeType===3 && cn && t.textContent.indexOf(cn)===0){ const b=document.createElement('button'); b.className='lnk'; b.textContent=cn; b.onclick=()=>{ CL.nextC=true; st.open=null; select(st.sel); }; t.textContent=t.textContent.slice(cn.length); sub.insertBefore(b, t); } } };
+    const sub=el.querySelector('.rh .sub'), t=sub&&sub.firstChild, cn=DATA.names[r.iso]; if(st.lvl==='c' && t && t.nodeType===3 && cn && t.textContent.indexOf(cn)===0){ const b=document.createElement('button'); b.className='lnk'; b.textContent=cn; b.onclick=()=>{ CL.nextC=true; CL.keepOpen=true; select(st.sel); }; t.textContent=t.textContent.slice(cn.length); sub.insertBefore(b, t); } } };
 const _legendCL = legend;
 legend = function(){ _legendCL(); const el=document.getElementById('legend'), p0=el&&el.querySelector('h3 + p'); if(!p0 || st.tp) return; let any=false; for(const iso in CREG){ if(clMulti(iso) && !clRawUni(iso)){ any=true; break; } } if(!any) return;
   const box=document.createElement('div'); box.className='totsw lvlsw'; box.innerHTML=`<span>${'Mapa'}</span><div class="tchips"><button data-l="c" class="${st.lvl==='c'? 'on' : ''}">${'Países'}</button><button data-l="r" class="${st.lvl==='r'? 'on' : ''}">${'Regiões'}</button></div>`;
@@ -2601,5 +2602,14 @@ for(const k in RKC) delete RKC[k];
   legend = function(){ _legendPX(); try{ if(!PXSIDE[st.mode] || st.mode==='pxprod') return; const el=document.getElementById('legend'), b=el&&el.querySelector('.pxw'); if(!b || el.querySelector('.pxkey')) return;
       b.insertAdjacentHTML('afterend', `<div class="pxkey"><span><i style="background:#f6d98f"></i>${'Para quem vende'}</span><span><i style="background:#5fd0c5"></i>${'De quem compra'}</span></div>`); }catch(e){} };
   if(PXSIDE[st.mode]){ drawModes(); legend(); render(); } }
+
+// ---------------- 32. o destaque ao passar o mouse acompanha o que o toque abre: o país inteiro, ou o estado quando o país está dividido
+{ const _layersHV = layers; CL.hov=null;
+  const hovData = () => { if(!CL.hov) return []; const [t,k]=CL.hov.split(':'); if(t==='r') return REGIONS.features.filter(f=>f.properties.id===k); const c=COUNTRIES.features.filter(f=>f.properties.iso===k); return c.length? c : REGIONS.features.filter(f=>f.properties.iso===k); };
+  layers = function(){ const L=_layersHV(); const i=L.findIndex(l=>l && l.id==='regions'); if(i<0) return L;
+    L[i]=L[i].clone({autoHighlight:false, onHover: info=>{ const p=info.object&&info.object.properties, k= !p? null : clNatl(p.iso)||uniform(p.iso)? 'c:'+p.iso : 'r:'+p.id; if(k!==CL.hov){ CL.hov=k; render(); } }});
+    L.splice(i+1, 0, new GeoJsonLayer({id:'hovc', data:hovData(), pickable:false, filled:true, stroked:false, getFillColor:[255,244,210,60], updateTriggers:{}, parameters:{depthTest:false}}));
+    return L; };
+  render(); }
 
 loadChunk('base').catch(()=>{});
