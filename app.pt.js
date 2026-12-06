@@ -1,4 +1,4 @@
-window.ATLAS_LANG="pt";window.ATLAS_LOCALE="pt-BR";window.ATLAS_LANGS=[["en","English"],["pt","Português"],["es","Español"]];
+window.ATLAS_LANG="pt";window.ATLAS_LOCALE="pt-BR";window.ATLAS_LANGS=[["en","English"],["pt","Português"],["es","Español"],["fr","Français"],["de","Deutsch"],["it","Italiano"],["ru","Русский"],["id","Bahasa Indonesia"],["ar","العربية"],["zh","中文"],["ja","日本語"],["hi","हिन्दी"]];
 window.L10N=null;
 // Atlas do Mundo — custo de vida "na mesma situação" (foto dos preços; sem projeção).
 // Mesmas regras da versão anterior, sem o motor de cenários: perfis, cesta por perfil e renda da situação.
@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.49';
+window.ATLAS_V='0.50';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2262,7 +2262,7 @@ setTimeout(tipFront, 0); setTimeout(tipFront, 1500);
 const _panel41 = panel;
 panel = function(){ _panel41(); if(st.tp || st.city || !st.sel) return; const r=R[st.sel]; if(!r || !r.sub || !uniform(r.iso)) return; const el=document.getElementById('region'), h=el.querySelector('.rh h2'); if(!h) return;
   const cn=DATA.names[r.iso]||r.iso; h.textContent=cn; const rh=el.querySelector('.rh'); if(rh && !el.querySelector('.natnote')) rh.insertAdjacentHTML('afterend', `<div class="natnote">${MODE(st.mode).label}: dado do país inteiro, igual em todos os estados e regiões. Você tocou em ${r.name}.</div>`);
-  const rs=el.querySelector('.resumo'); if(rs && rs.innerHTML.startsWith('População:')) rs.innerHTML='População de '+r.name+rs.innerHTML.slice(9); };
+  const rs=el.querySelector('.resumo'); const P0='População:'; if(rs && rs.innerHTML.startsWith(P0)) rs.innerHTML='População de '+r.name+rs.innerHTML.slice(P0.length-1); };
 
 // ---------------- 18. gráfico da ficha com escala: valores no eixo, anos embaixo, pico fora da escala anotado
 const sparkNum = v => { const a=Math.abs(v); return a>=1e4? cf(v, a>=1e6? 1 : 0) : a>=100? nf(v) : a>=10? nf(v, v%1? 1 : 0) : nf(v, v%1? (a<1? 2 : 1) : 0); };
@@ -2330,8 +2330,18 @@ function basicsBlock(id){ const r=R[id], whole= !!r.sub && uniform(r.iso), c0=CT
     else if(key==='pibt'){ const k2= whole? (MAINREG[r.iso]||r).id : id, t= typeof HSER.pibtot==='function'? HSER.pibtot(k2, HYN) : null; txt= t==null? '—' : usdBig(t*1e6); const h=hGet(r.iso,'pibtot',HYN); yy= h? h[1] : ''; }
     else { if(!MODE(key)) return ''; const y=nowYear(key), b= key==='pib'&&cg!=null? cg : val(id,key,'base',y); txt=fmtOf(key,b); yy= b==null? '' : (dataYear(id,key,y)||(TLR[key]? y : '')); nat= !!r.sub && !whole && key!=='pib'; }
     const go= key==='pibt'? 'pib' : key;
-    return `<div class="bkr" data-m="${go}"><span>${lab}</span><b>${txt}</b><em>${txt==='—'? '' : yy+(nat? ' · país' : '')}</em></div>`; }).join('');
-  return `<div class="bsc"><h4>Números básicos</h4>${cells}</div>`; }
+    return `<div class="bkr" data-m="${go}" data-k="${key}"><span>${lab}</span><b>${txt}</b><em>${txt==='—'? '' : yy+(nat? ' · país' : '')}</em></div>`; }).join('');
+  return kfBlock(r.iso)+`<div class="bsc"><h4>Números básicos</h4>${cells}</div>`; }
+// dados essenciais do país: capital, línguas oficiais, moeda e área. Nomes de língua e de moeda vêm do próprio navegador, na língua da página.
+const KF_LOC = (window.ATLAS_LOCALE||'pt-BR'), kfCap = s => s? s.charAt(0).toUpperCase()+s.slice(1) : s;
+const kfName = (type, code) => { try{ const n=new Intl.DisplayNames([KF_LOC],{type}).of(code.replace('_','-')); return n&&n!==code? kfCap(n) : null; }catch(e){ return null; } };
+function kfBlock(iso){ const k=(DATA.kf||{})[iso]; if(!k) return ''; const rows=[];
+  if(k.c&&k.c.length) rows.push(['Capital', k.c.join(' · ')]);
+  const ls=(k.l||[]).map(c=>kfName('language',c)).filter(Boolean); if(ls.length) rows.push([ls.length>1? 'Línguas oficiais' : 'Língua oficial', [...new Set(ls)].join(' · ')]);
+  const cs=(k.u||[]).map(c=>{ const n=kfName('currency',c); return n? n+' ('+c+')' : c; }); if(cs.length) rows.push(['Moeda', cs.join(' · ')]);
+  if(k.a) rows.push(['Área de terra', nf(k.a)+' km²']);
+  if(!rows.length) return '';
+  return `<div class="bsc kfb"><h4>${'Dados essenciais'}</h4>${rows.map(([l,v])=>`<div class="bkr kf"><span>${l}</span><b>${v}</b></div>`).join('')}</div>`; }
 const _panel42 = panel;
 panel = function(){ _panel42(); if(st.tp || st.city || !st.sel) return; const id=st.sel, r=R[id]; if(!r) return; const el=document.getElementById('region'), det=el.querySelector('#panDet'); if(!det) return;
   const anchor=el.querySelector('.focus')||el.querySelector('.resumo')||det; anchor.insertAdjacentHTML('beforebegin', basicsBlock(id)); det.insertAdjacentHTML('beforebegin', prodBlock(r.iso, st.px10? 10 : 5));
@@ -2352,7 +2362,7 @@ const _val42 = val;
 val = function(rid, mode, sc, y){ if((NOPIB.has(rid) && OFF_PIB.has(mode)) || (NOPOP.has(rid) && OFF_POP.has(mode))) return null; return _val42(rid, mode, sc, y); };
 const _panel42b = panel;
 panel = function(){ _panel42b(); const id=st.sel; if(st.tp || st.city || !id || !(NOPOP.has(id) || NOPIB.has(id))) return; const el=document.getElementById('region');
-  if(NOPOP.has(id)){ const rs=el.querySelector('.resumo'); if(rs) rs.remove(); el.querySelectorAll('.kpi[data-m="popt"] b').forEach(b=>b.textContent='—'); el.querySelectorAll('.bkr').forEach(x=>{ if(/^População|^PIB \(d/.test(x.firstElementChild.textContent)){ x.children[1].textContent='—'; x.children[2].textContent=''; } }); }
+  if(NOPOP.has(id)){ const rs=el.querySelector('.resumo'); if(rs) rs.remove(); el.querySelectorAll('.kpi[data-m="popt"] b').forEach(b=>b.textContent='—'); el.querySelectorAll('.bkr').forEach(x=>{ if(x.dataset.k==='popt'||x.dataset.k==='pibt'){ x.children[1].textContent='—'; x.children[2].textContent=''; } }); }
   const w=el.querySelector('.warn'); if(w) w.textContent='País ou território sem dado oficial de '+[NOPIB.has(id)?'PIB':'', NOPOP.has(id)?'população':''].filter(Boolean).join(' e ')+'. O Atlas não preenche com estimativa própria: esses números aparecem como “sem dado”.'; };
 
 // ======================= v0.44 =======================
