@@ -528,6 +528,21 @@ body.mw760 #langMenu{top:auto;bottom:calc(100% + 6px)}
 body.mpaises #legend .dcl, body.mpaises #legend .ramp, body.mpaises #legend .ticks, body.mpaises #legend .rkt, body.mpaises #timeline, body.mpaises #region .big, body.mpaises #region .big + div, body.mpaises #region .dtagrow{display:none !important}
 body.mpaises #region .natnote{display:none !important}
 #langMenu .lgnote{flex-basis:100%;margin:6px 4px 2px;opacity:.75;max-width:230px;line-height:1.3;white-space:normal}
+#blocMenu{display:none;position:absolute;top:calc(100% + 6px);flex-direction:column;gap:2px;padding:8px;min-width:230px;z-index:30;max-height:70vh;overflow:auto}
+#blocMenu.open{display:flex}
+#blocMenu .chip{background:none;border:0;box-shadow:none;justify-content:flex-start;padding:9px 10px;font-size:13.5px;border-radius:9px;backdrop-filter:none;cursor:pointer}
+#blocMenu .chip small{opacity:.6;margin-left:6px}
+#blocMenu .chip:hover,#blocMenu .chip.on{background:rgba(255,240,210,.08)}
+#blocMenu .lgnote{margin:6px 4px 2px;opacity:.75}
+@media (max-width:760px){ #blocMenu{top:auto;bottom:calc(100% + 6px)} }
+body.mw760 #blocMenu{top:auto;bottom:calc(100% + 6px)}
+#blocBtn.on{border-color:rgba(227,183,90,.7)}
+.blocbox{margin:10px 0 4px;padding:9px 10px;border:1px solid rgba(227,183,90,.35);border-radius:10px;font-size:13px;line-height:1.4}
+.blocbox .blocsum{margin-top:3px}
+.rk.inbloc > div{color:#f6e2a0}
+.rk.blocrow{background:rgba(227,183,90,.13);border:1px dashed rgba(227,183,90,.5);border-radius:8px}
+.trcb .trr span small{opacity:.7;margin-left:4px;white-space:nowrap}
+.trcb .trcbtn{margin:8px 0 4px;display:inline-block}
 </style>
 </head>
 <body>
@@ -539,7 +554,7 @@ body.mpaises #region .natnote{display:none !important}
 <div id="vignette"></div>
 
 <div id="top">
-  <div id="brand" class="panel"><h1>ATLAS OF THE WORLD</h1><small>The world in data, with source and year</small><div id="proto">v0.52 · observed data and official projections</div></div>
+  <div id="brand" class="panel"><h1>ATLAS OF THE WORLD</h1><small>The world in data, with source and year</small><div id="proto">v0.53 · observed data and official projections</div></div>
   <div id="modes" class="panel"></div>
   <div id="right" class="panel">
     <div class="seg" id="scen" style="display:none"></div>

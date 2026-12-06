@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.52';
+window.ATLAS_V='0.53';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2733,5 +2733,77 @@ RKABS.S=new Set(['popt','extra','carga','mar','aereo','cabos','tur','peso','flux
   const _rankRA = rank;
   rank = function(){ _rankRA.apply(this, arguments); try{ if(!st.rank || !RKABS(st.mode) || RK.pot) return; const el=document.getElementById('rankBox'), ft=el.lastElementChild, n=el.querySelectorAll('#rkList .rk').length; if(ft && ft.id!=='rkList' && /300/.test(ft.textContent)) ft.textContent=n+' '+(RK.unit==='c'? 'países com dado, sem corte por população.' : 'regiões com dado, sem corte por população.'); }catch(e){} };
   if(st.rank) rank(); }
+
+// ---------------- 40. blocos e grupos de países (UE, Mercosul, BRICS…): destaca os membros no mapa e, nos mapas de total, soma o bloco no ranking
+{ const BL={
+    ue:['União Europeia','AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE',''],
+    mercosul:['Mercosul','ARG BOL BRA PRY URY','A Venezuela está suspensa desde 2017 e não entra na conta.'],
+    usmca:['USMCA (EUA, México e Canadá)','USA MEX CAN',''],
+    asean:['ASEAN','BRN KHM IDN LAO MYS MMR PHL SGP THA VNM TLS',''],
+    ua:['União Africana','DZA AGO BEN BWA BFA BDI CPV CMR CAF TCD COM COG COD CIV DJI EGY GNQ ERI SWZ ETH GAB GMB GHA GIN GNB KEN LSO LBR LBY MDG MWI MLI MRT MUS MAR MOZ NAM NER NGA RWA STP SEN SYC SLE SOM ZAF SDS SDN TZA TGO TUN UGA ZMB ZWE SAH','Inclui os países com participação suspensa.'],
+    brics:['BRICS','BRA RUS IND CHN ZAF EGY ETH IRN ARE IDN SAU','Onze membros plenos; os países parceiros não entram.'],
+    g7:['G7','USA CAN GBR FRA DEU ITA JPN',''],
+    g20:['G20','ARG AUS BRA CAN CHN FRA DEU IND IDN ITA JPN KOR MEX RUS SAU ZAF TUR GBR USA','Dezenove países. A União Europeia e a União Africana também são membros, mas não entram nesta soma.'],
+    otan:['OTAN','ALB BEL BGR CAN HRV CZE DNK EST FIN FRA DEU GRC HUN ISL ITA LVA LTU LUX MNE NLD MKD NOR POL PRT ROU SVK SVN ESP SWE TUR GBR USA',''],
+    opep:['OPEP','DZA COG GNQ GAB IRN IRQ KWT LBY NGA SAU VEN','Os Emirados Árabes Unidos saíram em maio de 2026.'] };
+  for(const k in BL) BL[k][1]=new Set(BL[k][1].split(' ').filter(i=>DATA.names[i]));
+  window.BLOCS=BL; st.bloc=st.bloc||null;
+  const chips=document.getElementById('chips'), b=document.createElement('button'), m=document.createElement('div');
+  b.className='chip panel'; b.id='blocBtn'; b.innerHTML='<i style="background:#e3b75a"></i><span>'+'Blocos'+'</span>';
+  m.id='blocMenu'; m.className='panel';
+  const draw=()=>{ m.innerHTML='<a class="chip'+(!st.bloc?' on':'')+'" data-b=""><i></i>'+'Nenhum bloco'+'</a>'+Object.keys(BL).map(k=>'<a class="chip'+(k===st.bloc?' on':'')+'" data-b="'+k+'"><i></i>'+BL[k][0]+' <small>'+BL[k][1].size+'</small></a>').join('')+'<div class="sub2 lgnote">'+'Composição em dezembro de 2026.'+'</div>';
+    m.querySelectorAll('[data-b]').forEach(a=>a.onclick=()=>{ st.bloc=a.dataset.b||null; m.classList.remove('open'); b.classList.toggle('on', !!st.bloc); b.querySelector('span').textContent= st.bloc? BL[st.bloc][0].split(' (')[0] : 'Blocos'; SIMV++; render(); legend(); if(st.rank) rank(); draw(); }); };
+  const lb=document.getElementById('langBtn'); chips.insertBefore(b, lb||null); chips.insertBefore(m, lb||null); draw();
+  b.addEventListener('click', e=>{ e.stopPropagation(); const lm=document.getElementById('langMenu'); if(lm) lm.classList.remove('open'); const r=b.getBoundingClientRect(), c=chips.getBoundingClientRect(); m.style.left=Math.max(0, r.left-c.left)+'px'; m.style.right='auto'; m.classList.toggle('open'); });
+  document.addEventListener('click', e=>{ if(!m.contains(e.target)) m.classList.remove('open'); });
+  // mapa: quem não é membro fica esmaecido; os membros ganham contorno
+  const _layersBL = layers;
+  layers = function(){ const L=_layersBL(); if(!st.bloc || !BL[st.bloc]) return L; try{ const S=BL[st.bloc][1];
+      if(st.view==='globo') return L;
+      const out=memoize('blocout', st.bloc, ()=>COUNTRIES.features.filter(f=>!S.has(f.properties.iso))), inn=memoize('blocin', st.bloc, ()=>COUNTRIES.features.filter(f=>S.has(f.properties.iso)));
+      let i=L.findIndex(l=>l && l.id==='countries'); if(i<0) i=L.findIndex(l=>l && /^regions/.test(l.id)); if(i<0) return L;
+      L.splice(i+1, 0, new GeoJsonLayer({id:'blocdim', data:out, pickable:false, filled:true, stroked:false, getFillColor:[9,13,22,175], parameters:{depthTest:false}}),
+        new GeoJsonLayer({id:'blocline', data:inn, pickable:false, filled:false, stroked:true, getLineColor:[246,226,160,255], lineWidthUnits:'pixels', getLineWidth:1.8, lineWidthMinPixels:1.4, parameters:{depthTest:false}}));
+      // os pontos de países pequenos seguem a mesma regra
+      const j=L.findIndex(l=>l && (l.id==='regionstiny' || l.id==='regionstinyf')); if(j>=0){ const d=L[j].props.data.filter(t=>S.has(t.iso)); L.push(L.splice(j,1)[0].clone({data:d})); }
+    }catch(e){} return L; };
+  // soma do bloco (só nos mapas de total)
+  const blocSum = () => { if(!st.bloc || !RKABS(st.mode) || MODE(st.mode).type==='cat') return null; const S=BL[st.bloc][1]; let s=0, n=0; for(const x of rankList(st.mode,'c')) if(S.has(x.k)){ s+=x.v; n++; } return n? {s, n, t:S.size} : null; };
+  const _legendBL = legend;
+  legend = function(){ _legendBL(); try{ const el=document.getElementById('legend'); if(!el || !st.bloc) return; const B=BL[st.bloc], q=blocSum(), src=el.querySelector('.src');
+      const h=`<div class="blocbox"><b>${B[0]}</b> · ${B[1].size} ${'membros'}${q? `<div class="blocsum">${'Soma do bloco: '}<b>${MODE(st.mode).fmt(q.s)}</b>${q.n<q.t? ` <small>(${q.n} ${'com dado'})</small>` : ''}</div>` : ''}${B[2]? `<div class="sub2">${B[2]}</div>` : ''}</div>`;
+      if(src) src.insertAdjacentHTML('beforebegin', h); else el.insertAdjacentHTML('beforeend', h); }catch(e){} };
+  const _rankBL = rank;
+  rank = function(){ _rankBL.apply(this, arguments); try{ if(!st.rank || !st.bloc || RK.pot || RK.unit!=='c') return; const S=BL[st.bloc][1], list=document.getElementById('rkList'); if(!list) return;
+      list.querySelectorAll('.rk[data-id]').forEach(r=>{ const x=R[r.dataset.id]; if(x && S.has(x.iso)) r.classList.add('inbloc'); });
+      const q=blocSum(); if(!q || RK.q.trim()) return; const m=MODE(st.mode), L=rankList(st.mode,'c'), pos=L.filter(x=>x.v>q.s).length, rows=[...list.querySelectorAll('.rk[data-id]')];
+      const row=`<div class="rk blocrow"><span class="n">●</span><div>${BL[st.bloc][0]} <small style="color:var(--mute)">${'soma de '}${q.n} ${'países'}</small></div><span class="v">${m.fmt(q.s)}</span><span class="m"></span></div>`;
+      const ref= RK.ord==='top'? rows[pos] : rows[rows.length-pos]; if(ref) ref.insertAdjacentHTML('beforebegin', row); else list.insertAdjacentHTML(RK.ord==='top'? 'beforeend' : 'afterbegin', row); }catch(e){} };
+  render(); }
+
+// ---------------- 41. link direto para mapas registrados depois da leitura inicial do endereço (totais, Países): aplica de novo no fim
+try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
+  if(h0 && k && MODE(k) && st.mode!==k){ if(k==='paises'){ setMode('paises'); const q=loadChunks(['flagmap0']); if(q) q.catch(()=>{ if(st.mode==='paises' && window.ENTRY_GO){ st.mode='pib'; window.ENTRY_GO(); } }); }
+    else if(!hashApply(h0)){ const p=needData(k); if(p) p.then(()=>{ if(!hashApply(h0)) setMode(k); }).catch(()=>{}); else setMode(k); } } }catch(e){}
+
+// ---------------- 42. maiores trocas do país por produto e parceiro (o que vai para onde, o que vem de onde): bloco na ficha e, a pedido, linhas no mapa
+{ const TRC=DATA.trocas||{c:{}}; st.trc=st.trc||null;
+  const lpos = iso => { const l=DATA.labels.find(l=>l.iso===iso); return l? [l.lng, l.lat] : null; };
+  const block = iso => { const t=TRC.c[iso]; if(!t) return ''; const row=(a,side)=>`<div class="bkr trr"><span>${hsName(a[1])} <small>${side==='x'? '→' : '←'} ${DATA.names[a[0]]||a[0]}</small></span><b>${usdMi(a[2])}</b></div>`;
+    return `<div class="bsc trcb"><h4>${'Maiores trocas por produto e parceiro'}</h4>`+(t.x.length? `<div class="pxh"><span>${'O que mais vende, e para quem'}</span><b></b></div>${t.x.map(a=>row(a,'x')).join('')}` : '')+(t.m.length? `<div class="pxh"><span>${'O que mais compra, e de quem'}</span><b></b></div>${t.m.map(a=>row(a,'m')).join('')}` : '')+
+      `<button class="lnk trcbtn">${st.trc===iso? 'Tirar as linhas do mapa' : 'Ver estas trocas no mapa'}</button><div class="sub2">${'Comércio de bens em dólares, '}${TRC.y}. CEPII, BACI.</div></div>`; };
+  const _panelTR = panel;
+  panel = function(){ _panelTR(); try{ if(st.tp || st.city || !st.sel) return; const r=R[st.sel]; if(!r) return; const natl= !clMulti(r.iso) || (st.lvl==='c' && st.open!==r.iso); if(!natl) return; const el=document.getElementById('region'); if(el.querySelector('.trcb')) return;
+      const h=block(r.iso); if(!h) return; const anchor=el.querySelector('.pxb')||el.querySelector('#panDet'); if(!anchor) return; anchor.insertAdjacentHTML(anchor.classList.contains('pxb')? 'afterend' : 'beforebegin', h);
+      const bt=el.querySelector('.trcbtn'); if(bt) bt.onclick=()=>{ st.trc= st.trc===r.iso? null : r.iso; render(); const o=el.querySelector('.trcb'); if(o) o.remove(); panel(); }; }catch(e){} };
+  const _selectTR = select;
+  select = function(id){ try{ if(st.trc && (!id || !R[id] || R[id].iso!==st.trc)) st.trc=null; }catch(e){} return _selectTR.apply(this, arguments); };
+  const _layersTR = layers;
+  layers = function(){ const L=_layersTR(); try{ const t=st.trc && TRC.c[st.trc], o=t && lpos(st.trc); if(!t || !o) return L; const d=[], mx=Math.max(1, ...t.x.map(a=>a[2]), ...t.m.map(a=>a[2])), agg={};
+      for(const [side,l] of [['x',t.x],['m',t.m]]) for(const a of l){ const k=side+a[0]; agg[k]=agg[k]||{side, p:a[0], v:0}; agg[k].v+=a[2]; }
+      for(const k in agg){ const a=agg[k], q=lpos(a.p); if(q) d.push({s: a.side==='x'? o : q, t: a.side==='x'? q : o, v:a.v, side:a.side}); }
+      L.push(new ArcLayer({id:'trocas', data:d, pickable:false, getSourcePosition:x=>x.s, getTargetPosition:x=>x.t, getSourceColor:x=> x.side==='x'? [246,214,120,235] : [96,214,200,235], getTargetColor:x=> x.side==='x'? [246,214,120,235] : [96,214,200,235], getWidth:x=>1.5+7*Math.sqrt(x.v/mx), widthUnits:'pixels', getHeight:.35, getTilt:x=> x.side==='x'? 14 : -14, greatCircle:false, parameters:{depthTest:false}, updateTriggers:{getWidth:[st.trc]}}));
+    }catch(e){} return L; };
+  render(); }
 
 loadChunk('base').catch(()=>{});
