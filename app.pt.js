@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.56';
+window.ATLAS_V='0.57';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2338,6 +2338,7 @@ const KF_LOC = (window.ATLAS_LOCALE||'pt-BR'), kfCap = s => s? s.charAt(0).toUpp
 const kfName = (type, code) => { try{ const n=new Intl.DisplayNames([KF_LOC],{type}).of(code.replace('_','-')); return n&&n!==code? kfCap(n) : null; }catch(e){ return null; } };
 function kfBlock(iso){ const k=(DATA.kf||{})[iso]; if(!k) return ''; const rows=[];
   if(k.c&&k.c.length) rows.push(['Capital', k.c.join(' · ')]);
+  if(k.mc) rows.push(['Maior cidade (ONU, 2025)', k.mc[0]+' <small style="color:var(--mute);font-weight:400">'+(k.mc[1]>=1e6? nf(k.mc[1]/1e6,1)+' mi' : nf(Math.round(k.mc[1]/1e3))+' mil')+'</small>']);
   const ls=(k.l||[]).map(c=>kfName('language',c)).filter(Boolean); if(ls.length) rows.push([ls.length>1? 'Línguas oficiais' : 'Língua oficial', [...new Set(ls)].join(' · ')]);
   const cs=(k.u||[]).map(c=>{ const n=kfName('currency',c); return n? n+' ('+c+')' : c; }); if(cs.length) rows.push(['Moeda', cs.join(' · ')]);
   if(k.a) rows.push(['Área de terra', nf(k.a)+' km²']);
@@ -2717,13 +2718,19 @@ for(const k in RKC) delete RKC[k];
 
 // ---------------- 38. toque mais fácil em pontos e linhas (portos, aeroportos, rotas, fluxos): perto de um deles, o toque vale para ele e não para o país que está por baixo
 { let PT='mouse'; window.addEventListener('pointerdown', e=>{ PT=e.pointerType||'mouse'; }, true);
-  const near = info => { try{ const ids=deckgl.props.layers.filter(l=>l && l.props.pickable && l.props.onClick && !/^regions|^globetex$/.test(l.id)).map(l=>l.id); if(!ids.length) return null;
+  const near = info => { try{ const ids=deckgl.props.layers.filter(l=>l && l.props.pickable && !/^regions|^globetex$/.test(l.id)).map(l=>l.id); if(!ids.length) return null;
       const R0= PT==='mouse'? 7 : 16, pts=ids.filter(i=>/pts$|^cities$|^evdot$/.test(i)), lns=ids.filter(i=>!pts.includes(i));
       let h= pts.length? deckgl.pickObject({x:info.x, y:info.y, radius:R0, layerIds:pts}) : null; if(!(h&&h.object) && lns.length) h=deckgl.pickObject({x:info.x, y:info.y, radius:Math.round(R0*.7), layerIds:lns});
-      return h && h.object && h.layer && h.layer.props.onClick? h : null; }catch(e){ return null; } };
+      return h && h.object && h.layer? h : null; }catch(e){ return null; } };
   window.nearPick=near;
+  // linhas (rotas, fluxos) não abrem ficha: no toque, a caixa de informação fica presa ao lado do dedo até o próximo toque
+  let PINT=null; const pinTip = h => { let el=document.getElementById('pintip'); if(!h){ if(el) el.style.display='none'; return; } let t=null; try{ t=tooltip(h); }catch(e){} if(!t || !t.html){ if(el) el.style.display='none'; return; }
+    if(!el){ el=document.createElement('div'); el.id='pintip'; el.className='tt pintip'; document.body.appendChild(el); } el.innerHTML=t.html; el.style.display='block'; const W=innerWidth, H=innerHeight, r=el.getBoundingClientRect(); el.style.left=Math.max(8, Math.min(W-r.width-8, h.x-r.width/2))+'px'; el.style.top=(h.y>r.height+40? h.y-r.height-22 : Math.min(H-r.height-8, h.y+26))+'px'; clearTimeout(PINT); PINT=setTimeout(()=>{ el.style.display='none'; }, 9000); };
+  window.pinTip=pinTip;
+  { const oc0=deckgl.props.onClick; deckgl.setProps({onClick:(info,ev)=>{ try{ const l=info && info.layer; if(info && info.object && l && !/^regions|^globetex$/.test(l.id) && !l.props.onClick){ pinTip(info); return; } pinTip(null); }catch(e){} return oc0? oc0(info, ev) : undefined; }}); }
+  const _setModePT = setMode; setMode = function(k){ pinTip(null); return _setModePT(k); };
   const _layersNP = layers;
-  layers = function(){ const L=_layersNP(); for(let i=0;i<L.length;i++){ const l=L[i]; if(!l || !/^regions/.test(l.id) || !l.props.onClick) continue; const oc=l.props.onClick; L[i]=l.clone({onClick:(info,ev)=>{ const h=near(info); if(h){ h.layer.props.onClick(h, ev); return true; } return oc(info, ev); }}); } return L; };
+  layers = function(){ const L=_layersNP(); for(let i=0;i<L.length;i++){ const l=L[i]; if(!l || !/^regions/.test(l.id) || !l.props.onClick) continue; const oc=l.props.onClick; L[i]=l.clone({onClick:(info,ev)=>{ const h=near(info); if(h){ if(h.layer.props.onClick) h.layer.props.onClick(h, ev); else pinTip(h); return true; } pinTip(null); return oc(info, ev); }}); } return L; };
   render(); }
 
 // ---------------- 39. rankings de total (PIB, turistas, carga…) sem o corte de 300 mil habitantes; os de proporção e por pessoa mantêm o corte
@@ -2805,9 +2812,10 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
   const _layersTR = layers;
   layers = function(){ const L=_layersTR(); try{ const t=st.trc && TRC.c[st.trc], o=t && lpos(st.trc); if(!t || !o) return L; const d=[], mx=Math.max(1, ...t.x.map(a=>a[2]), ...t.m.map(a=>a[2])), agg={};
       for(const [side,l] of [['x',t.x],['m',t.m]]) for(const a of l){ const k=side+a[0]; agg[k]=agg[k]||{side, p:a[0], v:0}; agg[k].v+=a[2]; }
-      for(const k in agg){ const a=agg[k], q=lpos(a.p); if(q) d.push({s: a.side==='x'? o : q, t: a.side==='x'? q : o, v:a.v, side:a.side}); }
-      L.push(new ArcLayer({id:'trocas', data:d, pickable:false, getSourcePosition:x=>x.s, getTargetPosition:x=>x.t, getSourceColor:x=> x.side==='x'? [246,214,120,235] : [96,214,200,235], getTargetColor:x=> x.side==='x'? [246,214,120,235] : [96,214,200,235], getWidth:x=>1.5+7*Math.sqrt(x.v/mx), widthUnits:'pixels', getHeight:.35, getTilt:x=> x.side==='x'? 14 : -14, greatCircle:false, parameters:{depthTest:false}, updateTriggers:{getWidth:[st.trc]}}));
+      for(const k in agg){ const a=agg[k], q=lpos(a.p); if(q) d.push({s: a.side==='x'? o : q, t: a.side==='x'? q : o, v:a.v, side:a.side, p:a.p, l:(a.side==='x'? t.x : t.m).filter(z=>z[0]===a.p)}); }
+      L.push(new ArcLayer({id:'trocas', data:d, pickable:true, getSourcePosition:x=>x.s, getTargetPosition:x=>x.t, getSourceColor:x=> x.side==='x'? [246,214,120,235] : [96,214,200,235], getTargetColor:x=> x.side==='x'? [246,214,120,235] : [96,214,200,235], getWidth:x=>1.5+7*Math.sqrt(x.v/mx), widthUnits:'pixels', getHeight:.35, getTilt:x=> x.side==='x'? 14 : -14, greatCircle:false, parameters:{depthTest:false}, updateTriggers:{getWidth:[st.trc]}}));
     }catch(e){} return L; };
+  const _tooltipTR = tooltip; tooltip = function(info){ try{ if(info && info.layer && info.layer.id==='trocas' && info.object){ const x=info.object; return {html:`<b>${DATA.names[st.trc]||''} ${x.side==='x'? '→' : '←'} ${DATA.names[x.p]||x.p}</b><br><small>${x.l.map(z=>hsName(z[1])+' · <b style="color:var(--ink)">'+usdMi(z[2])+'</b>').join('<br>')}</small>`, className:'tt'}; } }catch(e){} return _tooltipTR(info); };
   render(); }
 
 // ---------------- 43. o bloco escolhido entra no link (sufixo ~bloco)
@@ -2824,7 +2832,8 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
       (big.nextElementSibling||big).insertAdjacentHTML('afterend', h); }catch(e){} }; }
 
 // ---------------- 45. orientação do governo (esquerda, centro, direita) nas democracias, 1975 a 2023: classificação do BID (DPI), sem conta do Atlas
-{ const OR=DATA.orient; if(OR && OR.c){ CATS.orient={L:['Esquerda','#c5553f'], C:['Centro','#d8c06a'], R:['Direita','#3f78b5'], N:['Sem orientação econômica definida','#7a6f96'], X:['Executivo sem eleição competitiva','#3b3e48']};
+{ const OR=window.ATLAS_ORIENT_ON? DATA.orient : null;   // v0.57: mapa desligado a pedido do Vítor (a classificação da fonte é discutível); para religar, defina ATLAS_ORIENT_ON e volte core['orient'] em data_patch.py
+  if(OR && OR.c){ CATS.orient={L:['Esquerda','#c5553f'], C:['Centro','#d8c06a'], R:['Direita','#3f78b5'], N:['Sem orientação econômica definida','#7a6f96'], X:['Executivo sem eleição competitiva','#3b3e48']};
     MODES.push({k:'orient', label:'Esquerda e direita até 2023', title:'Orientação do governo', type:'cat',
       desc:'Orientação econômica do partido do chefe do Executivo (presidente ou primeiro-ministro), mostrada só onde ele é escolhido em eleição competitiva. A série acaba em 2023: governos que assumiram depois não aparecem.',
       src:'BID, Database of Political Institutions 2023 (variáveis EXECRLC e EIEC), situação em 1º de janeiro de cada ano, de 1975 a 2023. Licença CC BY 4.0.'});
