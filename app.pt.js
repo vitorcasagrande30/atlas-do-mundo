@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.53';
+window.ATLAS_V='0.54';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2664,11 +2664,11 @@ for(const k in RKC) delete RKC[k];
 
 // ---------------- 35. nota do produto (ex.: navios incluem embarcações usadas): na legenda e na ficha
 { const _legendNT = legend;
-  legend = function(){ _legendNT(); try{ if(!PXSIDE[st.mode]) return; const p=pxBase(), el=document.getElementById('legend'), box=el&&el.querySelector('#pxSel'); if(!box || !p || !p.nt || el.querySelector('.pxnt')) return;
-      (el.querySelector('.pxst')||box).insertAdjacentHTML('afterend', `<div class="sub2 pxnt">${p.nt}</div>`); }catch(e){} };
+  legend = function(){ _legendNT(); try{ if(!PXSIDE[st.mode]) return; const p=pxBase(), el=document.getElementById('legend'), box=el&&el.querySelector('#pxSel'); if(!box || !p || !(p.nt||p.ds) || el.querySelector('.pxnt')) return;
+      (el.querySelector('.pxst')||box).insertAdjacentHTML('afterend', `<div class="sub2 pxnt">${p.ds? `<span class="pxds">${p.ds}</span>` : ''}${p.ds&&p.nt? ' ' : ''}${p.nt||''}</div>`); }catch(e){} };
   const _panelNT = panel;
-  panel = function(){ _panelNT(); try{ if(!PXSIDE[st.mode] || st.tp || st.city || !st.sel) return; const p=pxBase(); if(!p || !p.nt) return; const el=document.getElementById('region'), bx=[...el.querySelectorAll('.bsc')].find(b=>b.querySelector('.pxh')||/·/.test((b.querySelector('h4')||{}).textContent||'')); if(!bx || bx.querySelector('.pxnt')) return;
-      bx.insertAdjacentHTML('beforeend', `<div class="sub2 pxnt">${p.nt}</div>`); }catch(e){} };
+  panel = function(){ _panelNT(); try{ if(!PXSIDE[st.mode] || st.tp || st.city || !st.sel) return; const p=pxBase(); if(!p || !(p.nt||p.ds)) return; const el=document.getElementById('region'), bx=[...el.querySelectorAll('.bsc')].find(b=>b.querySelector('.pxh')||/·/.test((b.querySelector('h4')||{}).textContent||'')); if(!bx || bx.querySelector('.pxnt')) return;
+      bx.insertAdjacentHTML('beforeend', `<div class="sub2 pxnt">${p.ds||''}${p.ds&&p.nt? ' ' : ''}${p.nt||''}</div>`); }catch(e){} };
   if(PXSIDE[st.mode]) legend(); }
 
 // ---------------- 36. países pequenos demais para aparecer (Curaçao, Cabo Verde, Malta…): um ponto com a cor do mapa, clicável, enquanto o país ocupa poucos pixels
