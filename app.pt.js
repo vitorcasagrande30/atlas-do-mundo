@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.50';
+window.ATLAS_V='0.51';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2526,6 +2526,7 @@ try{ loadChunk('flags').then(()=>{ if(st.sel && !st.tp && !st.city) panel(); if(
     b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>'+cur.toUpperCase();
     m.id='langMenu'; m.className='panel'; m.setAttribute('role','menu');
     m.innerHTML=LG.map(([k,n])=>'<a class="chip'+(k===cur?' on':'')+'" role="menuitem" href="'+root+k+'" hreflang="'+k+'" lang="'+k+'" data-lg="'+k+'"><i></i>'+n+'</a>').join('');
+    if(cur!=='pt') m.insertAdjacentHTML('beforeend','<div class="sub2 lgnote">'+'Tradução automática. O original é em português.'+'</div>');
     chips.appendChild(b); chips.appendChild(m);
     b.addEventListener('click',e=>{ e.stopPropagation(); const t=document.getElementById('tools'); if(t) t.classList.remove('open'); m.classList.toggle('open'); });
     document.addEventListener('click',e=>{ if(!m.contains(e.target)) m.classList.remove('open'); });
@@ -2537,8 +2538,11 @@ try{ loadChunk('flags').then(()=>{ if(st.sel && !st.tp && !st.city) panel(); if(
 
 // ---------------- 29. PIB total é a primeira aba e a tela de entrada; o ranking de países abre junto em tela larga
 { const m=MODE('pibtot'); if(m){ m.label='PIB'; m.desc=TOTH.pibtot[5]; if(IDX.pibtot) IDX.pibtot.f='Serve para comparar o tamanho das economias. Para comparar o nível de renda entre países, veja o PIB per capita.'; const g=GROUPS.find(x=>x[1].includes('pib')); if(g && !g[1].includes('pibtot')) g[1].unshift('pibtot'); drawModes();
+    if(HIST.c.USA && HIST.c.USA.pibtot) NEED.pibtot=[];   // v0.51: a série do PIB total já vem no pacote inicial
     if(!/^#[a-z0-9.]+-/.test(window.ATLAS_H0||'')){ const p=needData('pibtot'), go=()=>{ if(st.mode!=='pib' || st.sel) return; setMode('pibtot'); if(innerWidth>=1000 && !st.rank){ st.rank=true; try{ rank(); }catch(e){} } };
-      if(p) p.then(go).catch(()=>{}); else go(); } } }
+      if(p) p.then(go).catch(()=>{}); else go(); }
+    // v0.51: as outras séries históricas chegam em segundo plano, depois da primeira tela
+    setTimeout(()=>{ const q=loadChunks(['hist']); if(q) q.then(()=>{ try{ render(); if(st.sel) panel(); if(st.rank) rank(); }catch(e){} }).catch(()=>{}); }, 1500); } }
 
 // ---------------- 30. país primeiro: o mapa abre por país; tocar num país mostra a ficha do país e divide só ele em estados; tocar num estado abre o estado
 const CL = {raw:0, force:null, nextC:false, hashC:null, memo:{}, mk:''};
@@ -2559,7 +2563,7 @@ const _uniCL = uniform;
 uniform = function(iso){ if(clNatl(iso)) return true; CL.raw++; try{ return _uniCL(iso); } finally{ CL.raw--; } };
 const clRawUni = iso => { CL.raw++; try{ return _uniCL(iso); } finally{ CL.raw--; } };
 const _rankCL = rank;
-rank = function(){ CL.raw++; try{ return _rankCL.apply(this, arguments); } finally{ CL.raw--; } };
+rank = function(){ const raw= !(typeof RK!=='undefined' && RK.unit==='c' && st.lvl==='c'); if(raw) CL.raw++; try{ return _rankCL.apply(this, arguments); } finally{ if(raw) CL.raw--; } };   // v0.51: na lista de países vale o valor nacional (antes sumiam Brasil, EUA e China em mapas como carga nos portos)
 const _selFeatCL = selFeat;
 selFeat = function(){ const r=R[st.sel]; if(r && st.selC && st.lvl==='c'){ const c=COUNTRIES.features.filter(f=>f.properties.iso===r.iso); if(c.length) return c; } return _selFeatCL(); };
 const _selectCL = select;
@@ -2657,5 +2661,67 @@ for(const k in RKC) delete RKC[k];
   tooltip = function(info){ const t=_tooltipAB(info); try{ if(t && t.html && info.layer && !/absl/.test(t.html)){ const lid=info.layer.id, id= lid==='globetex'? pickGlobe(info) : (lid.startsWith('regions')&&info.object? info.object.properties.id : null), r=id&&R[id]; if(r){ const a=absOf(st.mode, id, uniform(r.iso)||!r.sub); if(a) t.html+=`<br><small class="absl">≈ ${a.split(': ').pop()}</small>`; } } }catch(e){} return t; };
   const _rankAB = rank;
   rank = function(){ _rankAB.apply(this, arguments); try{ if(!st.rank || typeof RK==='undefined') return; const asC= RK.unit==='c'; document.querySelectorAll('#rankBox .rk[data-id]').forEach(row=>{ if(row.querySelector('.rkabs')) return; const a=absOf(st.mode, row.dataset.id, asC); if(!a) return; const d=row.children[1], bar=d&&d.querySelector('.bar'); if(d) (bar||d).insertAdjacentHTML(bar? 'beforebegin' : 'beforeend', ` <small class="rkabs">≈ ${a.split(': ').pop()}</small>`); }); }catch(e){} }; }
+
+// ---------------- 35. nota do produto (ex.: navios incluem embarcações usadas): na legenda e na ficha
+{ const _legendNT = legend;
+  legend = function(){ _legendNT(); try{ if(!PXSIDE[st.mode]) return; const p=pxBase(), el=document.getElementById('legend'), box=el&&el.querySelector('#pxSel'); if(!box || !p || !p.nt || el.querySelector('.pxnt')) return;
+      (el.querySelector('.pxst')||box).insertAdjacentHTML('afterend', `<div class="sub2 pxnt">${p.nt}</div>`); }catch(e){} };
+  const _panelNT = panel;
+  panel = function(){ _panelNT(); try{ if(!PXSIDE[st.mode] || st.tp || st.city || !st.sel) return; const p=pxBase(); if(!p || !p.nt) return; const el=document.getElementById('region'), bx=[...el.querySelectorAll('.bsc')].find(b=>b.querySelector('.pxh')||/·/.test((b.querySelector('h4')||{}).textContent||'')); if(!bx || bx.querySelector('.pxnt')) return;
+      bx.insertAdjacentHTML('beforeend', `<div class="sub2 pxnt">${p.nt}</div>`); }catch(e){} };
+  if(PXSIDE[st.mode]) legend(); }
+
+// ---------------- 36. países pequenos demais para aparecer (Curaçao, Cabo Verde, Malta…): um ponto com a cor do mapa, clicável, enquanto o país ocupa poucos pixels
+{ const TINY=[]; { const byIso={};
+    for(const f of REGIONS.features){ const p=f.properties, r=R[p.id]; if(!r) continue; (byIso[r.iso]=byIso[r.iso]||[]).push(f); }
+    const ring=a=>{ let s=0; for(let i=0,j=a.length-1;i<a.length;j=i++) s+=(a[j][0]*a[i][1]-a[i][0]*a[j][1]); return Math.abs(s)/2; };
+    for(const iso in byIso){ let ar=0, best=0, c=null; for(const f of byIso[iso]){ const g=f.geometry, polys= g.type==='Polygon'? [g.coordinates] : g.coordinates; for(const pl of polys){ const a=ring(pl[0])*Math.cos((pl[0][0][1]||0)*Math.PI/180); ar+=a; if(a>best){ best=a; let x=0,y=0; for(const q of pl[0]){ x+=q[0]; y+=q[1]; } c=[x/pl[0].length, y/pl[0].length]; } } }
+      if(ar<12 && c && DATA.names[iso]) TINY.push({iso, id:byIso[iso][0].properties.id, side:Math.sqrt(ar), p:c, properties:byIso[iso][0].properties}); } }
+  window.TINYC=TINY;
+  const _layersTY = layers;
+  layers = function(){ const L=_layersTY(); try{ if(st.view==='globo' || (typeof INFRA!=='undefined' && INFRA.has(st.mode))) return L; const ppd=512*Math.pow(2, vs.zoom)/360, d=TINY.filter(t=>t.side*ppd<5 && R[t.id]); if(!d.length) return L;
+      let i=L.findIndex(l=>l && l.id==='countries'); if(i<0) i=L.findIndex(l=>l && (l.id==='regions'||l.id==='regions3d')); if(i<0) return L;
+      L.splice(i+1, 0, new ScatterplotLayer({id:'regionstiny', data:d, pickable:true, radiusUnits:'pixels', getRadius:t=> st.sel===t.id? 5.5 : 4, getPosition:t=>t.p, filled:true, stroked:true, lineWidthUnits:'pixels', getLineWidth:t=> st.sel===t.id? 2 : 1, getLineColor:t=> st.sel===t.id? [255,244,210,255] : [236,222,190,210],
+        getFillColor:t=>{ const c=colorOf(t.id); return [c[0],c[1],c[2],255]; }, updateTriggers:{getFillColor:[st.mode,st.scen,st.year,SIMV,st.dv,st.lvl], getRadius:[st.sel], getLineColor:[st.sel], getLineWidth:[st.sel]}, parameters:{depthTest:false},
+        onClick: info=>{ if(info.object){ select(info.object.id, true); return true; } }}));
+    }catch(e){} return L; };
+  render(); }
+
+// ---------------- 37. aba «Países»: cada país preenchido com a sua bandeira (textura pronta, em projeção de Mercator); o toque abre a ficha
+{ MODES.push({k:'paises', label:'Bandeiras', title:'Países e bandeiras', unit:'', desc:'Cada país aparece com a sua bandeira. Toque num país para abrir a ficha com capital, língua, moeda e os números básicos.', type:'num', dom:[0,1], stops:['#3c3a36','#3c3a36'], fmt:()=> '', tick:()=> '',
+    src:'Bandeiras: flag-icons (licença MIT). Contornos: Natural Earth (domínio público).'});
+  IC.paises='<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>';
+  GROUPS.unshift(['Países',['paises']]); NEED.paises=['flagmap','flags'];
+  let FIMG=null; const FB=[-180,-58,180,84];
+  const _applyFM = applyChunk; applyChunk = function(n, d){ if(n==='flagmap'){ const im=new Image(); im.onload=()=>{ FIMG=im; render(); }; im.src=d; return; } return _applyFM(n, d); };
+  // no globo a textura precisa estar em latitude e longitude: converte a de Mercator linha a linha, uma vez
+  let FGL=null, FGLK=null, FEQ=null; const flagEq = () => { if(FEQ) return FEQ; const W=2048, H=Math.round(W*(FB[3]-FB[1])/360), c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'), my=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360)), y0=my(FB[3]), k=FIMG.height/(y0-my(FB[1]));
+    for(let y=0;y<H;y++){ const la=FB[3]-(y+.5)*(FB[3]-FB[1])/H, lb=FB[3]-(y+1.5)*(FB[3]-FB[1])/H, sy=(y0-my(la))*k, sh=Math.max(.5,(my(la)-my(lb))*k); g.drawImage(FIMG, 0, sy, FIMG.width, sh, 0, y, W, 1); } return FEQ=c; };
+  const _colorFM = colorOf; colorOf = function(rid){ return st.mode==='paises'? [60,58,54,200] : _colorFM(rid); };
+  const _layersFM = layers;
+  layers = function(){ const L=_layersFM(); if(st.mode!=='paises' || !FIMG) return L; try{
+      if(st.view==='globo'){ const i=L.findIndex(l=>l && l.id==='globetex'); if(i>=0){ const key=st.sel+'|'+SIMV; if(!FGL || FGLK!==key){ FGLK=key; const b=globeTexture(), c=document.createElement('canvas'); c.width=b.width; c.height=b.height; const g=c.getContext('2d'); g.drawImage(b,0,0); const e=flagEq(); g.drawImage(e, 0, (90-FB[3])/180*c.height, c.width, (FB[3]-FB[1])/180*c.height); FGL=c; } L[i]=L[i].clone({image:FGL}); } }
+      else { const i=L.findIndex(l=>l && l.id==='regions'); if(i>=0) L.splice(i+1, 0, new BitmapLayer({id:'flagmap', image:FIMG, bounds:FB, pickable:false, parameters:{depthTest:false}}));
+        // países pequenos demais: a bandeirinha no lugar do ponto
+        const j=L.findIndex(l=>l && l.id==='regionstiny'), F=window.ATLAS_FLAGS; if(j>=0 && F && deck.IconLayer){ const d=L[j].props.data.filter(t=>F[t.iso]);
+          L[j]=new deck.IconLayer({id:'regionstinyf', data:d, pickable:true, getPosition:t=>t.p, sizeUnits:'pixels', getSize:t=> st.sel===t.id? 15 : 11, getIcon:t=>({url:'data:image/png;base64,'+F[t.iso], width:80, height:54, id:t.iso}), updateTriggers:{getSize:[st.sel]}, parameters:{depthTest:false}, onClick: info=>{ if(info.object){ select(info.object.id, true); return true; } }}); } }
+    }catch(e){} return L; };
+  drawModes(); }
+// a aba «Países» não tem indicador: some com escala, linha do tempo, ranking e o número grande da ficha
+{ const _legendPF = legend; legend = function(){ document.body.classList.toggle('mpaises', st.mode==='paises'); return _legendPF(); };
+  const _setModePF = setMode; setMode = function(k){ if(k==='paises' && st.rank){ st.rank=false; try{ rank(); }catch(e){} } return _setModePF(k); };
+  const _tooltipPF = tooltip; tooltip = function(info){ const t=_tooltipPF(info); try{ if(t && t.html && st.mode==='paises'){ const d=document.createElement('div'); d.innerHTML=t.html; d.querySelectorAll('.tv, .absl, small, .dtag, br').forEach(x=>x.remove()); const b=d.querySelector('b, strong'); if(b) t.html=(d.querySelector('img')? d.querySelector('img').outerHTML : '')+b.outerHTML; } }catch(e){} return t; };
+  document.body.classList.toggle('mpaises', st.mode==='paises'); }
+
+// ---------------- 38. toque mais fácil em pontos e linhas (portos, aeroportos, rotas, fluxos): perto de um deles, o toque vale para ele e não para o país que está por baixo
+{ let PT='mouse'; window.addEventListener('pointerdown', e=>{ PT=e.pointerType||'mouse'; }, true);
+  const near = info => { try{ const ids=deckgl.props.layers.filter(l=>l && l.props.pickable && l.props.onClick && !/^regions|^globetex$/.test(l.id)).map(l=>l.id); if(!ids.length) return null;
+      const R0= PT==='mouse'? 7 : 16, pts=ids.filter(i=>/pts$|^cities$|^evdot$/.test(i)), lns=ids.filter(i=>!pts.includes(i));
+      let h= pts.length? deckgl.pickObject({x:info.x, y:info.y, radius:R0, layerIds:pts}) : null; if(!(h&&h.object) && lns.length) h=deckgl.pickObject({x:info.x, y:info.y, radius:Math.round(R0*.7), layerIds:lns});
+      return h && h.object && h.layer && h.layer.props.onClick? h : null; }catch(e){ return null; } };
+  window.nearPick=near;
+  const _layersNP = layers;
+  layers = function(){ const L=_layersNP(); for(let i=0;i<L.length;i++){ const l=L[i]; if(!l || !/^regions/.test(l.id) || !l.props.onClick) continue; const oc=l.props.onClick; L[i]=l.clone({onClick:(info,ev)=>{ const h=near(info); if(h){ h.layer.props.onClick(h, ev); return true; } return oc(info, ev); }}); } return L; };
+  render(); }
 
 loadChunk('base').catch(()=>{});
