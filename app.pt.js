@@ -2638,4 +2638,24 @@ for(const k in RKC) delete RKC[k];
       if(!h) return; bx.insertAdjacentHTML('beforeend', h); bx.querySelectorAll('.pxer').forEach(x=>x.onclick=()=>pxStage(x.dataset.s===st.pxs? '' : x.dataset.s)); }catch(e){} };
   if(PXSIDE[st.mode]){ drawModes(); legend(); } }
 
+// ---------------- 34. número absoluto ao lado da porcentagem (ficha, caixa do mapa e ranking). É conta do Atlas: a proporção vezes a base do mesmo ano.
+{ let histAsk=false;
+  const ABS_X = { nemnem: { title:'Jovens que não estudam nem trabalham', need:'pyr',
+      get:(iso, pct)=>{ const d=DEMO[iso]; if(!d || !d.pm || !d.pf || pct==null) return null; const p=(d.pm[0][3]+d.pm[0][4]+d.pf[0][3]+d.pf[0][4])*1000; return p? pct/100*p : null; } } };
+  // devolve «título: valor» ou null. asC: valor do país inteiro
+  function absOf(mode, id, asC){ try{ const r=R[id]; if(!r) return null; const x=ABS_X[mode];
+      if(x){ if(!CHUNK_OK[x.need]){ if(!x.ask){ x.ask=true; loadChunk(x.need).then(()=>{ if(st.mode===mode){ panel(); if(st.rank) rank(); } }).catch(()=>{}); } return null; }
+        if(!asC && clMulti(r.iso)) return null; const pct= clMulti(r.iso)? clNatv(r.iso, mode, 'base', st.year) : _valCL(id, mode, 'base', st.year), v=x.get(r.iso, pct); return v==null? null : x.title+': '+pesN(v); }
+      const t=TOTOF[mode] || TOTPAIR[mode]; if(!t || mode==='pib' || !MODE(t)) return null;
+      if(TOTH[t] && !CHUNK_OK.hist){ if(!histAsk){ histAsk=true; loadChunk('hist').then(()=>{ SIMV++; panel(); if(st.rank) rank(); }).catch(()=>{}); } return null; }
+      const y= TLR[t]? clampY(st.year, TLR[t][0], TLR[t][1]) : st.year; let v; if(asC && clMulti(r.iso)) v=clNatv(r.iso, t, 'base', y); else { CL.raw++; try{ v=_valCL(id, t, 'base', y); } finally{ CL.raw--; } }
+      return v==null || !isFinite(v)? null : MODE(t).title+': '+MODE(t).fmt(v); }catch(e){ return null; } }
+  const _panelAB = panel;
+  panel = function(){ _panelAB(); try{ if(st.tp || st.city || !st.sel) return; const r=R[st.sel]; if(!r) return; const el=document.getElementById('region'), big=el.querySelector('.big'); if(!big || el.querySelector('.absl')) return;
+      const a=absOf(st.mode, st.sel, !r.sub || st.selC || uniform(r.iso)); if(!a) return; const after=big.nextElementSibling||big; after.insertAdjacentHTML('afterend', `<div class="absl">≈ ${a}</div>`); }catch(e){} };
+  const _tooltipAB = tooltip;
+  tooltip = function(info){ const t=_tooltipAB(info); try{ if(t && t.html && info.layer && !/absl/.test(t.html)){ const lid=info.layer.id, id= lid==='globetex'? pickGlobe(info) : (lid.startsWith('regions')&&info.object? info.object.properties.id : null), r=id&&R[id]; if(r){ const a=absOf(st.mode, id, uniform(r.iso)||!r.sub); if(a) t.html+=`<br><small class="absl">≈ ${a.split(': ').pop()}</small>`; } } }catch(e){} return t; };
+  const _rankAB = rank;
+  rank = function(){ _rankAB.apply(this, arguments); try{ if(!st.rank || typeof RK==='undefined') return; const asC= RK.unit==='c'; document.querySelectorAll('#rankBox .rk[data-id]').forEach(row=>{ if(row.querySelector('.rkabs')) return; const a=absOf(st.mode, row.dataset.id, asC); if(!a) return; const d=row.children[1], bar=d&&d.querySelector('.bar'); if(d) (bar||d).insertAdjacentHTML(bar? 'beforebegin' : 'beforeend', ` <small class="rkabs">≈ ${a.split(': ').pop()}</small>`); }); }catch(e){} }; }
+
 loadChunk('base').catch(()=>{});
