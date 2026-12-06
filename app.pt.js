@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.51';
+window.ATLAS_V='0.52';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -1124,12 +1124,12 @@ function penScroll(el){ if(el._ps) return; el._ps=true; let y0=null, s0=0, moved
   el.addEventListener('pointerdown', e=>{ if(e.pointerType==='touch') return; y0=e.clientY; s0=el.scrollTop; moved=false; });
   window.addEventListener('pointermove', e=>{ if(y0==null) return; const d=(e.clientY-y0)/FZ; if(Math.abs(d)>6){ moved=true; box._drag=true; } if(moved) el.scrollTop=s0-d; });
   window.addEventListener('pointerup', ()=>{ y0=null; setTimeout(()=>{ box._drag=false; },60); }); }
-const POPMIN = 3e5;
+const POPMIN = 3e5; function rkMin(mode){ return (typeof RKABS==='function' && RKABS(mode))? 0 : POPMIN; }   // v0.52: mapas de total não cortam países pequenos
 function cval(iso, mode, sc=st.scen, y=st.year){ const rs=CREG[iso]||[]; if(rs.length===1) return val(rs[0].id, mode, sc, y); let p=0, s=0; for(const r of rs){ const v=val(r.id, mode, sc, y), w=val(r.id,'popabs',sc,y); if(v==null||typeof v!=='number') return v; p+=w; s+=v*w; } return p? s/p : null; }
 function cpop(iso, sc=st.scen, y=st.year){ let p=0; for(const r of (CREG[iso]||[])) p+=val(r.id,'popabs',sc,y)||0; return p; }
 function rankList(mode, unit, sc=st.scen, y=st.year){
-  const out=[]; if(unit==='c'){ for(const iso in CREG){ if(!DATA.names[iso] || cpop(iso,sc,2025)<POPMIN) continue; const v=cval(iso,mode,sc,y); if(v!=null&&isFinite(v)) out.push({k:iso, name:DATA.names[iso], v, id:(MAINREG[iso]||CREG[iso][0]).id}); } }
-  else for(const r of DATA.regions){ if((val(r.id,'popabs',sc,2025)||0)<POPMIN) continue; const v=val(r.id,mode,sc,y); if(v!=null&&isFinite(v)) out.push({k:r.id, name:r.name, sub:r.sub?DATA.names[r.iso]:'', v, id:r.id}); }
+  const out=[]; if(unit==='c'){ for(const iso in CREG){ if(!DATA.names[iso] || cpop(iso,sc,2025)<rkMin(mode)) continue; const v=cval(iso,mode,sc,y); if(v!=null&&isFinite(v)) out.push({k:iso, name:DATA.names[iso], v, id:(MAINREG[iso]||CREG[iso][0]).id}); } }
+  else for(const r of DATA.regions){ if((val(r.id,'popabs',sc,2025)||0)<rkMin(mode)) continue; const v=val(r.id,mode,sc,y); if(v!=null&&isFinite(v)) out.push({k:r.id, name:r.name, sub:r.sub?DATA.names[r.iso]:'', v, id:r.id}); }
   return out.sort((a,b)=>b.v-a.v); }
 const RKC = {};
 const UNI = {};
@@ -2540,9 +2540,9 @@ try{ loadChunk('flags').then(()=>{ if(st.sel && !st.tp && !st.city) panel(); if(
 { const m=MODE('pibtot'); if(m){ m.label='PIB'; m.desc=TOTH.pibtot[5]; if(IDX.pibtot) IDX.pibtot.f='Serve para comparar o tamanho das economias. Para comparar o nível de renda entre países, veja o PIB per capita.'; const g=GROUPS.find(x=>x[1].includes('pib')); if(g && !g[1].includes('pibtot')) g[1].unshift('pibtot'); drawModes();
     if(HIST.c.USA && HIST.c.USA.pibtot) NEED.pibtot=[];   // v0.51: a série do PIB total já vem no pacote inicial
     if(!/^#[a-z0-9.]+-/.test(window.ATLAS_H0||'')){ const p=needData('pibtot'), go=()=>{ if(st.mode!=='pib' || st.sel) return; setMode('pibtot'); if(innerWidth>=1000 && !st.rank){ st.rank=true; try{ rank(); }catch(e){} } };
-      if(p) p.then(go).catch(()=>{}); else go(); }
+      window.ENTRY_GO=go; }   // v0.52: a entrada é a aba Países (seção 37); o PIB total fica de reserva se as bandeiras não carregarem
     // v0.51: as outras séries históricas chegam em segundo plano, depois da primeira tela
-    setTimeout(()=>{ const q=loadChunks(['hist']); if(q) q.then(()=>{ try{ render(); if(st.sel) panel(); if(st.rank) rank(); }catch(e){} }).catch(()=>{}); }, 1500); } }
+    setTimeout(()=>{ if(st.mode==='paises' && !CHUNK_OK.flagmap){ const w=()=>{ const q=loadChunks(['hist']); if(q) q.then(()=>{ try{ if(st.sel) panel(); }catch(e){} }).catch(()=>{}); }; setTimeout(w, 6000); return; } const q=loadChunks(['hist']); if(q) q.then(()=>{ try{ render(); if(st.sel) panel(); if(st.rank) rank(); }catch(e){} }).catch(()=>{}); }, 1500); } }
 
 // ---------------- 30. país primeiro: o mapa abre por país; tocar num país mostra a ficha do país e divide só ele em estados; tocar num estado abre o estado
 const CL = {raw:0, force:null, nextC:false, hashC:null, memo:{}, mk:''};
@@ -2691,9 +2691,9 @@ for(const k in RKC) delete RKC[k];
 { MODES.push({k:'paises', label:'Bandeiras', title:'Países e bandeiras', unit:'', desc:'Cada país aparece com a sua bandeira. Toque num país para abrir a ficha com capital, língua, moeda e os números básicos.', type:'num', dom:[0,1], stops:['#3c3a36','#3c3a36'], fmt:()=> '', tick:()=> '',
     src:'Bandeiras: flag-icons (licença MIT). Contornos: Natural Earth (domínio público).'});
   IC.paises='<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>';
-  GROUPS.unshift(['Países',['paises']]); NEED.paises=['flagmap','flags'];
-  let FIMG=null; const FB=[-180,-58,180,84];
-  const _applyFM = applyChunk; applyChunk = function(n, d){ if(n==='flagmap'){ const im=new Image(); im.onload=()=>{ FIMG=im; render(); }; im.src=d; return; } return _applyFM(n, d); };
+  GROUPS.unshift(['Países',['paises']]); NEED.paises=['flagmap0'];   // v0.52: textura leve primeiro; a de alta resolução e as bandeirinhas chegam depois
+  let FIMG=null, FHI=false; const FB=[-180,-58,180,84];
+  const _applyFM = applyChunk; applyChunk = function(n, d){ if(n==='flagmap' || n==='flagmap0'){ const im=new Image(); im.onload=()=>{ if(n==='flagmap0' && FHI) return; if(n==='flagmap') FHI=true; FIMG=im; FEQ=null; FGL=null; render(); if(n==='flagmap0') setTimeout(()=>{ const q=loadChunks(['flagmap','flags']); if(q) q.then(()=>render()).catch(()=>{}); }, 400); }; im.src=d; return; } return _applyFM(n, d); };
   // no globo a textura precisa estar em latitude e longitude: converte a de Mercator linha a linha, uma vez
   let FGL=null, FGLK=null, FEQ=null; const flagEq = () => { if(FEQ) return FEQ; const W=2048, H=Math.round(W*(FB[3]-FB[1])/360), c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'), my=l=>Math.log(Math.tan(Math.PI/4+l*Math.PI/360)), y0=my(FB[3]), k=FIMG.height/(y0-my(FB[1]));
     for(let y=0;y<H;y++){ const la=FB[3]-(y+.5)*(FB[3]-FB[1])/H, lb=FB[3]-(y+1.5)*(FB[3]-FB[1])/H, sy=(y0-my(la))*k, sh=Math.max(.5,(my(la)-my(lb))*k); g.drawImage(FIMG, 0, sy, FIMG.width, sh, 0, y, W, 1); } return FEQ=c; };
@@ -2706,7 +2706,9 @@ for(const k in RKC) delete RKC[k];
         const j=L.findIndex(l=>l && l.id==='regionstiny'), F=window.ATLAS_FLAGS; if(j>=0 && F && deck.IconLayer){ const d=L[j].props.data.filter(t=>F[t.iso]);
           L[j]=new deck.IconLayer({id:'regionstinyf', data:d, pickable:true, getPosition:t=>t.p, sizeUnits:'pixels', getSize:t=> st.sel===t.id? 15 : 11, getIcon:t=>({url:'data:image/png;base64,'+F[t.iso], width:80, height:54, id:t.iso}), updateTriggers:{getSize:[st.sel]}, parameters:{depthTest:false}, onClick: info=>{ if(info.object){ select(info.object.id, true); return true; } }}); } }
     }catch(e){} return L; };
-  drawModes(); }
+  drawModes();
+  // v0.52: a aba Países é a entrada do site (quando o link não pede outro mapa)
+  if(window.ENTRY_GO){ const go=window.ENTRY_GO; try{ if(st.mode==='pib' && !st.sel){ setMode('paises'); const q=loadChunks(['flagmap0']); if(q) q.catch(()=>{ if(st.mode==='paises'){ st.mode='pib'; go(); } }); } }catch(e){ go(); } } }
 // a aba «Países» não tem indicador: some com escala, linha do tempo, ranking e o número grande da ficha
 { const _legendPF = legend; legend = function(){ document.body.classList.toggle('mpaises', st.mode==='paises'); return _legendPF(); };
   const _setModePF = setMode; setMode = function(k){ if(k==='paises' && st.rank){ st.rank=false; try{ rank(); }catch(e){} } return _setModePF(k); };
@@ -2723,5 +2725,13 @@ for(const k in RKC) delete RKC[k];
   const _layersNP = layers;
   layers = function(){ const L=_layersNP(); for(let i=0;i<L.length;i++){ const l=L[i]; if(!l || !/^regions/.test(l.id) || !l.props.onClick) continue; const oc=l.props.onClick; L[i]=l.clone({onClick:(info,ev)=>{ const h=near(info); if(h){ h.layer.props.onClick(h, ev); return true; } return oc(info, ev); }}); } return L; };
   render(); }
+
+// ---------------- 39. rankings de total (PIB, turistas, carga…) sem o corte de 300 mil habitantes; os de proporção e por pessoa mantêm o corte
+function RKABS(k){ return !!TBASE[k] || RKABS.S.has(k); }
+RKABS.S=new Set(['popt','extra','carga','mar','aereo','cabos','tur','peso','fluxo','pxexp','pximp','pxprod']);
+{ for(const k in RKC) delete RKC[k];
+  const _rankRA = rank;
+  rank = function(){ _rankRA.apply(this, arguments); try{ if(!st.rank || !RKABS(st.mode) || RK.pot) return; const el=document.getElementById('rankBox'), ft=el.lastElementChild, n=el.querySelectorAll('#rkList .rk').length; if(ft && ft.id!=='rkList' && /300/.test(ft.textContent)) ft.textContent=n+' '+(RK.unit==='c'? 'países com dado, sem corte por população.' : 'regiões com dado, sem corte por população.'); }catch(e){} };
+  if(st.rank) rank(); }
 
 loadChunk('base').catch(()=>{});
