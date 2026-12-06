@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.57';
+window.ATLAS_V='0.58';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2849,5 +2849,8 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
 // ---------------- 46. (fica por último) link direto para mapas registrados nas seções acima: aplica de novo no fim de tudo
 try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
   if(h0 && k && k!=='paises' && MODE(k) && st.mode!==k && !hashApply(h0)){ const p=needData(k); if(p) p.then(()=>{ if(!hashApply(h0)) setMode(k); }).catch(()=>{}); else setMode(k); } }catch(e){}
+
+// ---------------- 47. nota de privacidade no painel «Sobre os dados» (contagem de visitas sem cookies)
+{ const _aboutPV = aboutPanel; aboutPanel = function(){ const r=_aboutPV.apply(this, arguments); try{ const b=document.getElementById('aboutBox'); if(b && !b.querySelector('.privn')) b.insertAdjacentHTML('beforeend', `<h4>${'Privacidade'}</h4><p class="privn">${'O site não usa cookies e não identifica quem visita. A contagem de visitas é feita pelo Cloudflare Web Analytics, que registra só números agregados: páginas vistas, país e tipo de aparelho.'}</p>`); }catch(e){} return r; }; }
 
 loadChunk('base').catch(()=>{});
