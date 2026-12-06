@@ -1,4 +1,4 @@
-window.ATLAS_LANG="pt";window.ATLAS_LOCALE="pt-BR";window.ATLAS_LANGS=[["en","English"],["pt","Português"],["es","Español"],["fr","Français"],["de","Deutsch"],["it","Italiano"],["ru","Русский"],["id","Bahasa Indonesia"],["ar","العربية"],["zh","中文"],["ja","日本語"],["hi","हिन्दी"]];
+window.ATLAS_H0=location.hash;window.ATLAS_LANG="pt";window.ATLAS_LOCALE="pt-BR";window.ATLAS_LANGS=[["en","English"],["pt","Português"],["es","Español"],["fr","Français"],["de","Deutsch"],["it","Italiano"],["ru","Русский"],["id","Bahasa Indonesia"],["ar","العربية"],["zh","中文"],["ja","日本語"],["hi","हिन्दी"]];
 window.L10N=null;
 // Atlas do Mundo — custo de vida "na mesma situação" (foto dos preços; sem projeção).
 // Mesmas regras da versão anterior, sem o motor de cenários: perfis, cesta por perfil e renda da situação.
@@ -1165,11 +1165,11 @@ function rank(){
     const q=RK.q.trim().toLowerCase(); let rows=list.map((x,k)=>({...x,pos:k}));
     rows = q? rows.filter(x=>x.name.toLowerCase().includes(q)||(x.sub||'').toLowerCase().includes(q)) : RK.ord==='top'? rows : rows.slice().reverse();   // lista inteira, com rolagem
     const mx=Math.max(...list.map(x=>Math.abs(x.v)))||1;
-    h+=(anyReg? tabs([['c','Países'],['r','Regiões']],RK.unit,'unit') : '')+tabs([['top','Maiores'],['bot','Menores']],RK.ord,'ord')+`<input id="rkQ" placeholder="Buscar país ou região" value="${RK.q.replace(/"/g,'')}">`+
+    h+=(anyReg? tabs([['c','Países'],['r','Regiões']],RK.unit,'unit') : '')+tabs([['top','Maiores'],['bot','Menores']],RK.ord,'ord')+`<input id="rkQ" placeholder="${'Buscar país ou região'}" value="${RK.q.replace(/"/g,'')}">`+
      `<div style="color:var(--mute);font-size:12px;margin:0 0 6px">${m.title}${m.unit?' · '+m.unit:''}. ${fx?'Foto: um valor por lugar, sem série no tempo.':'Setas: posições ganhas ou perdidas desde '+RK0()+'.'}</div>`+
      '<div id="rkList">'+rows.map(x=>{ const d=p0[x.k]==null? null : p0[x.k]-x.pos, mv= fx||st.year===RK0()? '' : d==null? '' : d>0? `<span class="up">▲${d}</span>` : d<0? `<span class="down">▼${-d}</span>` : '<span style="color:var(--mute)">=</span>';
        return `${x.extra?'<div style="border-top:1px dashed var(--line2);margin:4px 0"></div>':''}<div class="rk${x.k===selK?' sel':''}" data-id="${x.id}"><span class="n">${x.pos+1}</span><div>${x.name}${x.sub?` <small style="color:var(--mute)">${x.sub}</small>`:''}<div class="bar" style="width:${Math.abs(x.v)/mx*100}%"></div></div><span class="v">${m.fmt(x.v).replace(' ao ano','').replace(' por mil','‰').replace(' anos','')}</span><span class="m">${mv}</span></div>`; }).join('')+'</div>'+
-     `<div style="color:var(--mute);font-size:11.5px;margin-top:6px">${n} ${RK.unit==='c'?'países':'regiões'} com dado e mais de 300 mil habitantes.${RK.unit==='c'?' Países divididos em regiões entram pela média ponderada pela população.':''}</div>`; }
+     `<div style="color:var(--mute);font-size:11.5px;margin-top:6px">${n} ${RK.unit==='c'?'países':'regiões'} com dado e mais de 300 mil habitantes.${RK.unit==='c' && !TBASE[st.mode]?' Países divididos em regiões entram pela média ponderada pela população.':''}</div>`; }
   const keep=(document.getElementById('rkList')||{}).scrollTop||0, same=el.dataset.key===[st.mode,RK.unit,RK.ord,RK.pot].join('|'); el.dataset.key=[st.mode,RK.unit,RK.ord,RK.pot].join('|');
   el.innerHTML=h; const nl=document.getElementById('rkList'); if(nl){ if(same) nl.scrollTop=keep; penScroll(nl); }
   el.querySelectorAll('[data-pot]').forEach(b=>b.onclick=()=>{ RK.pot=b.dataset.pot==='true'; rank(); });
@@ -2329,7 +2329,7 @@ function basicsBlock(id){ const r=R[id], whole= !!r.sub && uniform(r.iso), c0=CT
     if(key==='popt'){ const p=POP(); txt= p==null? '—' : p>=1e6? nf(p/1e6,1)+' mi' : nf(p/1e3)+' mil'; yy=2025; }
     else if(key==='pibt'){ const k2= whole? (MAINREG[r.iso]||r).id : id, t= typeof HSER.pibtot==='function'? HSER.pibtot(k2, HYN) : null; txt= t==null? '—' : usdBig(t*1e6); const h=hGet(r.iso,'pibtot',HYN); yy= h? h[1] : ''; }
     else { if(!MODE(key)) return ''; const y=nowYear(key), b= key==='pib'&&cg!=null? cg : val(id,key,'base',y); txt=fmtOf(key,b); yy= b==null? '' : (dataYear(id,key,y)||(TLR[key]? y : '')); nat= !!r.sub && !whole && key!=='pib'; }
-    const go= key==='pibt'? 'pib' : key;
+    const go= key==='pibt'? 'pibtot' : key;
     return `<div class="bkr" data-m="${go}" data-k="${key}"><span>${lab}</span><b>${txt}</b><em>${txt==='—'? '' : yy+(nat? ' · país' : '')}</em></div>`; }).join('');
   return kfBlock(r.iso)+`<div class="bsc"><h4>Números básicos</h4>${cells}</div>`; }
 // dados essenciais do país: capital, línguas oficiais, moeda e área. Nomes de língua e de moeda vêm do próprio navegador, na língua da página.
@@ -2346,7 +2346,7 @@ const _panel42 = panel;
 panel = function(){ _panel42(); if(st.tp || st.city || !st.sel) return; const id=st.sel, r=R[id]; if(!r) return; const el=document.getElementById('region'), det=el.querySelector('#panDet'); if(!det) return;
   const anchor=el.querySelector('.focus')||el.querySelector('.resumo')||det; anchor.insertAdjacentHTML('beforebegin', basicsBlock(id)); det.insertAdjacentHTML('beforebegin', prodBlock(r.iso, st.px10? 10 : 5));
   if(st.mode==='produto'){ const p=PRODX.c[r.iso], bg=el.querySelector('.big strong'); if(p&&p.x&&p.x[0]&&bg){ bg.textContent=hsName(p.x[0][0]); const lb=bg.parentElement.nextElementSibling; if(lb) lb.textContent=`Principal produto exportado · ${nf(p.x[0][2]*100,1)}% das exportações de bens · família: ${CATS.produto[hsFam(p.x[0][0])][0].toLowerCase()}`; } }
-  el.querySelectorAll('.bkr[data-m]').forEach(x=>x.onclick=()=>setMode(x.dataset.m));
+  el.querySelectorAll('.bkr[data-m]').forEach(x=>x.onclick=()=>{ const g=x.dataset.m, p=needData(g); if(p) p.then(()=>setMode(g)); else setMode(g); });
   const mb=el.querySelector('.pxmore'); if(mb) mb.onclick=()=>{ st.px10=!st.px10; panel(); };
   if(typeof CHUNK_OK!=='undefined' && !CHUNK_OK.hist){ const p=loadChunks(['hist']); if(p) p.then(()=>{ if(st.sel===id && !st.tp && !st.city) panel(); }).catch(()=>{}); } };
 // tooltip do mapa "Principal produto": o nome do produto, não só a família
@@ -2488,9 +2488,10 @@ rankList = function(mode, unit, sc, y){ if(!TBASE[mode] || unit!=='c') return _r
     if(v!=null&&isFinite(v)) out.push({k:iso, name:DATA.names[iso], v, id:(MAINREG[iso]||rs[0]).id}); }
   return out.sort((a,b)=>b.v-a.v); };
 const _drawModes45 = drawModes;
-drawModes = function(){ const b=TBASE[st.mode]; if(!b) return _drawModes45(); const m=st.mode; st.mode=b; try{ _drawModes45(); } finally { st.mode=m; } };
+drawModes = function(){ const b=TBASE[st.mode]; if(!b || st.mode==='pibtot') return _drawModes45(); const m=st.mode; st.mode=b; try{ _drawModes45(); } finally { st.mode=m; } };
 const _legend45 = legend;
 legend = function(){ _legend45(); const m=st.mode, el=document.getElementById('legend'), p0=el&&el.querySelector('h3 + p'); if(!p0) return;
+  if(m==='pib' || m==='pibtot') return;   // PIB total e PIB per capita são abas separadas
   const tot= TOTOF[m] || TOTPAIR[m], back= TBASE[m] || TOTBACK[m]; if(!tot && !back) return; const base= back||m, plab= TOTLAB[base]||'Proporção';
   const box=document.createElement('div'); box.className='totsw'; box.innerHTML=`<span>Visão</span><div class="tchips"><button data-go="${back||''}" class="${back? '' : 'on'}">${plab}</button><button data-go="${tot||''}" class="${back? 'on' : ''}">Total</button></div>`;
   p0.insertAdjacentElement('afterend', box); box.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{ const g=bt.dataset.go; if(g){ const y=st.year; const p=needData(g); if(p) p.then(()=>{ setMode(g); const t=TLR[g]; if(t) setYear(clampY(y,t[0],t[1])); }); else { setMode(g); const t=TLR[g]; if(t) setYear(clampY(y,t[0],t[1])); } } }); };
@@ -2530,5 +2531,10 @@ try{ loadChunk('flags').then(()=>{ if(st.sel && !st.tp && !st.city) panel(); if(
       if(a.dataset.lg===cur){ m.classList.remove('open'); return; } location.href=a.getAttribute('href')+location.hash; });
   }
 }
+
+// ---------------- 29. PIB total é a primeira aba e a tela de entrada; o ranking de países abre junto em tela larga
+{ const m=MODE('pibtot'); if(m){ m.label='PIB'; m.desc=TOTH.pibtot[5]; if(IDX.pibtot) IDX.pibtot.f='Serve para comparar o tamanho das economias. Para comparar o nível de renda entre países, veja o PIB per capita.'; const g=GROUPS.find(x=>x[1].includes('pib')); if(g && !g[1].includes('pibtot')) g[1].unshift('pibtot'); drawModes();
+    if(!/^#[a-z0-9]+-/.test(window.ATLAS_H0||'')){ const p=needData('pibtot'), go=()=>{ if(st.mode!=='pib' || st.sel) return; setMode('pibtot'); if(innerWidth>=1000 && !st.rank){ st.rank=true; try{ rank(); }catch(e){} } };
+      if(p) p.then(go).catch(()=>{}); else go(); } } }
 
 loadChunk('base').catch(()=>{});
