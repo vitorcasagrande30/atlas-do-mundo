@@ -2537,4 +2537,56 @@ try{ loadChunk('flags').then(()=>{ if(st.sel && !st.tp && !st.city) panel(); if(
     if(!/^#[a-z0-9]+-/.test(window.ATLAS_H0||'')){ const p=needData('pibtot'), go=()=>{ if(st.mode!=='pib' || st.sel) return; setMode('pibtot'); if(innerWidth>=1000 && !st.rank){ st.rank=true; try{ rank(); }catch(e){} } };
       if(p) p.then(go).catch(()=>{}); else go(); } } }
 
+// ---------------- 30. país primeiro: o mapa abre por país; tocar num país mostra a ficha do país e divide só ele em estados; tocar num estado abre o estado
+const CL = {raw:0, force:null, nextC:false, hashC:null, memo:{}, mk:''};
+st.lvl='c'; st.open=null; st.selC=false;
+const clMulti = iso => !!(CREG[iso] && CREG[iso].length>1);
+const clNatl = iso => st.lvl==='c' && !CL.raw && clMulti(iso) && (iso!==st.open || CL.force===iso);
+// valor do país: série nacional onde existe; senão a conta que o ranking por país já faz; em mapas de categoria, a categoria de mais gente
+function clNatv(iso, mode, sc, y){ const mk=[SIMV, (typeof CHUNK_OK!=='undefined'&&CHUNK_OK.hist)?1:0].join('|'); if(CL.mk!==mk){ CL.mk=mk; CL.memo={}; }
+  const key=[iso,mode,sc,y].join('|'); if(key in CL.memo) return CL.memo[key]; let v=null; CL.raw++;
+  try{ const rs=CREG[iso], m=MODE(mode);
+    if(TBASE[mode]){ if(TOTH[mode]){ const h=hGet(iso, mode, clampY(y==null? st.year : y, HY0, TLR[mode][1])); v= h? h[0] : null; } else if(TOTSAME[mode](iso)) v=val(rs[0].id, mode, sc, y); else { let s=0, n=0; for(const r of rs){ const x=val(r.id, mode, sc, y); if(x!=null&&isFinite(x)){ s+=x; n++; } } v= n? s : null; } }
+    else if(m && m.type==='cat'){ const w={}; let best=null; for(const r of rs){ const x=val(r.id, mode, sc, y); if(x==null) continue; w[x]=(w[x]||0)+(val(r.id,'popabs',sc,2025)||1); if(best==null || w[x]>w[best]) best=x; } v=best; }
+    else { v=cval(iso, mode, sc, y); if(v==null || (typeof v==='number' && !isFinite(v))){ let s=0, p=0, n=0; for(const r of rs){ const x=val(r.id, mode, sc, y); if(typeof x!=='number' || !isFinite(x)) continue; const pw=val(r.id,'popabs',sc,2025)||1; n++; if(mode==='carga'){ s+=x; } else { s+=x*pw; p+=pw; } } v= !n? null : mode==='carga'? s : p? s/p : null; } }
+  }catch(e){ v=null; } finally{ CL.raw--; } return CL.memo[key]=v; }
+const _valCL = val;
+val = function(rid, mode, sc, y){ if(mode===st.mode){ const r=R[rid]; if(r && clNatl(r.iso)) return clNatv(r.iso, st.mode, sc===undefined? 'base' : sc, y===undefined? st.year : y); } return _valCL.apply(this, arguments); };
+const _uniCL = uniform;
+uniform = function(iso){ if(clNatl(iso)) return true; CL.raw++; try{ return _uniCL(iso); } finally{ CL.raw--; } };
+const clRawUni = iso => { CL.raw++; try{ return _uniCL(iso); } finally{ CL.raw--; } };
+const _rankCL = rank;
+rank = function(){ CL.raw++; try{ return _rankCL.apply(this, arguments); } finally{ CL.raw--; } };
+const _selFeatCL = selFeat;
+selFeat = function(){ const r=R[st.sel]; if(r && st.selC && st.lvl==='c'){ const c=COUNTRIES.features.filter(f=>f.properties.iso===r.iso); if(c.length) return c; } return _selFeatCL(); };
+const _selectCL = select;
+select = function(id, fromMap){ const r=id&&R[id], o0=st.open;
+  if(r && st.lvl==='c' && clMulti(r.iso)){ const asC= CL.nextC || CL.hashC===id || (fromMap && st.open!==r.iso); st.open=r.iso; st.selC=!!asC; }
+  else { st.open=null; st.selC=false; }
+  CL.nextC=false; CL.hashC=null; if(st.open!==o0) SIMV++; return _selectCL(id); };
+deckgl.setProps({onClick: info => { const id=info.layer&&info.layer.id; if(!info.object && id!=='globetex'){ select(null); return; } const rid=regionAt(info); if(rid) select(rid, true); }});
+document.getElementById('rankBox').addEventListener('click', e=>{ if(e.target.closest && e.target.closest('.rk[data-id]') && typeof RK!=='undefined' && RK.unit==='c') CL.nextC=true; }, true);
+function setLvl(l){ if(l===st.lvl) return; st.lvl=l; st.selC=false; if(l==='r') st.open=null; else { const r=st.sel&&R[st.sel]; st.open= r&&clMulti(r.iso)? r.iso : null; } SIMV++; recomputeLabels(); legend(); render(); panel(); if(st.rank) rank(); hashSync(); }
+const _panelCL = panel;
+panel = function(){ const r=st.sel&&R[st.sel], c= !!(r && !st.tp && !st.city && st.selC && st.lvl==='c' && clMulti(r.iso)); if(c) CL.force=r.iso; try{ _panelCL(); } finally{ CL.force=null; }
+  if(!r || st.tp || st.city) return; const el=document.getElementById('region');
+  if(c){ try{ const loc=_valCL(st.sel,'econ','base',st.year), nat=clNatv(r.iso,'econ','base',st.year), C=CATS.econ; if(loc!=null && nat!=null && loc!==nat && C && C[loc] && C[nat]) el.querySelectorAll('.badge').forEach(b=>{ if(b.textContent.trim()===C[loc][0]){ const i=b.querySelector('b'); b.lastChild.textContent=C[nat][0]; if(i) i.style.background=C[nat][1]; } }); }catch(e){}
+    const n=el.querySelector('.natnote'); if(n && !clRawUni(r.iso)) n.textContent='Valor do país inteiro. Toque num estado ou região no mapa para ver o valor de cada um.'; }
+  else if(r.sub && !uniform(r.iso)){ el.querySelectorAll('.govl, .kfb').forEach(x=>x.remove());
+    const sub=el.querySelector('.rh .sub'), t=sub&&sub.firstChild, cn=DATA.names[r.iso]; if(st.lvl==='c' && t && t.nodeType===3 && cn && t.textContent.indexOf(cn)===0){ const b=document.createElement('button'); b.className='lnk'; b.textContent=cn; b.onclick=()=>{ CL.nextC=true; st.open=null; select(st.sel); }; t.textContent=t.textContent.slice(cn.length); sub.insertBefore(b, t); } } };
+const _legendCL = legend;
+legend = function(){ _legendCL(); const el=document.getElementById('legend'), p0=el&&el.querySelector('h3 + p'); if(!p0 || st.tp) return; let any=false; for(const iso in CREG){ if(clMulti(iso) && !clRawUni(iso)){ any=true; break; } } if(!any) return;
+  const box=document.createElement('div'); box.className='totsw lvlsw'; box.innerHTML=`<span>${'Mapa'}</span><div class="tchips"><button data-l="c" class="${st.lvl==='c'? 'on' : ''}">${'Países'}</button><button data-l="r" class="${st.lvl==='r'? 'on' : ''}">${'Regiões'}</button></div>`;
+  (el.querySelector('.totsw')||p0).insertAdjacentElement('afterend', box); box.querySelectorAll('button').forEach(b=>b.onclick=()=>setLvl(b.dataset.l)); };
+// link: «c.<id>» = ficha do país aberta; «r.<id>» = mapa dividido em regiões
+const _hashMakeCL = hashMake;
+hashMake = function(){ const h=_hashMakeCL(), p=h.split('-'); if(p.length>3){ if(st.lvl==='r') p[2]='r.'+p[2]; else if(st.selC) p[2]='c.'+p[2]; } return p.join('-'); };
+const _hashApplyCL = hashApply;
+hashApply = function(h){ h=String(h||'').replace(/^#/,''); const m=h.match(/^([a-z0-9]+-(?:\d{4}|foto)-)([cr])\.(.+)$/); if(m){ h=m[1]+m[3]; const id=m[3].split('-z')[0]; if(m[2]==='r'){ if(st.lvl!=='r'){ st.lvl='r'; st.open=null; SIMV++; } } else CL.hashC=id; } return _hashApplyCL(h); };
+SIMV++; legend(); render();
+try{ if(/^#[a-z0-9]+-(?:\d{4}|foto)-[cr]\./.test(window.ATLAS_H0||'')) hashApply(window.ATLAS_H0); }catch(e){}
+const _rankListCL = rankList;
+rankList = function(mode, unit){ if(unit==='c') return _rankListCL.apply(this, arguments); CL.raw++; try{ return _rankListCL.apply(this, arguments); } finally{ CL.raw--; } };
+for(const k in RKC) delete RKC[k];
+
 loadChunk('base').catch(()=>{});
