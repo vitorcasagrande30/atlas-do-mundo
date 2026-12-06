@@ -2607,9 +2607,14 @@ for(const k in RKC) delete RKC[k];
 { const _layersHV = layers; CL.hov=null;
   const hovData = () => { if(!CL.hov) return []; const [t,k]=CL.hov.split(':'); if(t==='r') return REGIONS.features.filter(f=>f.properties.id===k); const c=COUNTRIES.features.filter(f=>f.properties.iso===k); return c.length? c : REGIONS.features.filter(f=>f.properties.iso===k); };
   layers = function(){ const L=_layersHV(); const i=L.findIndex(l=>l && l.id==='regions'); if(i<0) return L;
-    L[i]=L[i].clone({autoHighlight:false, onHover: info=>{ const p=info.object&&info.object.properties, k= !p? null : clNatl(p.iso)||uniform(p.iso)? 'c:'+p.iso : 'r:'+p.id; if(k!==CL.hov){ CL.hov=k; render(); } }});
+    L[i]=L[i].clone({autoHighlight:false, onClick: info=>{ const id=(typeof regionAt==='function'&&regionAt(info)) || (info.object&&info.object.properties.id); if(id) select(id, true); return true; }, onHover: info=>{ const p=info.object&&info.object.properties, k= !p? null : clNatl(p.iso)||uniform(p.iso)? 'c:'+p.iso : 'r:'+p.id; if(k!==CL.hov){ CL.hov=k; render(); } }});
     L.splice(i+1, 0, new GeoJsonLayer({id:'hovc', data:hovData(), pickable:false, filled:true, stroked:false, getFillColor:[255,244,210,60], updateTriggers:{}, parameters:{depthTest:false}}));
     return L; };
+  render(); }
+
+// o clique de verdade no mapa (plano, relevo e globo) sempre passa pela regra «país primeiro»
+{ const _layersCK = layers;
+  layers = function(){ const L=_layersCK(); for(let i=0;i<L.length;i++){ const l=L[i]; if(!l) continue; if(l.id==='regions3d') L[i]=l.clone({onClick: info=>{ const id=info.object&&info.object.properties.id; if(id) select(id, true); return true; }}); else if(l.id==='globetex') L[i]=l.clone({onClick: info=>{ const id=pickGlobe(info); if(id){ select(id, true); return true; } }}); } return L; };
   render(); }
 
 loadChunk('base').catch(()=>{});
