@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.60';
+window.ATLAS_V='0.61';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2872,7 +2872,7 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
         if(!x.length && !m.length) h+=`<div class="sub2">${'Nenhum dos maiores fluxos passa por este país.'}</div>`; }
       else h+=top(S.w,12).map(a=>row(a[0], nm(a[0])+' → '+nm(a[1]), a[2])).join('');
       const box=`<div class="fxt"><h4>${S.t}</h4>${h}<div class="sub2">${S.n}</div></div>`, sr=el.querySelector('.src');
-      if(sr) sr.insertAdjacentHTML('beforebegin', box); else el.insertAdjacentHTML('beforeend', box);
+      const p0=el.querySelector('.totsw') || el.querySelector('h3 + p') || el.querySelector('h3'); if(p0) p0.insertAdjacentHTML('afterend', box); else if(sr) sr.insertAdjacentHTML('beforebegin', box); else el.insertAdjacentHTML('beforeend', box);
       el.querySelectorAll('.fxr').forEach(r=>r.onclick=()=>{ const id=idOf(r.dataset.iso); if(id){ CL.nextC=true; select(id, true); } });
       const c=el.querySelector('.fxclr'); if(c) c.onclick=()=>select(null); }catch(e){} };
   const _selectFX = select;
