@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.61';
+window.ATLAS_V='0.62';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -697,7 +697,7 @@ const modesEl = document.getElementById('modes');
 function drawModes(){
   let gi=GROUPS.findIndex(g=>g[1].includes(st.mode)); if(gi<0) gi=0;
   modesEl.innerHTML=`<div class="grps">${GROUPS.map((g,i)=>`<button class="grp${i===gi?' on':''}" data-i="${i}">${g[0]}</button>`).join('')}</div><div class="mrow">${GROUPS[gi][1].map(k=>{ const m=MODE(k); return `<div class="mode${k===st.mode?' on':''}" data-k="${k}"><svg viewBox="0 0 24 24">${IC[k]||IC.pib}</svg><span>${m.label}</span></div>`; }).join('')}</div>`;
-  modesEl.querySelectorAll('.grp').forEach(b=>b.onclick=()=>{ const g=GROUPS[+b.dataset.i]; setMode(st.last&&g[1].includes(st.last[b.dataset.i])? st.last[b.dataset.i] : g[1][0]); });
+  modesEl.querySelectorAll('.grp').forEach(b=>b.onclick=()=>{ const g=GROUPS[+b.dataset.i]; setMode(g[1][0]); });
   modesEl.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.k));
   (st.last=st.last||{})[gi]=st.mode;
 }
@@ -2870,8 +2870,9 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
         if(x.length) h+=`<div class="pxh"><span>${nm(iso)}: ${S.lx}</span><b></b></div>`+x.map(a=>row(a[0], nm(a[0]), a[1])).join('');
         if(m.length) h+=`<div class="pxh"><span>${nm(iso)}: ${S.lm}</span><b></b></div>`+m.map(a=>row(a[0], nm(a[0]), a[1])).join('');
         if(!x.length && !m.length) h+=`<div class="sub2">${'Nenhum dos maiores fluxos passa por este país.'}</div>`; }
-      else h+=top(S.w,12).map(a=>row(a[0], nm(a[0])+' → '+nm(a[1]), a[2])).join('');
-      const box=`<div class="fxt"><h4>${S.t}</h4>${h}<div class="sub2">${S.n}</div></div>`, sr=el.querySelector('.src');
+      else h+=top(S.w, PXSIDE[st.mode]? 8 : 12).map(a=>row(a[0], nm(a[0])+' → '+nm(a[1]), a[2])).join('');
+      const dup= iso && !!PXSIDE[st.mode];   // em produtos a ficha do país já traz os parceiros: aqui fica só o botão de tirar a seleção
+      const box= dup? `<div class="fxt fxt0"><button class="lnk fxclr">✕ ${'Tirar a seleção:'} ${nm(iso)}</button></div>` : `<div class="fxt"><h4>${S.t}</h4>${h}<div class="sub2">${S.n}</div></div>`, sr=el.querySelector('.src');
       const p0=el.querySelector('.totsw') || el.querySelector('h3 + p') || el.querySelector('h3'); if(p0) p0.insertAdjacentHTML('afterend', box); else if(sr) sr.insertAdjacentHTML('beforebegin', box); else el.insertAdjacentHTML('beforeend', box);
       el.querySelectorAll('.fxr').forEach(r=>r.onclick=()=>{ const id=idOf(r.dataset.iso); if(id){ CL.nextC=true; select(id, true); } });
       const c=el.querySelector('.fxclr'); if(c) c.onclick=()=>select(null); }catch(e){} };
@@ -2917,6 +2918,17 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
       el.querySelectorAll('[data-rkc]').forEach(b=>b.onclick=()=>{ if(el._drag) return; RKC.open= RKC.open===b.dataset.rkc? null : b.dataset.rkc; rank(); });
       el.querySelectorAll('[data-rkiso]').forEach(b=>b.onclick=()=>{ if(el._drag) return; const r=MAINREG[b.dataset.rkiso]||(CREG[b.dataset.rkiso]||[])[0]; if(r){ select(r.id); flyTo(r.id); } });
     }catch(e){ console.warn('rkc', e); } };
+}
+// ---------------- 51. ficha: primeiro o número e o bloco do mapa escolhido; perfil do país (etiquetas, regime) desce para depois dele
+{ const _panelOrd = panel;
+  panel = function(){ _panelOrd(); try{ const el=document.getElementById('region'); if(!el || st.mode==='paises') return; const pos=el.querySelector(':scope > .pos') || el.querySelector(':scope > .dtagrow'); if(!pos) return;
+      let an=pos; const is=(x,c)=>x && x.classList && x.classList.contains(c), nx=()=>an.nextElementSibling, MV=x=>is(x,'govl')||is(x,'badges')||is(x,'natnote');
+      while(MV(nx())) an=nx(); const a0=an; if(is(nx(),'absl')) an=nx();
+      if(nx() && nx().tagName.toLowerCase()==='svg'){ an=nx(); if(is(nx(),'sleg')) an=nx(); }
+      else if((is(nx(),'bsc') && !is(nx(),'kfb')) || is(nx(),'risk')) an=nx();
+      else if(is(nx(),'sub2') && is(nx().nextElementSibling,'hb')){ an=nx(); while(is(nx(),'hb')) an=nx(); }
+      if(an===a0 && a0!==pos) return;
+      for(const c of ['govl','badges','natnote']){ const x=el.querySelector(':scope > .'+c); if(x && x!==an) an.insertAdjacentElement('afterend', x); } }catch(e){} };
 }
 // ---------------- 46. (fica por último) link direto para mapas registrados nas seções acima: aplica de novo no fim de tudo
 try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
