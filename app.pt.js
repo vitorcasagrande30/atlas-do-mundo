@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.58';
+window.ATLAS_V='0.59';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2845,6 +2845,11 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
     const _panelOR = panel;
     panel = function(){ _panelOR(); try{ if(st.mode!=='orient' || st.tp || st.city || !st.sel || st.year!==OR.y1) return; const r=R[st.sel], pn=r && OR.p[r.iso]; if(!pn) return; const el=document.getElementById('region'), big=el.querySelector('.big'); if(!big || el.querySelector('.orp')) return;
         (big.nextElementSibling||big).insertAdjacentHTML('afterend', `<div class="natnote orp">${'Partido do chefe do Executivo em 1º de janeiro de 2023: '}<b>${pn}</b></div>`); }catch(e){} }; } }
+
+// ---------------- 48. fluxos de comércio: ida e volta entre os mesmos dois países não se sobrepõem mais (cada sentido curva para um lado)
+{ const _layersEG = layers;
+  layers = function(){ const L=_layersEG(); try{ const i=L.findIndex(l=>l && l.id==='egflows'); if(i>=0) L[i]=L[i].clone({getTilt:18, greatCircle: st.view==='globo'}); }catch(e){} return L; };
+  render(); }
 
 // ---------------- 46. (fica por último) link direto para mapas registrados nas seções acima: aplica de novo no fim de tudo
 try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
