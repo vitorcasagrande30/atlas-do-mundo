@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.59';
+window.ATLAS_V='0.60';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2622,7 +2622,7 @@ for(const k in RKC) delete RKC[k];
 
 // o clique de verdade no mapa (plano, relevo e globo) sempre passa pela regra «país primeiro»
 { const _layersCK = layers;
-  layers = function(){ const L=_layersCK(); for(let i=0;i<L.length;i++){ const l=L[i]; if(!l) continue; if(l.id==='regions3d') L[i]=l.clone({onClick: info=>{ const id=info.object&&info.object.properties.id; if(id) select(id, true); return true; }}); else if(l.id==='globetex') L[i]=l.clone({onClick: info=>{ const id=pickGlobe(info); if(id){ select(id, true); return true; } }}); } return L; };
+  layers = function(){ const L=_layersCK(); for(let i=0;i<L.length;i++){ const l=L[i]; if(!l) continue; if(l.id==='regions3d') L[i]=l.clone({onClick: info=>{ const id=info.object&&info.object.properties.id; if(id) select(id, true); return true; }}); else if(l.id==='globetex') L[i]=l.clone({onClick: info=>{ const id=pickGlobe(info); if(id){ select(id, true); return true; } if(st.sel || st.tp || st.city){ select(null); return true; } }}); } return L; };
   render(); }
 
 // ---------------- 33. etapas do produto (verde/torrado, bruto/lapidado…): filtro ao lado do produto; na ficha, a composição por etapa e «produz × exporta»
@@ -2645,7 +2645,7 @@ for(const k in RKC) delete RKC[k];
 
 // ---------------- 34. número absoluto ao lado da porcentagem (ficha, caixa do mapa e ranking). É conta do Atlas: a proporção vezes a base do mesmo ano.
 { let histAsk=false;
-  const ABS_X = { nemnem: { title:'Jovens que não estudam nem trabalham', need:'pyr',
+  const ABS_X = { mulheres_trab: { title:'Mulheres que trabalham ou procuram trabalho', need:'pyr', get:(iso, pct)=>{ const d=DEMO[iso]; if(!d || !d.pf || pct==null) return null; let p=0; for(let i=3;i<d.pf[0].length;i++) p+=d.pf[0][i]||0; return p? pct/100*p*1000 : null; } }, nemnem: { title:'Jovens que não estudam nem trabalham', need:'pyr',
       get:(iso, pct)=>{ const d=DEMO[iso]; if(!d || !d.pm || !d.pf || pct==null) return null; const p=(d.pm[0][3]+d.pm[0][4]+d.pf[0][3]+d.pf[0][4])*1000; return p? pct/100*p : null; } } };
   // devolve «título: valor» ou null. asC: valor do país inteiro
   function absOf(mode, id, asC){ try{ const r=R[id]; if(!r) return null; const x=ABS_X[mode];
@@ -2851,6 +2851,73 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
   layers = function(){ const L=_layersEG(); try{ const i=L.findIndex(l=>l && l.id==='egflows'); if(i>=0) L[i]=L[i].clone({getTilt:18, greatCircle: st.view==='globo'}); }catch(e){} return L; };
   render(); }
 
+// ---------------- 49. tabela de fluxos entre países na legenda (produtos, comércio, migração), filtrada pelo país selecionado, com botão para tirar a seleção
+{ const idOf = iso => Object.keys(R).find(k=>R[k].iso===iso), nm = i => DATA.names[i]||i;
+  const FXON = () => !!PXSIDE[st.mode] || st.mode==='fluxo' || st.mode==='migr' || st.mode==='migrtot';
+  // devolve {t: título, w: [[origem,destino,valor]] do mundo, x/m: [[parceiro,valor]] do país, lx/lm: rótulos, f: formato, n: nota}
+  const src = iso => { try{
+      if(PXSIDE[st.mode]){ const p=pxP(); if(!p || !p.f || !p.f.length) return null; return {t:'Maiores fluxos deste produto', f:usdMi, w:p.f, x:iso&&p.f.filter(f=>f[0]===iso).map(f=>[f[1],f[2]]), m:iso&&p.f.filter(f=>f[1]===iso).map(f=>[f[0],f[2]]), lx:'vende para', lm:'compra de', n:'A base traz só os maiores fluxos de cada produto; parceiros pequenos podem não aparecer.'}; }
+      if(st.mode==='fluxo'){ if(typeof EGF==='undefined' || !EGF.length) return null; return {t:'Maiores fluxos de comércio', f:egUsd, w:memoize('fxegw','', ()=>EGF.map(f=>[f.o,f.d,f.v])), x:iso&&EGF.filter(f=>f.o===iso).map(f=>[f.d,f.v]), m:iso&&EGF.filter(f=>f.d===iso).map(f=>[f.o,f.v]), lx:'vende para', lm:'compra de', n:'A base traz só os maiores fluxos; parceiros pequenos podem não aparecer.'}; }
+      if(st.mode==='migr' || st.mode==='migrtot'){ if(!Object.keys(MIGD).length) return null; const M=iso&&MIGD[iso];
+        return {t:'Maiores corredores de migração', f:v=>cf(v), w:memoize('fxmgw', Object.keys(MIGD).length, ()=>{ const o=[]; for(const k in MIGD) for(const a of (MIGD[k].para||[])) if(DATA.names[k] && DATA.names[a[0]]) o.push([k,a[0],a[1]]); return o; }), x:iso&&((M&&M.para)||[]), m:iso&&((M&&M.de)||[]), lx:'para onde foi quem saiu', lm:'de onde veio quem chegou', n:'Pessoas nascidas num país e vivendo em outro (ONU, 2024). A base traz só os oito maiores destinos e origens de cada país.'}; }
+    }catch(e){} return null; };
+  const _legendFX = legend;
+  legend = function(){ _legendFX(); try{ if(!FXON()) return; const el=document.getElementById('legend'); if(!el || el.querySelector('.fxt')) return; const iso= st.sel&&R[st.sel]? R[st.sel].iso : null, S=src(iso); if(!S) return;
+      const row=(to,lab,v)=>`<div class="bkr fxr" data-iso="${to}"><span>${lab}</span><b>${S.f(v)}</b></div>`, top=(a,n)=>a.slice().sort((p,q)=>q[q.length-1]-p[p.length-1]).slice(0,n);
+      let h='';
+      if(iso){ const x=top(S.x||[],10), m=top(S.m||[],10);
+        h+=`<button class="lnk fxclr">✕ ${'Tirar a seleção:'} ${nm(iso)}</button>`;
+        if(x.length) h+=`<div class="pxh"><span>${nm(iso)}: ${S.lx}</span><b></b></div>`+x.map(a=>row(a[0], nm(a[0]), a[1])).join('');
+        if(m.length) h+=`<div class="pxh"><span>${nm(iso)}: ${S.lm}</span><b></b></div>`+m.map(a=>row(a[0], nm(a[0]), a[1])).join('');
+        if(!x.length && !m.length) h+=`<div class="sub2">${'Nenhum dos maiores fluxos passa por este país.'}</div>`; }
+      else h+=top(S.w,12).map(a=>row(a[0], nm(a[0])+' → '+nm(a[1]), a[2])).join('');
+      const box=`<div class="fxt"><h4>${S.t}</h4>${h}<div class="sub2">${S.n}</div></div>`, sr=el.querySelector('.src');
+      if(sr) sr.insertAdjacentHTML('beforebegin', box); else el.insertAdjacentHTML('beforeend', box);
+      el.querySelectorAll('.fxr').forEach(r=>r.onclick=()=>{ const id=idOf(r.dataset.iso); if(id){ CL.nextC=true; select(id, true); } });
+      const c=el.querySelector('.fxclr'); if(c) c.onclick=()=>select(null); }catch(e){} };
+  const _selectFX = select;
+  select = function(){ const r=_selectFX.apply(this, arguments); try{ if(FXON()) legend(); }catch(e){} return r; };
+  const _pxSetFX = pxSet; pxSet = function(){ const r=_pxSetFX.apply(this, arguments); try{ if(FXON()) legend(); }catch(e){} return r; };
+  if(FXON()) legend(); }
+
+// ---------------- 50. religião em número de pessoas (visão Total do «Peso de cada religião»), mulheres no trabalho em número, e ranking dos mapas de classificação com países, pessoas e adeptos
+{ const relI = () => Math.max(0, RELG.findIndex(g=>g[0]===st.relG));
+  const getv = rid => { try{ if(NOPOP.has(rid)) return null; const x=relOf(rid); if(!x || !x.g) return null; const p=val(rid,'popabs','base',2025); return p==null? null : (x.g[relI()]||0)*p/100; }catch(e){ return null; } };
+  const bm = MODE('religp');
+  if(bm && !MODE('religtot')){ TOTLAB.religp='% da população';
+    totRegister('religtot','religp',{k:'religtot', label:bm.label, get title(){ return relTitle()+': número de pessoas'; }, unit:'pessoas', desc:'Parcela do grupo religioso vezes a população de 2025. Mostra o tamanho absoluto, que a proporção esconde. Escolha o grupo abaixo.', type:'num', log:true,
+      get dom(){ const m=memoize('totdomreligtot', st.relG+'|'+SIMV, ()=>{ let m=0; for(const iso in CREG){ let s=0; for(const r of CREG[iso]){ const v=getv(r.id); if(v) s+=v; } if(s>m) m=s; } return m||1; }); return [m/3000, m]; },
+      stops:['#1b2230','#2f4a5f','#3f7f7a','#8fb86a','#e3c35a','#f6e8b0'], fmt:pesN, tick:pesN, src:bm.src}, getv, ()=> st.lvl==='c' && !CL.raw);
+    NEED.religtot=(NEED.religp||[]).slice(); IDX.religtot={d:'Quantas pessoas pertencem ao grupo religioso escolhido.', c:'Conta do Atlas: a parcela do grupo (CIA World Factbook; IBGE nos estados do Brasil) vezes a população de 2025.', f:'Serve para comparar tamanhos. O ano da parcela varia por país; a população é a de 2025.'};
+    FIXED.add('religtot'); DCM.religtot=['calc', DCM.religp&&DCM.religp[1], 'ano varia por país'];
+    const _fb=focusBlock; focusBlock=function(r){ if(st.mode!=='religtot') return _fb(r); st.mode='religp'; try{ return _fb(r); } finally { st.mode='religtot'; } };
+    const _lg=legend; legend=function(){ _lg(); try{ if(st.mode!=='religtot') return; const el=document.getElementById('legend'); if(!el || el.querySelector('[data-rg]')) return; const at=el.querySelector('details.idx')||el.querySelector('.src'); if(!at) return;
+        at.insertAdjacentHTML('beforebegin', `<div class="tchips" style="margin-top:8px">${RELG.slice(0,9).map(g=>`<button data-rg="${g[0]}" class="${st.relG===g[0]?'on':''}"><b style="background:${g[2]}"></b>${g[1]}</button>`).join('')}</div>`);
+        el.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{ st.relG=b.dataset.rg; SIMV++; delete memo.gtex; legend(); render(); panel(); if(st.rank) rank(); }); }catch(e){} }; }
+  // ranking dos mapas de classificação
+  const RKC={ord:null, open:null}; const MINB={cat:1, pro:1, ort:1, sun:1, shi:1};
+  const SUB={cat:0, pro:0, ort:0, chx:0, sun:1, shi:1, mux:1}, GRP={hin:2, bud:3, jew:4, folk:5, east:6, oth:7, none:8};
+  const adep = () => memoize('rkcadep', String(st.year), ()=>{ const A={}, T=[0,0]; let W=0; for(const iso in CREG){ if(!DATA.names[iso]) continue; const p=cpop(iso); if(!p) continue; W+=p; const x=(REL.c||{})[iso]; if(!x || !x.g) continue; const b=x.b||{}, add=(k,v)=>{ if(v>0) A[k]=(A[k]||0)+v*p/100; };
+        for(const k in GRP) add(k, x.g[GRP[k]]||0);
+        for(const gi of [0,1]){ let rest=x.g[gi]||0; for(const k in SUB) if(SUB[k]===gi && k!=='chx' && k!=='mux'){ const v=Math.min(rest, b[k]||0); add(k,v); rest-=v; } add(gi? 'mux' : 'chx', rest); T[gi]+=(x.g[gi]||0)*p/100; } } return {A, W, T}; });
+  const _rankC=rank;
+  rank=function(){ _rankC(); try{ const m=MODE(st.mode); if(!m || m.type!=='cat') return; const el=document.getElementById('rankBox'), first=el&&el.querySelector('.rkc'); if(!first || el.querySelector('.rkc2')) return;
+      const G={}; let W=0; for(const iso in CREG){ if(!DATA.names[iso]) continue; const p=cpop(iso)||0; W+=p; const v=val((MAINREG[iso]||CREG[iso][0]).id, m.k); if(v==null || !CATS[m.k][v]) continue; (G[v]=G[v]||{n:0,p:0,l:[]}); G[v].n++; G[v].p+=p; G[v].l.push([iso,p]); }
+      const isR= m.k==='relig', AD= isR? adep() : null, ord= RKC.ord || 'n', key= k => ord==='a'&&AD? (AD.A[k]||0) : ord==='p'? G[k].p : G[k].n;
+      const ks=Object.keys(G).sort((a,b)=>key(b)-key(a) || G[b].p-G[a].p), pc=(v,t)=>nf(v/(t||1)*100, v/(t||1)<0.01? 1 : 0)+'%';
+      const note= `<div class="rkc2n">${'O número à direita é a contagem de países em cada categoria; embaixo, quantas pessoas vivem neles. Toque numa linha para ver os países.'}${isR? ' '+'«Adeptos no mundo» soma a parcela da religião em todos os países, inclusive onde ela é minoria, vezes a população: é conta do Atlas.'+' '+'Nos ramos cristãos e muçulmanos o número é um mínimo, porque parte dos países não informa o ramo.'+' '+'Todos os cristãos'+': '+pesN(AD.T[0])+' ('+pc(AD.T[0],AD.W)+'). '+'Todos os muçulmanos'+': '+pesN(AD.T[1])+' ('+pc(AD.T[1],AD.W)+').' : ''}</div>`
+        + `<div class="rkt"><button data-rko="n" class="${ord==='n'?'on':''}">${'Por países'}</button><button data-rko="p" class="${ord==='p'?'on':''}">${'Por população'}</button>${isR? `<button data-rko="a" class="${ord==='a'?'on':''}">${'Por adeptos'}</button>` : ''}</div>`;
+      const rows=ks.map(k=>{ const g=G[k], [l,c]=CATS[m.k][k], op= RKC.open===k;
+        const sub= `${isR? 'Países onde é o maior grupo' : 'Países'}: ${g.n} · ${'População deles'}: ${pesN(g.p)} (${pc(g.p,W)} ${'do mundo'})`;
+        const ad= isR&&AD.A[k]? `<br><small class="rkad">${'Adeptos no mundo'}: ${MINB[k]? 'ao menos'+' ' : ''}${pesN(AD.A[k])} (${pc(AD.A[k],AD.W)} ${'do mundo'})</small>` : '';
+        const list= op? `<div class="rkcl">${g.l.sort((a,b)=>b[1]-a[1]).map(([iso,p])=>`<div class="bkr" data-rkiso="${iso}"><span>${DATA.names[iso]}</span><b>${pesN(p)}</b></div>`).join('')}</div>` : '';
+        return `<div class="rkc rkc2${op?' op':''}" data-rkc="${k}"><i style="background:${c}"></i><span>${l}<br><small style="color:var(--mute)">${sub}</small>${ad}</span><b>${g.n}</b></div>${list}`; }).join('');
+      const prev=first.previousElementSibling; el.querySelectorAll('.rkc').forEach(x=>x.remove()); if(prev && /classifica/.test(prev.textContent||'') && !prev.querySelector('button')) prev.outerHTML=note+rows; else el.insertAdjacentHTML('beforeend', note+rows);
+      el.querySelectorAll('[data-rko]').forEach(b=>b.onclick=()=>{ RKC.ord=b.dataset.rko; rank(); });
+      el.querySelectorAll('[data-rkc]').forEach(b=>b.onclick=()=>{ if(el._drag) return; RKC.open= RKC.open===b.dataset.rkc? null : b.dataset.rkc; rank(); });
+      el.querySelectorAll('[data-rkiso]').forEach(b=>b.onclick=()=>{ if(el._drag) return; const r=MAINREG[b.dataset.rkiso]||(CREG[b.dataset.rkiso]||[])[0]; if(r){ select(r.id); flyTo(r.id); } });
+    }catch(e){ console.warn('rkc', e); } };
+}
 // ---------------- 46. (fica por último) link direto para mapas registrados nas seções acima: aplica de novo no fim de tudo
 try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
   if(h0 && k && k!=='paises' && MODE(k) && st.mode!==k && !hashApply(h0)){ const p=needData(k); if(p) p.then(()=>{ if(!hashApply(h0)) setMode(k); }).catch(()=>{}); else setMode(k); } }catch(e){}
