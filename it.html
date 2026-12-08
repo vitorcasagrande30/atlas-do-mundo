@@ -546,13 +546,16 @@ body.mw760 #blocMenu{top:auto;bottom:calc(100% + 6px)}
 .fxt .fxclr{display:block;margin:2px 0 6px}
 .rkc2{cursor:pointer}.rkc2.op{background:rgba(255,255,255,.05)}.rkc2n{color:var(--mute);font-size:12px;margin:-2px 0 8px;line-height:1.4}.rkad{color:var(--ink2)}.rkcl{margin:2px 0 8px 22px;max-height:260px;overflow:auto}.rkcl .bkr{cursor:pointer}
 .fxt0{margin:6px 0 2px}.region>.badges,#region>.badges{margin-top:10px}
-.evo{background:#14110c;position:fixed;z-index:60;left:50%;top:4vh;transform:translateX(-50%);width:min(1080px,94vw);max-height:92vh;overflow:auto;padding:16px 18px 18px;-webkit-overflow-scrolling:touch}
+.evo{background:#14110c;position:fixed;z-index:60;left:50%;top:calc(3vh / var(--fz));transform:translateX(-50%);width:min(1080px,calc(94vw / var(--fz)));max-height:calc(93vh / var(--fz));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px 18px 28px;-webkit-overflow-scrolling:touch}
 .evh{display:flex;justify-content:space-between;align-items:center;gap:10px}.evh h3{margin:0}
 .evp{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:10px 0 12px}.evp select{background:#17130d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;max-width:230px}
 .evn{display:inline-flex;gap:4px;flex-wrap:wrap}.evn button{background:none;border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}.evn button.on{border-color:var(--gold);color:var(--gold)}
 .evg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}.evc{border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px;background:rgba(255,255,255,.02)}.evc h4{margin:0 0 4px;font-size:13.5px}.evc h4 small{color:var(--mute);font-weight:400;margin-left:4px}
 .evsvg{width:100%;height:auto;display:block}.evax{fill:#9a927f;font-size:10px}.evl{font-size:13px;margin-top:3px}.evl small{color:var(--mute)}.evnd{color:var(--mute);padding:30px 0;text-align:center}.evf{color:var(--mute);font-size:12px;margin-top:12px;line-height:1.45}
 .evk{display:inline-flex;align-items:center;gap:5px}.evrm{background:none;border:0;color:var(--mute);cursor:pointer;font-size:13px;padding:4px}.evp select{max-width:200px}
+.evest{color:var(--gold)!important;font-style:italic}
+.evpick{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:rgba(255,255,255,.02)}.evpg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.evpg b{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);width:100%}.evpg button{background:none;border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}.evpg button.on{border-color:var(--gold);color:var(--gold);background:rgba(227,195,90,.08)}
+.evpg button small{color:var(--mute);margin-left:3px}
 </style>
 </head>
 <body>
@@ -564,7 +567,7 @@ body.mw760 #blocMenu{top:auto;bottom:calc(100% + 6px)}
 <div id="vignette"></div>
 
 <div id="top">
-  <div id="brand" class="panel"><h1>ATLANTE DEL MONDO</h1><small>Il mondo in dati, con fonte e anno</small><div id="proto">v0.63 · dati osservati e proiezioni ufficiali</div></div>
+  <div id="brand" class="panel"><h1>ATLANTE DEL MONDO</h1><small>Il mondo in dati, con fonte e anno</small><div id="proto">v0.64 · dati osservati e proiezioni ufficiali</div></div>
   <div id="modes" class="panel"></div>
   <div id="right" class="panel">
     <div class="seg" id="scen" style="display:none"></div>
