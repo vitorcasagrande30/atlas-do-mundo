@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.62';
+window.ATLAS_V='0.63';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -2929,6 +2929,41 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
       else if(is(nx(),'sub2') && is(nx().nextElementSibling,'hb')){ an=nx(); while(is(nx(),'hb')) an=nx(); }
       if(an===a0 && a0!==pos) return;
       for(const c of ['govl','badges','natnote']){ const x=el.querySelector(':scope > .'+c); if(x && x!==an) an.insertAdjacentElement('afterend', x); } }catch(e){} };
+}
+// ---------------- 52. Evolução: dois países lado a lado ao longo dos anos (séries anuais que o Atlas já carrega), com link próprio
+{ const EV={c:[], n:10}, EVMAX=5;
+  const md = k => MODE(k) || MODE(k.replace(/_/g,'')) || null;
+  const CARDS=[ ['pib_pc','pib','idx','Renda por pessoa'], ['infl','infl','cum','Preços ao consumidor, acumulado'], ['cresc','cresc','raw'], ['infl','infl','raw'], ['desemp','desemp','raw'], ['gini','gini','raw'], ['homic','homic','raw'], ['vida','vida','raw'], ['mort_inf','mort_inf','raw'], ['internet','internet','raw'] ];
+  const COL=['#e3c35a','#5fd0c0','#e5795f','#9d8cf0','#8fd36a'];
+  const serie = (iso, hk, kind, y0, y1) => { const a=(HIST.c[iso]||{})[hk]; if(!a) return []; const o=[]; for(let y=y0; y<=y1; y++){ const v=a[y-HY0]; if(v!=null) o.push([y,v]); }
+      if(kind==='idx' && o.length){ const b=o[0][1]; return o.map(([y,v])=>[y, v/b*100]); }
+      if(kind==='cum'){ const c=[]; let p=100, on=false; for(let y=y0; y<=y1; y++){ const v=a[y-HY0]; if(v==null){ if(on) break; continue; } if(!on){ on=true; c.push([y,100]); continue; } p*=1+v/100; c.push([y,p]); } return c; }
+      return o; };
+  const chart = (S, y0, y1) => { const W=320, H=120, L=6, Rr=6, T=8, B=18, all=S.flat(); if(!all.length) return `<div class="evnd">${'sem dado'}</div>`; let lo=Math.min(...all.map(p=>p[1])), hi=Math.max(...all.map(p=>p[1])); if(hi===lo){ hi+=1; lo-=1; } const pad=(hi-lo)*.08; lo-=pad; hi+=pad;
+      const X=y=>L+(y-y0)/Math.max(1,y1-y0)*(W-L-Rr), Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+      return `<svg viewBox="0 0 ${W} ${H}" class="evsvg"><line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="rgba(255,255,255,.18)"/>${lo<0&&hi>0? `<line x1="${L}" y1="${Y(0)}" x2="${W-Rr}" y2="${Y(0)}" stroke="rgba(255,255,255,.14)" stroke-dasharray="3 3"/>` : ''}${S.map((s,i)=> s.length? `<polyline fill="none" stroke="${COL[i]}" stroke-width="2.2" stroke-linejoin="round" points="${s.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/><circle cx="${X(s[s.length-1][0]).toFixed(1)}" cy="${Y(s[s.length-1][1]).toFixed(1)}" r="3" fill="${COL[i]}"/>` : '').join('')}<text x="${L}" y="${H-4}" class="evax">${y0}</text><text x="${W-Rr}" y="${H-4}" class="evax" text-anchor="end">${y1}</text></svg>`; };
+  const line = (iso, s, kind, m, i) => { const nm=`<b style="color:${COL[i]}">${DATA.names[iso]}</b>`; if(!s.length) return `${nm}: ${'sem dado'}`; const f=s[0], l=s[s.length-1];
+      if(kind!=='raw'){ const d=l[1]-100; return `${nm}: <b>${d>=0?'+':'−'}${nf(Math.abs(d), Math.abs(d)<10? 1 : 0)}%</b> <small>${f[0]}–${l[0]}</small>`; }
+      return `${nm}: ${m.fmt(f[1])} <small>(${f[0]})</small> → <b>${m.fmt(l[1])}</b> <small>(${l[0]})</small>`; };
+  const draw = () => { const el=document.getElementById('evo'); if(!el) return; const y1=HYN, y0=Math.max(HY0, y1-EV.n), isos=Object.keys(DATA.names).filter(i=>HIST.c[i] && CREG[i]).sort((x,y)=>DATA.names[x].localeCompare(DATA.names[y]));
+      const sel=(v,ix)=>`<select data-evs="${ix}">${isos.filter(i=>i===v || !EV.c.includes(i)).map(i=>`<option value="${i}"${i===v?' selected':''}>${DATA.names[i]}</option>`).join('')}</select>`;
+      const cards=CARDS.map(([hk,mk,kind,tt])=>{ const m=md(mk); if(!m) return ''; const S=EV.c.map(i=>serie(i,hk,kind,y0,y1)); const title= tt? tt : m.title, unit= kind==='raw'? m.unit : '100 = '+(((S.find(x=>x.length)||[])[0]||[y0])[0]);
+        return `<div class="evc"><h4>${title} <small>${unit||''}</small></h4>${chart(S,y0,y1)}${EV.c.map((iso,i)=>`<div class="evl">${line(iso,S[i],kind,m,i)}</div>`).join('')}</div>`; }).join('');
+      el.innerHTML=`<div class="evh"><h3>${'Evolução: países ao longo dos anos'}</h3><button class="x" id="evx">✕</button></div><div class="evp">${EV.c.map((iso,i)=>`<span class="evk"><span style="color:${COL[i]}">●</span> ${sel(iso,i)}${EV.c.length>1? `<button class="evrm" data-evrm="${i}" title="${'Tirar'}">✕</button>` : ''}</span>`).join('')}${EV.c.length<EVMAX? `<select id="evadd"><option value="">+ ${'Adicionar país'}</option>${isos.filter(i=>!EV.c.includes(i)).map(i=>`<option value="${i}">${DATA.names[i]}</option>`).join('')}</select>` : ''}</div><div class="evp"><span class="evn">${[5,10,20,HYN-HY0].map(n=>`<button data-evn="${n}" class="${EV.n===n?'on':''}">${n} ${'anos'}</button>`).join('')}</span> <button class="lnk" id="evlk">${'Copiar link'}</button></div><div class="evg">${cards}</div><div class="evf">${'Séries anuais do Banco Mundial e da ONU, as mesmas dos mapas. Último ano disponível:'} ${HYN}. ${'Nos gráficos de base 100, 125 quer dizer 25% acima do primeiro ano.'} ${'Homicídios e desigualdade costumam sair com um a três anos de atraso.'}</div>`;
+      el.querySelector('#evx').onclick=close; el.querySelectorAll('[data-evs]').forEach(x=>x.onchange=e=>{ EV.c[+x.dataset.evs]=e.target.value; draw(); }); el.querySelectorAll('[data-evrm]').forEach(x=>x.onclick=()=>{ EV.c.splice(+x.dataset.evrm,1); draw(); }); const ad=el.querySelector('#evadd'); if(ad) ad.onchange=e=>{ if(e.target.value){ EV.c.push(e.target.value); draw(); } };
+      el.querySelectorAll('[data-evn]').forEach(b=>b.onclick=()=>{ EV.n=+b.dataset.evn; draw(); });
+      el.querySelector('#evlk').onclick=e=>{ try{ navigator.clipboard.writeText(location.href); e.target.textContent='Link copiado'; }catch(_){} };
+      try{ history.replaceState(null,'','#evo-'+EV.c.join('-').toLowerCase()+'-'+EV.n); }catch(e){} };
+  const close = () => { const el=document.getElementById('evo'); if(el) el.remove(); try{ history.replaceState(null,'',location.pathname+location.search); if(typeof hashMake==='function'){ const h=hashMake(); if(h) history.replaceState(null,'','#'+String(h).replace(/^#/,'')); } }catch(e){} };
+  const open = (list, n) => { list=[...new Set([].concat(list))].filter(i=>DATA.names[i]).slice(0,EVMAX); if(list.length===1 && EV.c.length>1 && EV.c.includes(list[0])) list=EV.c.slice(); else if(list.length===1) list=[list[0], ...EV.c.filter(i=>i!==list[0])].slice(0,EVMAX); EV.c=list; if(n) EV.n=n;
+      let el=document.getElementById('evo'); if(!el){ el=document.createElement('div'); el.id='evo'; el.className='evo panel'; document.body.appendChild(el); } el.innerHTML=`<div class="evh"><h3>${'Carregando séries históricas…'}</h3></div>`;
+      const p=loadChunks(['hist']); if(p) p.then(draw).catch(()=>{ el.remove(); }); else draw(); };
+  window.ATLAS_EVO=open;
+  const _panelEv=panel;
+  panel=function(){ _panelEv(); try{ const el=document.getElementById('region'); if(!el || el.querySelector('#evbtn') || st.tp || st.city || !st.sel) return; const r=R[st.sel]; if(!r || !DATA.names[r.iso]) return; const at=el.querySelector(':scope > .badges') || el.querySelector(':scope > .kfb'); if(!at) return;
+      at.insertAdjacentHTML('beforebegin', `<button class="stbtn" id="evbtn">${'Evolução nos últimos anos: ver e comparar com outros países'} →</button>`); el.querySelector('#evbtn').onclick=()=>open(r.iso); }catch(e){} };
+  const fromHash=()=>{ const m=String(location.hash).match(/^#evo-((?:[a-z]{3}-){1,5})(\d+)$/i); if(!m) return false; const l=m[1].toUpperCase().split('-').filter(i=>DATA.names[i]); if(!l.length) return false; EV.c=[]; open(l,+m[2]); return true; };
+  if(/^#evo-/i.test(location.hash)){ const h=location.hash; setTimeout(()=>{ try{ history.replaceState(null,'',h); fromHash(); }catch(e){} }, 2600); }
 }
 // ---------------- 46. (fica por último) link direto para mapas registrados nas seções acima: aplica de novo no fim de tudo
 try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
