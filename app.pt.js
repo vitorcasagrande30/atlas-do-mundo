@@ -102,7 +102,7 @@ function airShow(d, zm, mn, sel){ if(sel) return d[5]===sel || d[6]===sel;
 // ---- v0.42: família de um produto pelo capítulo do Sistema Harmonizado
 function hsFam(h){ const c=+String(h).slice(0,2); return c<=5?'Animais':c<=15?'Vegetais':c<=24?'Alimentos processados':c<=26?'Minérios':c===27?'Combustíveis':c<=38?'Químicos':c<=40?'Plásticos e borracha':c<=43?'Couros':c<=49?'Madeira':c<=63?'Têxteis e vestuário':c<=67?'Calçados':c<=71?'Pedras e vidro':c<=83?'Metais':c<=85?'Máquinas e eletrônicos':c<=89?'Veículos e transporte':'Diversos'; }
 
-window.ATLAS_V='0.64';
+window.ATLAS_V='0.65';
 L10N_WALK(DATA); L10N_WALK(V31D); L10N_WALK(V32D); L10N_WALK(window.ATLDATA); for(const f of REGIONS.features) L10N_WALK(f.properties); for(const f of COUNTRIES.features) L10N_WALK(f.properties);
 
 
@@ -1088,7 +1088,7 @@ function statsRender(){
   box.innerHTML=`<div id="stHead"><h2>${DATA.names[iso]||iso}<small>${g.txt||''}</small></h2>
     <label>País<select id="stIso">${opt(iso)}</select></label><label>Comparar com<select id="stCmp">${opt(SS.cmp,true)}</select></label>
     <div id="stYr" title="Ano da pirâmide etária (ONU)"><small style="color:var(--mute);font-size:11.5px">pirâmide</small><b id="stY">${SS.y}</b><input type="range" id="stR" min="2025" max="${END}" step="5" value="${SS.y}"></div>
-    <button class="x" id="stX" title="Fechar">✕</button></div><div id="stCards"></div><div class="sc" style="margin-top:12px"><h4>Indicadores observados · 1990 a 2024</h4><div class="sub2">Banco Mundial (WDI). Clique numa linha para ver a série inteira, comparada com a mediana mundial. A posição no ranking vai do maior para o menor valor.</div><div id="stDet"></div><div id="stTab" class="stt" style="overflow-x:auto"></div></div>`;
+    <button class="x" id="stX" title="Fechar">✕</button></div><div id="stCards"></div><div class="sc" style="margin-top:12px"><h4>Indicadores observados · 1990 a 2025</h4><div class="sub2">Banco Mundial (WDI). Clique numa linha para ver a série inteira, comparada com a mediana mundial. A posição no ranking vai do maior para o menor valor.</div><div id="stDet"></div><div id="stTab" class="stt" style="overflow-x:auto"></div></div>`;
   box.querySelector('#stX').onclick=()=>document.getElementById('stats').classList.remove('open');
   box.querySelector('#stIso').onchange=e=>{ SS.iso=e.target.value; statsRender(); };
   box.querySelector('#stCmp').onchange=e=>{ SS.cmp=e.target.value; statsRender(); };
@@ -1100,14 +1100,14 @@ function statsTable(){
   const el=document.getElementById('stTab'); if(!el) return; const iso=SS.iso, cmp=SS.cmp, H=HIST.c[iso]||{}, Hc=HIST.c[cmp]||{}, I=HIST.ind, GR=['Economia','Trabalho e renda','Saúde e população','Educação e tecnologia','Estado e segurança','Comércio e energia','Ambiente'];
   const fmtI=(k,v)=>{ const m=I[k]; return (m.unit==='US$'?'US$ ':'')+(Math.abs(v)>=1e4? cf(v,0) : nf(v,m.dec))+(m.unit==='%'?'%':''); };
   const sp=a=>{ const v=a.filter(x=>x!=null); if(v.length<2) return ''; const lo=Math.min(...v), hi=Math.max(...v), n=a.length; let d='', pen=false; a.forEach((x,i)=>{ if(x==null){ pen=false; return; } d+=(pen?'L':'M')+(i/(n-1)*108+1).toFixed(1)+','+(20-(x-lo)/((hi-lo)||1)*18).toFixed(1); pen=true; }); return `<svg viewBox="0 0 110 22"><path d="${d}" fill="none" stroke="#e3b75a" stroke-width="1.4"/></svg>`; };
-  let h=`<table><tr><th>Indicador</th><th class="n">Valor</th><th>Ano</th><th>Posição no mundo</th><th>1990–2024</th>${cmp?`<th class="n">${DATA.names[cmp]}</th>`:''}<th>Unidade</th></tr>`;
+  let h=`<table><tr><th>Indicador</th><th class="n">Valor</th><th>Ano</th><th>Posição no mundo</th><th>1990–2025</th>${cmp?`<th class="n">${DATA.names[cmp]}</th>`:''}<th>Unidade</th></tr>`;
   for(const gname of GR){ const ks=Object.keys(I).filter(k=>I[k].grupo===gname && H[k]); if(!ks.length) continue; h+=`<tr class="g"><td colspan="${cmp?7:6}">${gname}</td></tr>`;
     for(const k of ks){ const l=lastOf(H[k]), rk=(HIST.rank[k]||{})[iso], lc=lastOf(Hc[k]);
       h+=`<tr class="r${k===SS.ind?' on':''}" data-k="${k}"><td>${I[k].label}</td><td class="n"><b>${l?fmtI(k,l[0]):'—'}</b></td><td>${l?l[1]:''}</td><td>${rk? rk[2]+'º de '+rk[3] : ''}</td><td>${sp(H[k])}</td>${cmp?`<td class="n">${lc?fmtI(k,lc[0]):'—'}</td>`:''}<td style="color:var(--mute)">${I[k].unit}</td></tr>`; } }
   el.innerHTML=h+'</table>'; el.querySelectorAll('tr.r').forEach(r=>r.onclick=()=>{ SS.ind=r.dataset.k; statsTable(); });
   const k=H[SS.ind]? SS.ind : Object.keys(I).find(x=>H[x]), det=document.getElementById('stDet'); if(!k){ det.innerHTML='<div class="nodata">Sem séries do Banco Mundial para este território.</div>'; return; }
   const ser=a=>(a||[]).map((v,i)=>[HIST.years[i],v]);
-  det.innerHTML=`<div class="sub2" style="color:var(--ink);font-size:14px;margin-bottom:4px"><b>${I[k].label}</b> · ${I[k].unit} · código ${I[k].code}</div>`+chart({W:1100,H:200,L:54, x:[1990,2024], xt:[1990,1995,2000,2005,2010,2015,2020,2024], fmt:v=>Math.abs(v)>=1e4? cf(v,0) : nf(v,I[k].dec), series:[{pts:ser(worldMed(k)), col:'#8d8370', w:1.4, dash:'3 3'},{pts:ser(H[k]), col:'#f6d98f', w:2.4}].concat(cmp&&Hc[k]?[{pts:ser(Hc[k]), col:'#5fd0c5', w:1.8}]:[])})+lgd([['#f6d98f',DATA.names[iso]||iso],['#8d8370','Mediana mundial',1]].concat(cmp&&Hc[k]?[['#5fd0c5',DATA.names[cmp]]]:[]));
+  det.innerHTML=`<div class="sub2" style="color:var(--ink);font-size:14px;margin-bottom:4px"><b>${I[k].label}</b> · ${I[k].unit} · código ${I[k].code}</div>`+chart({W:1100,H:200,L:54, x:[1990,2025], xt:[1990,1995,2000,2005,2010,2015,2020,2025], fmt:v=>Math.abs(v)>=1e4? cf(v,0) : nf(v,I[k].dec), series:[{pts:ser(worldMed(k)), col:'#8d8370', w:1.4, dash:'3 3'},{pts:ser(H[k]), col:'#f6d98f', w:2.4}].concat(cmp&&Hc[k]?[{pts:ser(Hc[k]), col:'#5fd0c5', w:1.8}]:[])})+lgd([['#f6d98f',DATA.names[iso]||iso],['#8d8370','Mediana mundial',1]].concat(cmp&&Hc[k]?[['#5fd0c5',DATA.names[cmp]]]:[]));
 }
 document.getElementById('statsBtn').onclick=()=>openStats();
 document.getElementById('stats').addEventListener('click', e=>{ if(e.target.id==='stats') e.currentTarget.classList.remove('open'); });
@@ -1731,7 +1731,7 @@ function dataYear(rid, mode, y=st.year){ const m=MODE(mode); if(m&&m.hist){ cons
 
 // faixa de anos de cada modo
 Object.assign(TLR, {popt:[2025,2100,null], dens:[2025,2100,null], pop:[2025,2100,null], idade:[2025,2100,null], mediana:[2025,2100,null],
-  fec:[1950,2100,2023], vida:[1950,2100,2023], migr:[1950,2100,2023], pib:[2025,2031,null], divida:[2025,2031,null], cresc:[1990,2024,2024], energia:[2000,2025,2025]});
+  fec:[1950,2100,2023], vida:[1950,2100,2023], migr:[1950,2100,2023], pib:[2025,2031,null], divida:[2025,2031,null], cresc:[1990,2025,2025], energia:[2000,2025,2025]});
 TLR.democ = VD? [VD.y0, VD.y1, VD.y1] : [1950,2025,2025];
 if(VD) TLR.regime=[VD.y0, VD.y1, VD.y1];
 if(WG) TLR.estab=[WG.years[0], WG.years[WG.years.length-1], WG.years[WG.years.length-1]];
@@ -1744,7 +1744,7 @@ FIXED.clear(); MODES.forEach(m=>{ if(!TLR[m.k]) FIXED.add(m.k); });
 // ---------------- 3. classes de dado de cada modo
 const yOf = f => rid => { const v=rid&&R[rid]? f(R[rid].iso, rid) : null; return v? String(v) : null; };
 Object.assign(DCM, {
-  pib:['ofi','2025'], divida:['ofi','2025'], cresc:['obs','2024'], gini:['obs',yOf((iso,rid)=>dataYear(rid,'gini')),'último ano disponível'], classe:['calc','2025'], custo:['calc','nov/2026'],
+  pib:['ofi','2025'], divida:['ofi','2025'], cresc:['obs','2025'], gini:['obs',yOf((iso,rid)=>dataYear(rid,'gini')),'último ano disponível'], classe:['calc','2025'], custo:['calc','nov/2026'],
   dep:['calc','2019 a 2024'], econ:['calc','2024'], indus:['obs','2026'], eg:['calc','2024'], peso:['obs','2025'], fluxo:['obs','2023 e 2024'], abert:['obs',yOf(iso=>(EG.xs[iso]||[])[1]),'2024'], saldo:['obs',yOf(iso=>(EG.ca[iso]||[])[1]),'2024'],
   popt:['ofi','2025'], dens:['ofi','2025'], pop:['ofi','2025'], idade:['ofi','2025'], mediana:['ofi','2025'], fec:['ofi','2025'], vida:['ofi','2025'], migr:['ofi','2025'],
   pobreza:['obs','último ano disponível'], regime:['obs',String(TLR.democ[1])], democ:['obs',String(TLR.democ[1])], sistema:['obs','2025'], estab: WG? ['obs',String(WG.years[WG.years.length-1])] : ['calc','2024'], bloco:['calc','2020 a 2025'],
@@ -1766,7 +1766,7 @@ if(ATL.aipi) DCM.aipi=['est','2023'];
 const TXT = {
   pib:{src:'2025: Banco Mundial (FMI onde falta), em dólares de paridade de poder de compra. 2026 a 2031: crescimento por pessoa projetado pelo FMI (World Economic Outlook) aplicado ao valor de 2025. Regiões dentro de países: OCDE, Regional Database; depois de 2025 seguem o crescimento do país, porque o FMI não projeta por região.',
     c:'2025: dado do Banco Mundial e do FMI. De 2026 a 2031: o valor de 2025 multiplicado pelo crescimento que o FMI projeta para cada ano. O Atlas não projeta nada além do que o FMI publica.'},
-  cresc:{title:'Crescimento da renda por pessoa', desc:'Quanto o PIB por pessoa cresceu ou caiu no ano, já descontada a inflação. A série mostra a queda de 2020 e a retomada depois da pandemia.', src:'Banco Mundial, World Development Indicators (código NY.GDP.PCAP.KD.ZG), série anual de 1990 a 2024. Igual para todas as regiões de um país.',
+  cresc:{title:'Crescimento da renda por pessoa', desc:'Quanto o PIB por pessoa cresceu ou caiu no ano, já descontada a inflação. A série mostra a queda de 2020 e a retomada depois da pandemia.', src:'Banco Mundial, World Development Indicators (código NY.GDP.PCAP.KD.ZG), série anual de 1990 a 2025. Igual para todas as regiões de um país.',
     c:'Dado direto do Banco Mundial, ano a ano.'},
   popt:{src:'ONU, World Population Prospects 2024, variante média. Estados do Brasil: IBGE, Projeções da População (revisão 2024), até 2070; depois, participação congelada. Regiões dos outros países divididos: participação de 2025 mantida.', c:'País: projeção média da ONU. Estados do Brasil: participação de cada estado pela projeção do IBGE até 2070.'},
   pop:{src:'ONU, World Population Prospects 2024, variante média. Estados do Brasil: IBGE (revisão 2024).', c:'Projeção média da ONU (WPP 2024), comparada com 2025.'},
@@ -1973,7 +1973,7 @@ statsCards = function(){
   const pcOf=(c2,Hx)=>{ const rs=CREG[c2]||[]; let p=0,s=0; rs.forEach(r=>{ const w=SIM.base.regions[r.id].pop[0]; p+=w; s+=r.x0*w; }); const pc0= p? s/p : null, f=IMFC[c2], lh=lastOf(Hx.pib_pc), k= lh&&pc0? pc0/lh[0] : 1;
     return {pc0, hist:(Hx.pib_pc||[]).map((v,i)=>[HIST.years[i], v==null?null:v*k]), fmi: pc0&&f? f.map((x,i)=>[2025+i, pc0*x]) : (pc0? [[2025,pc0]] : [])}; };
   const P1=pcOf(iso,H), P2= cmp? pcOf(cmp,Hc) : null;
-  h+=`<div class="sc"><h4>Renda por pessoa · 1990 a 2031</h4><div class="sub2">PIB per capita em dólares de paridade de poder de compra. ${obsT} Banco Mundial até 2024, em dólares constantes, reescalado para o último ano observado coincidir com o valor de 2025 · ${ofiT('FMI')} de 2026 a 2031.</div>
+  h+=`<div class="sc"><h4>Renda por pessoa · 1990 a 2031</h4><div class="sub2">PIB per capita em dólares de paridade de poder de compra. ${obsT} Banco Mundial até 2025, em dólares constantes, reescalado para o último ano observado coincidir com o valor de 2025 · ${ofiT('FMI')} de 2026 a 2031.</div>
    ${chart({x:[1990,2031], xt:[1990,2000,2010,2025,2031], split:2025, zero:true, fmt:v=>cf(v,0), series:[{pts:P1.hist, col:'#d8dfeb', w:2},{pts:P1.fmi, col:'#6fb6e0', w:2.200, dash:'5 3'}].concat(P2?[{pts:P2.hist.concat(P2.fmi), col:'#5fd0c5', w:1.300, dash:'4 3'}]:[])})}
    ${lgd([['#d8dfeb','Observado'],['#6fb6e0','Projeção do FMI',1]].concat(P2?[['#5fd0c5',nmC,1]]:[]))}
    <div class="kv"><div><small>2025</small><b>${P1.pc0? 'US$ '+cf(P1.pc0,0) : '—'}</b></div><div><small>2031 (FMI)</small><b>${P1.fmi.length>1? '≈ US$ '+cf(P1.fmi[6][1],0) : '—'}</b></div><div><small>Crescimento ao ano, 2026–2031</small><b>${P1.fmi.length>1? nf((Math.pow(P1.fmi[6][1]/P1.fmi[0][1],1/6)-1)*100,1)+'%' : '—'}</b></div></div></div>`;
@@ -1984,7 +1984,7 @@ statsCards = function(){
      <div class="clsbar" style="margin-top:10px">${c.map((v,k)=>`<i style="width:${v/p}%;background:${CL[k][1]}" title="${CL[k][0]}: ${nf(v/p,1)}%"></i>`).join('')}</div>${lgd(CL.map(([l,cc],k)=>[cc, `${l}: ${nf(c[k]/p,1)}%`]))}</div>`; }
   // 6. estrutura da economia
   const va=(k,col)=>({pts:(H[k]||[]).map((v,i)=>[HIST.years[i],v]), col, w:2});
-  h+=`<div class="sc"><h4>Estrutura da economia</h4><div class="sub2">${obsT} Valor adicionado por setor em % do PIB, 1990 a 2024 (Banco Mundial).</div>${chart({x:[1990,2024], xt:[1990,2000,2010,2024], y:[0,85], fmt:v=>nf(v)+'%', series:[va('serv_va','#d1a443'),va('ind_va','#5b84b1'),va('agro_va','#7fa650')]})}${lgd([['#d1a443','Serviços'],['#5b84b1','Indústria (com mineração e construção)'],['#7fa650','Agropecuária']])}
+  h+=`<div class="sc"><h4>Estrutura da economia</h4><div class="sub2">${obsT} Valor adicionado por setor em % do PIB, 1990 a 2025 (Banco Mundial).</div>${chart({x:[1990,2025], xt:[1990,2000,2010,2025], y:[0,85], fmt:v=>nf(v)+'%', series:[va('serv_va','#d1a443'),va('ind_va','#5b84b1'),va('agro_va','#7fa650')]})}${lgd([['#d1a443','Serviços'],['#5b84b1','Indústria (com mineração e construção)'],['#7fa650','Agropecuária']])}
    ${main? `<div class="sub2" style="margin:10px 0 4px">Do que vive hoje ${calcT}</div><div class="path">${badge('econ',val(main.id,'econ'))}</div>`:''}</div>`;
   // 7. comércio exterior
   const P=PROD[iso], TRD=(DATA.trade||{})[iso];
@@ -2117,6 +2117,8 @@ function applyChunk(name, d){
     case 'hist': Object.assign(HIST.c, d.c); Object.assign(HIST.rank, d.rank); WMED={}; break;
     case 'migd': Object.assign(MIGD, d); break;
     case 'evo': window.EVOD=d; break;
+    case 'est': window.ESTD=d; return;
+    case 'estgeo': window.ESTG=d; return;
     case 'pyr': for(const iso in d) if(DEMO[iso]){ DEMO[iso].pm=d[iso][0]; DEMO[iso].pf=d[iso][1]; } break;
     case 'base': { const im=new Image(); im.onload=()=>{ baseImgEl=im; delete memo.gtex; render(); }; im.src=d; return; }
   }
@@ -2690,7 +2692,7 @@ for(const k in RKC) delete RKC[k];
   render(); }
 
 // ---------------- 37. aba «Países»: cada país preenchido com a sua bandeira (textura pronta, em projeção de Mercator); o toque abre a ficha
-{ MODES.push({k:'paises', label:'Bandeiras', title:'Países e bandeiras', unit:'', desc:'Cada país aparece com a sua bandeira. Toque num país para abrir a ficha com capital, língua, moeda e os números básicos.', type:'num', dom:[0,1], stops:['#3c3a36','#3c3a36'], fmt:()=> '', tick:()=> '',
+{ MODES.push({k:'paises', label:'Mapa político', title:'Mapa político', unit:'', desc:'Cada país aparece com a sua bandeira. Toque num país para abrir a ficha com capital, língua, moeda e os números básicos.', type:'num', dom:[0,1], stops:['#3c3a36','#3c3a36'], fmt:()=> '', tick:()=> '',
     src:'Bandeiras: flag-icons (licença MIT). Contornos: Natural Earth (domínio público).'});
   IC.paises='<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>';
   GROUPS.unshift(['Países',['paises']]); NEED.paises=['flagmap0'];   // v0.52: textura leve primeiro; a de alta resolução e as bandeirinhas chegam depois
@@ -2714,7 +2716,11 @@ for(const k in RKC) delete RKC[k];
 // a aba «Países» não tem indicador: some com escala, linha do tempo, ranking e o número grande da ficha
 { const _legendPF = legend; legend = function(){ document.body.classList.toggle('mpaises', st.mode==='paises'); return _legendPF(); };
   const _setModePF = setMode; setMode = function(k){ if(k==='paises' && st.rank){ st.rank=false; try{ rank(); }catch(e){} } return _setModePF(k); };
-  const _tooltipPF = tooltip; tooltip = function(info){ const t=_tooltipPF(info); try{ if(t && t.html && st.mode==='paises'){ const d=document.createElement('div'); d.innerHTML=t.html; d.querySelectorAll('.tv, .absl, small, .dtag, br').forEach(x=>x.remove()); const b=d.querySelector('b, strong'); if(b) t.html=(d.querySelector('img')? d.querySelector('img').outerHTML : '')+b.outerHTML; } }catch(e){} return t; };
+  const ttNat = k => memoize('ttnat'+k, [st.scen,SIMV].join('|'), ()=>{ const o={}; try{ for(const x of rankList(k,'c','base',2025)) o[x.k]=x.v; }catch(e){} return o; });
+  const _tooltipPF = tooltip; tooltip = function(info){ const t=_tooltipPF(info); try{ if(t && t.html && st.mode==='paises'){ const d=document.createElement('div'); d.innerHTML=t.html; const im=d.querySelector('img'); d.querySelectorAll('.tv, .absl, small, .dtag, br').forEach(x=>x.remove()); const b=d.querySelector('b, strong'); if(b){ let rows='';
+        try{ const rid= info.layer.id==='globetex'? pickGlobe(info) : info.object.properties.id, iso=R[rid].iso, kf=(DATA.kf||{})[iso], row=(l,v)=> v? `<tr><td>${l}</td><td>${v}</td></tr>` : '', nv=k=>{ const m=MODE(k), v=m? ttNat(k)[iso] : null; return v==null? '' : m.fmt(v); };
+          rows=row('Capital', kf&&kf.c&&kf.c[0])+row('População', nv('popt'))+row('PIB', nv('pibtot'))+row('Renda por pessoa', nv('pib'))+row('Expectativa de vida', nv('vida')); }catch(e){}
+        t.html=`<div class="ttcard">${im? im.outerHTML : ''}${b.outerHTML}${rows? `<table>${rows}</table><small>${'Números de 2025 ou do último ano disponível. Toque para abrir a ficha.'}</small>` : ''}</div>`; } } }catch(e){} return t; };
   document.body.classList.toggle('mpaises', st.mode==='paises'); }
 
 // ---------------- 38. toque mais fácil em pontos e linhas (portos, aeroportos, rotas, fluxos): perto de um deles, o toque vale para ele e não para o país que está por baixo
@@ -2932,7 +2938,7 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
       for(const c of ['govl','badges','natnote']){ const x=el.querySelector(':scope > .'+c); if(x && x!==an) an.insertAdjacentElement('afterend', x); } }catch(e){} };
 }
 // ---------------- 52. Evolução: dois países lado a lado ao longo dos anos (séries anuais que o Atlas já carrega), com link próprio
-{ const EV={c:[], n:10, k:null, pick:false}, EVMAX=5;
+{ const EV={c:[], n:10, k:null, pick:false, tab:'evo'}, EVMAX=5;
   const md = k => MODE(k) || MODE(k.replace(/_/g,'')) || null;
   const FIX={ 'pib_pc:idx':['pib_pc','pib','idx','Renda por pessoa'], 'infl:cum':['infl','infl','cum','Preços ao consumidor, acumulado'], 'cambio:idx':['cambio','infl','idx','Preço do dólar na moeda do país'], pib_pc:['pib_pc','pib','raw'], divida:['divida','divida','raw'], pobreza8:['pobreza8','pobreza','raw'], pobreza3:['pobreza3','pobreza','raw','Pessoas abaixo de US$ 3,00 por dia'] };
   const DEF=['pib_pc:idx','infl:cum','cambio:idx','desemp','divida','pobreza8','homic','vida'];
@@ -2941,7 +2947,8 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
   const grpOf = id => { const c=cardOf(id), m=c && md(c[1]); const g=m && GROUPS.find(g=>g[1].includes(m.k)); return g? g[0] : (m && /tot$/.test(m.k)? 'Totais' : 'Economia'); };
   const titleOf = id => { const c=cardOf(id); if(!c) return id; const m=md(c[1]); return c[3] || (m? m.title : id); };
   const COL=['#e3c35a','#5fd0c0','#e5795f','#9d8cf0','#8fd36a'];
-  const E0 = () => window.EVOD.y0, src = (iso, hk) => { const a=(window.EVOD.c[iso]||{})[hk]; return a? [a, E0()] : [(HIST.c[iso]||{})[hk], HY0]; }, estY = (iso, hk) => (((window.EVOD.c[iso]||{})._e)||{})[hk] || null;
+  const isE = i => !!(window.ESTI && ESTI[i]), nmE = i => DATA.names[i] || (isE(i)? ESTI[i].s.n+' ('+(DATA.names[ESTI[i].iso]||'')+')' : i), EK={pib_pc:'pc', cresc:'g', poptot:'pop'}, DEFE=['pib_pc:idx','pib_pc','cresc','poptot'], defK = () => EV.c.some(isE)? DEFE : DEF;   // v0.65: estados entram na comparação (renda, crescimento e população)
+  const E0 = () => window.EVOD.y0, src = (iso, hk) => { if(isE(iso)){ const k=EK[hk]; return [k? ESTI[iso].s[k] : null, ESTD.y0]; } const a=(window.EVOD.c[iso]||{})[hk]; return a? [a, E0()] : [(HIST.c[iso]||{})[hk], HY0]; }, estY = (iso, hk) => isE(iso)? null : (((window.EVOD.c[iso]||{})._e)||{})[hk] || null;
   const serie = (iso, hk, kind, y0, y1) => { const [a, HY0]=src(iso, hk); if(!a) return []; const o=[]; for(let y=y0; y<=y1; y++){ const v=a[y-HY0]; if(v!=null) o.push([y,v]); }
       if(kind==='idx' && o.length){ const b=o[0][1]; return o.map(([y,v])=>[y, v/b*100]); }
       if(kind==='cum'){ const c=[]; let p=100, on=false; for(let y=y0; y<=y1; y++){ const v=a[y-HY0]; if(v==null){ if(on) break; continue; } if(!on){ on=true; c.push([y,100]); continue; } p*=1+v/100; c.push([y,p]); } return c; }
@@ -2949,31 +2956,143 @@ try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
   const chart = (S, y0, y1, ES) => { const W=320, H=120, L=6, Rr=6, T=8, B=18, all=S.flat(); if(!all.length) return `<div class="evnd">${'sem dado'}</div>`; let lo=Math.min(...all.map(p=>p[1])), hi=Math.max(...all.map(p=>p[1])); if(hi===lo){ hi+=1; lo-=1; } const pad=(hi-lo)*.08; lo-=pad; hi+=pad;
       const X=y=>L+(y-y0)/Math.max(1,y1-y0)*(W-L-Rr), Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
       return `<svg viewBox="0 0 ${W} ${H}" class="evsvg"><line x1="${L}" y1="${H-B}" x2="${W-Rr}" y2="${H-B}" stroke="rgba(255,255,255,.18)"/>${lo<0&&hi>0? `<line x1="${L}" y1="${Y(0)}" x2="${W-Rr}" y2="${Y(0)}" stroke="rgba(255,255,255,.14)" stroke-dasharray="3 3"/>` : ''}${S.map((s,i)=>{ if(!s.length) return ''; const e=ES[i], pts=q=>q.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '), ob= e? s.filter(p=>p[0]<e) : s, es= e? s.filter(p=>p[0]>=e-1) : []; return `<polyline fill="none" stroke="${COL[i]}" stroke-width="2.2" stroke-linejoin="round" points="${pts(ob)}"/>${es.length>1? `<polyline fill="none" stroke="${COL[i]}" stroke-width="2" stroke-dasharray="4 3" points="${pts(es)}"/>` : ''}<circle cx="${X(s[s.length-1][0]).toFixed(1)}" cy="${Y(s[s.length-1][1]).toFixed(1)}" r="3" fill="${COL[i]}"/>`; }).join('')}<text x="${L}" y="${H-4}" class="evax">${y0}</text><text x="${W-Rr}" y="${H-4}" class="evax" text-anchor="end">${y1}</text></svg>`; };
-  const line = (iso, s, kind, m, i, e) => { const est= e && s.length && s[s.length-1][0]>=e? ` <small class="evest">${'estimativa do FMI'}</small>` : ''; const nm=`<b style="color:${COL[i]}">${DATA.names[iso]}</b>`; if(!s.length) return `${nm}: ${'sem dado'}`; const f=s[0], l=s[s.length-1];
+  const line = (iso, s, kind, m, i, e) => { const est= e && s.length && s[s.length-1][0]>=e? ` <small class="evest">${'estimativa do FMI'}</small>` : ''; const nm=`<b style="color:${COL[i]}">${nmE(iso)}</b>`; if(!s.length) return `${nm}: ${isE(iso)? 'sem dado por estado' : 'sem dado'}`; const f=s[0], l=s[s.length-1];
       if(kind!=='raw'){ const d=l[1]-100; return `${nm}: <b>${d>=0?'+':'−'}${nf(Math.abs(d), Math.abs(d)<10? 1 : 0)}%</b> <small>${f[0]}–${l[0]}</small>${est}`; }
       return `${nm}: ${m.fmt(f[1])} <small>(${f[0]})</small> → <b>${m.fmt(l[1])}</b> <small>(${l[0]})</small>${est}`; };
+  const RES=['poptot','pibtot','pib_pc','cresc','infl','desemp','divida','vida','homic','gini','pobreza8'];
+  const lastV = (iso, hk) => { const s=serie(iso,hk,'raw',E0(),window.EVOD.yN), e=estY(iso,hk), o= e? s.filter(p=>p[0]<e) : s; return o.length? o[o.length-1] : null; };
+  const resumo = () => `<div class="cmpw"><table class="cmpt"><tr><th></th>${EV.c.map((i,k)=>`<th style="color:${COL[k]}">${nmE(i)}</th>`).join('')}</tr><tr><td>${'Capital'}</td>${EV.c.map(i=>`<td>${((DATA.kf||{})[i]||{c:[]}).c[0]||'—'}</td>`).join('')}</tr><tr><td>${'População'}</td>${EV.c.map(i=>{ const p=lastV(i,'poptot'); return `<td>${p? `<b>${MODE('popt').fmt(p[1]/1e6)}</b> <small>${p[0]}</small>` : '—'}</td>`; }).join('')}</tr>${RES.filter(cardOf).map(id=>{ const c=cardOf(id), m=md(c[1]); return `<tr><td>${titleOf(id)}</td>${EV.c.map(i=>{ const p=lastV(i,c[0]); return `<td>${p? `<b>${m.fmt(p[1])}</b> <small>${p[0]}</small>` : '—'}</td>`; }).join('')}</tr>`; }).join('')}</table></div><div class="evf">${'Último ano observado de cada número, mostrado ao lado. Fontes: Banco Mundial e FMI; para estados, o órgão oficial de cada país.'}</div>`;
+  const topP = (iso, side) => { const P=(window.PRODP||{}).p||{}, a=[]; for(const k in P){ const o=P[k][side]||{}, v= side==='x'? (o[iso]||[])[0] : o[iso]; if(v>0) a.push([P[k].n, v]); } return a.sort((x,y)=>y[1]-x[1]).slice(0,10); };
+  const usd = v => v>=1000? 'US$ '+nf(v/1000, v>=1e4? 0 : 1)+' bi' : 'US$ '+nf(v)+' mi';
+  const produtos = () => { if(!window.PRODP) return `<div class="evnd">${'Carregando produtos…'}</div>`; const lst=(tt,a,f)=> a&&a.length? `<h5>${tt}</h5><ol>${a.map(x=>`<li><span>${x[0]}</span><b>${f(x[1])}</b></li>`).join('')}</ol>` : '', pc=v=>nf(v*100, v<0.1? 1 : 0)+'%';
+      return `<div class="evg cmpp">${EV.c.map((i,k)=>{ if(isE(i)) return `<div class="evc"><h4 style="color:${COL[k]}">${nmE(i)}</h4><div class="evnd">${'Produtos e comércio só existem por país.'}</div></div>`; const pr=DATA.prod[i]||{}, tr=DATA.trade[i]||{};
+        return `<div class="evc"><h4 style="color:${COL[k]}">${nmE(i)}</h4>${lst('Principais produtos exportados'+' · '+window.PRODP.y, topP(i,'x'), usd)}${lst('Principais produtos importados'+' · '+window.PRODP.y, topP(i,'m'), usd)}${lst('Exportações por grupo'+(pr.y? ' · '+pr.y : ''), pr.x, pc)}${lst('Importações por grupo'+(pr.y? ' · '+pr.y : ''), pr.m, pc)}${lst('Principais parceiros comerciais'+(tr.y? ' · '+tr.y : ''), (tr.p||[]).slice(0,8).map(x=>[DATA.names[x[0]]||x[0], x[1]]), pc)}</div>`; }).join('')}</div><div class="evf">${'Produtos: entre os produtos acompanhados pelo Atlas (comércio entre países, base BACI/CEPII). Grupos e parceiros: participação no total do país.'}</div>`; };
   const picker = ids => { const G={}; allIds().forEach(id=>{ (G[grpOf(id)]=G[grpOf(id)]||[]).push(id); }); const ord=[...GROUPS.map(g=>g[0]).filter(g=>G[g]), ...Object.keys(G).filter(g=>!GROUPS.some(x=>x[0]===g))];
       return `<div class="evpick">${ord.map(g=>`<div class="evpg"><b>${g}</b>${G[g].map(id=>`<button data-evk="${id}" class="${ids.includes(id)?'on':''}">${titleOf(id)}${FIX[id] && FIX[id][2]!=='raw'? ' · '+'base 100' : ` <small>${(md(cardOf(id)[1])||{}).unit||''}</small>`}</button>`).join('')}</div>`).join('')}<div><button class="lnk" id="evdef">${'Voltar à seleção inicial'}</button></div></div>`; };
   const draw = () => { const el=document.getElementById('evo'); if(!el) return; const y1=window.EVOD.yN, y0=Math.max(E0(), y1-EV.n), isos=Object.keys(DATA.names).filter(i=>window.EVOD.c[i] && CREG[i]).sort((x,y)=>DATA.names[x].localeCompare(DATA.names[y]));
-      const sel=(v,ix)=>`<select data-evs="${ix}">${isos.filter(i=>i===v || !EV.c.includes(i)).map(i=>`<option value="${i}"${i===v?' selected':''}>${DATA.names[i]}</option>`).join('')}</select>`;
-      const ids=(EV.k||DEF).filter(cardOf), cards=ids.map(id=>{ const [hk,mk,kind,tt]=cardOf(id), m=md(mk); if(!m) return ''; const S=EV.c.map(i=>serie(i,hk,kind,y0,y1)), ES=EV.c.map(i=>estY(i,hk)); const title= tt? tt : m.title, unit= kind==='raw'? m.unit : '100 = '+(((S.find(x=>x.length)||[])[0]||[y0])[0]);
+      const sel=(v,ix)=> isE(v)? `<b class="evst">${nmE(v)}</b>` : `<select data-evs="${ix}">${isos.filter(i=>i===v || !EV.c.includes(i)).map(i=>`<option value="${i}"${i===v?' selected':''}>${DATA.names[i]}</option>`).join('')}</select>`;
+      const ids=(EV.k||defK()).filter(cardOf), cards=ids.map(id=>{ const [hk,mk,kind,tt]=cardOf(id), m=md(mk); if(!m) return ''; const S=EV.c.map(i=>serie(i,hk,kind,y0,y1)), ES=EV.c.map(i=>estY(i,hk)); const title= tt? tt : m.title, unit= kind==='raw'? m.unit : '100 = '+(((S.find(x=>x.length)||[])[0]||[y0])[0]);
         return `<div class="evc"><h4>${title} <small>${unit||''}</small></h4>${chart(S,y0,y1,ES)}${EV.c.map((iso,i)=>`<div class="evl">${line(iso,S[i],kind,m,i,ES[i])}</div>`).join('')}</div>`; }).join('');
-      el.innerHTML=`<div class="evh"><h3>${'Evolução: países ao longo dos anos'}</h3><button class="x" id="evx">✕</button></div><div class="evp">${EV.c.map((iso,i)=>`<span class="evk"><span style="color:${COL[i]}">●</span> ${sel(iso,i)}${EV.c.length>1? `<button class="evrm" data-evrm="${i}" title="${'Tirar'}">✕</button>` : ''}</span>`).join('')}${EV.c.length<EVMAX? `<select id="evadd"><option value="">+ ${'Adicionar país'}</option>${isos.filter(i=>!EV.c.includes(i)).map(i=>`<option value="${i}">${DATA.names[i]}</option>`).join('')}</select>` : ''}</div><div class="evp"><span class="evn">${[5,10,20,window.EVOD.yN-E0()].map(n=>`<button data-evn="${n}" class="${EV.n===n?'on':''}">${n} ${'anos'}</button>`).join('')}</span> <button class="lnk" id="evpk">${'Escolher o que comparar'} (${ids.length}) ${EV.pick? '▴' : '▾'}</button> <button class="lnk" id="evlk">${'Copiar link'}</button></div>${EV.pick? picker(ids) : ''}<div class="evg">${cards}</div><div class="evf">${'Séries anuais do Banco Mundial (dados observados até 2025, baixados em dezembro de 2026) e dívida pública do FMI. O trecho tracejado é estimativa do FMI para 2026, que ainda não fechou.'} ${'Nos gráficos de base 100, 125 quer dizer 25% acima do primeiro ano.'} ${'No dólar, subir quer dizer que a moeda do país perdeu valor.'} ${'Homicídios, pobreza e desigualdade costumam sair com um a três anos de atraso.'}</div>`;
-      el.querySelector('#evx').onclick=close; el.querySelectorAll('[data-evs]').forEach(x=>x.onchange=e=>{ EV.c[+x.dataset.evs]=e.target.value; draw(); }); el.querySelectorAll('[data-evrm]').forEach(x=>x.onclick=()=>{ EV.c.splice(+x.dataset.evrm,1); draw(); }); const ad=el.querySelector('#evadd'); if(ad) ad.onchange=e=>{ if(e.target.value){ EV.c.push(e.target.value); draw(); } };
-      el.querySelectorAll('[data-evn]').forEach(b=>b.onclick=()=>{ EV.n=+b.dataset.evn; draw(); }); el.querySelector('#evpk').onclick=()=>{ EV.pick=!EV.pick; draw(); }; el.querySelectorAll('[data-evk]').forEach(b=>b.onclick=()=>{ const id=b.dataset.evk, cur=(EV.k||DEF).slice(), i=cur.indexOf(id); if(i>=0){ if(cur.length>1) cur.splice(i,1); } else cur.push(id); const ord=allIds(); EV.k=cur.sort((x,y)=>(DEF.indexOf(x)<0? 99+ord.indexOf(x) : DEF.indexOf(x))-(DEF.indexOf(y)<0? 99+ord.indexOf(y) : DEF.indexOf(y))); const t=el.scrollTop; draw(); document.getElementById('evo').scrollTop=t; }); const rs=el.querySelector('#evdef'); if(rs) rs.onclick=()=>{ EV.k=null; draw(); };
-      el.querySelector('#evlk').onclick=e=>{ try{ navigator.clipboard.writeText(location.href); e.target.textContent='Link copiado'; }catch(_){} };
-      try{ history.replaceState(null,'','#evo-'+EV.c.join('-').toLowerCase()+'-'+EV.n+(EV.k && EV.k.join('.')!==DEF.join('.')? '~'+EV.k.join('.') : '')); }catch(e){} };
+      el.innerHTML=`<div class="evh"><h3>${'Comparar países'}</h3><button class="x" id="evx">✕</button></div><div class="evp">${EV.c.map((iso,i)=>`<span class="evk"><span style="color:${COL[i]}">●</span> ${sel(iso,i)}${EV.c.length>1? `<button class="evrm" data-evrm="${i}" title="${'Tirar'}">✕</button>` : ''}</span>`).join('')}${EV.c.length<EVMAX? `<select id="evadd"><option value="">+ ${'Adicionar país'}</option>${isos.filter(i=>!EV.c.includes(i)).map(i=>`<option value="${i}">${DATA.names[i]}</option>`).join('')}</select>${window.ESTI? `<select id="evadde"><option value="">+ ${'Adicionar estado'}</option>${Object.keys(ESTD.c).map(c=>`<optgroup label="${DATA.names[c]||c}">${Object.keys(ESTD.c[c].s).filter(i=>!EV.c.includes(i)).sort((a,b)=>ESTD.c[c].s[a].n.localeCompare(ESTD.c[c].s[b].n)).map(i=>`<option value="${i}">${ESTD.c[c].s[i].n}</option>`).join('')}</optgroup>`).join('')}</select>` : `<button class="lnk" id="evlde">+ ${'Adicionar estado'}</button>`}` : ''}</div><div class="evp cmptabs"><span class="evn">${[['res','Resumo'],['evo','Evolução'],['prod','Produtos e comércio']].map(x=>`<button data-evt="${x[0]}" class="${EV.tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</span></div>${EV.tab==='res'? resumo() : EV.tab==='prod'? produtos() : `<div class="evp"><span class="evn">${[5,10,20,window.EVOD.yN-E0()].map(n=>`<button data-evn="${n}" class="${EV.n===n?'on':''}">${n} ${'anos'}</button>`).join('')}</span> <button class="lnk" id="evpk">${'Escolher o que comparar'} (${ids.length}) ${EV.pick? '▴' : '▾'}</button> <button class="lnk" id="evlk">${'Copiar link'}</button></div>${EV.pick? picker(ids) : ''}<div class="evg">${cards}</div><div class="evf">${'Séries anuais do Banco Mundial (dados observados até 2025, baixados em dezembro de 2026) e dívida pública do FMI. O trecho tracejado é estimativa do FMI para 2026, que ainda não fechou.'} ${'Nos gráficos de base 100, 125 quer dizer 25% acima do primeiro ano.'} ${'No dólar, subir quer dizer que a moeda do país perdeu valor.'} ${'Homicídios, pobreza e desigualdade costumam sair com um a três anos de atraso.'}</div>`}`;
+      el.querySelector('#evx').onclick=close; el.querySelectorAll('[data-evs]').forEach(x=>x.onchange=e=>{ EV.c[+x.dataset.evs]=e.target.value; draw(); }); el.querySelectorAll('[data-evrm]').forEach(x=>x.onclick=()=>{ EV.c.splice(+x.dataset.evrm,1); draw(); }); const ad=el.querySelector('#evadd'); if(ad) ad.onchange=e=>{ if(e.target.value){ EV.c.push(e.target.value); draw(); } }; const ae=el.querySelector('#evadde'); if(ae) ae.onchange=e=>{ if(e.target.value){ EV.c.push(e.target.value); draw(); } }; const le=el.querySelector('#evlde'); if(le) le.onclick=()=>{ const go=()=>{ if(window.EST_IDX) EST_IDX(); draw(); }, p=loadChunks(['est']); if(p) p.then(go).catch(()=>{}); else go(); };
+      el.querySelectorAll('[data-evn]').forEach(b=>b.onclick=()=>{ EV.n=+b.dataset.evn; draw(); }); el.querySelectorAll('[data-evt]').forEach(b=>b.onclick=()=>{ EV.tab=b.dataset.evt; if(EV.tab==='prod' && !window.PRODP){ const q=loadChunks(['prodp']); if(q){ q.then(draw).catch(()=>{}); } } draw(); }); (el.querySelector('#evpk')||{}).onclick=()=>{ EV.pick=!EV.pick; draw(); }; el.querySelectorAll('[data-evk]').forEach(b=>b.onclick=()=>{ const id=b.dataset.evk, cur=(EV.k||defK()).slice(), i=cur.indexOf(id); if(i>=0){ if(cur.length>1) cur.splice(i,1); } else cur.push(id); const ord=allIds(); EV.k=cur.sort((x,y)=>(DEF.indexOf(x)<0? 99+ord.indexOf(x) : DEF.indexOf(x))-(DEF.indexOf(y)<0? 99+ord.indexOf(y) : DEF.indexOf(y))); const t=el.scrollTop; draw(); document.getElementById('evo').scrollTop=t; }); const rs=el.querySelector('#evdef'); if(rs) rs.onclick=()=>{ EV.k=null; draw(); };
+      (el.querySelector('#evlk')||{}).onclick=e=>{ try{ navigator.clipboard.writeText(location.href); e.target.textContent='Link copiado'; }catch(_){} };
+      try{ history.replaceState(null,'','#'+({res:'cmp',prod:'cpr'}[EV.tab]||'evo')+'-'+EV.c.map(i=>i.replace('-','_')).join('-').toLowerCase()+'-'+EV.n+(EV.k && EV.k.join('.')!==defK().join('.')? '~'+EV.k.join('.') : '')); }catch(e){} };
   const close = () => { const el=document.getElementById('evo'); if(el) el.remove(); try{ history.replaceState(null,'',location.pathname+location.search); if(typeof hashMake==='function'){ const h=hashMake(); if(h) history.replaceState(null,'','#'+String(h).replace(/^#/,'')); } }catch(e){} };
-  const open = (list, n) => { list=[...new Set([].concat(list))].filter(i=>DATA.names[i]).slice(0,EVMAX); if(list.length===1 && EV.c.length>1 && EV.c.includes(list[0])) list=EV.c.slice(); else if(list.length===1) list=[list[0], ...EV.c.filter(i=>i!==list[0])].slice(0,EVMAX); EV.c=list; if(n) EV.n=n;
+  const open = (list, n) => { list=[].concat(list); if(list.some(i=>!DATA.names[i]) && !window.ESTI){ const go=()=>{ if(window.EST_IDX) EST_IDX(); if(window.ESTI) open(list, n); }, p=loadChunks(['est']); if(p) p.then(go).catch(()=>{}); else go(); return; }
+      list=[...new Set(list)].filter(i=>DATA.names[i] || isE(i)).slice(0,EVMAX); if(list.length===1 && EV.c.length>1 && EV.c.includes(list[0])) list=EV.c.slice(); else if(list.length===1) list=[list[0], ...EV.c.filter(i=>i!==list[0])].slice(0,EVMAX); EV.c=list; if(n) EV.n=n;
       let el=document.getElementById('evo'); if(!el){ el=document.createElement('div'); el.id='evo'; el.className='evo panel'; document.body.appendChild(el); } el.innerHTML=`<div class="evh"><h3>${'Carregando séries históricas…'}</h3></div>`;
-      const p=loadChunks(['evo','hist']); if(p) p.then(draw).catch(()=>{ el.remove(); }); else draw(); };
-  window.ATLAS_EVO=open;
+      const p=loadChunks(EV.tab==='prod'? ['evo','hist','prodp'] : ['evo','hist']); if(p) p.then(draw).catch(()=>{ el.remove(); }); else draw(); };
+  window.ATLAS_EVO=(l,n)=>{ EV.tab='evo'; open(l,n); };
+  window.ATLAS_CMP=(l,tab)=>{ EV.tab=tab||'res'; open(l); };
+  // botão «Comparar» na barra de cima; «Blocos» passa para dentro de Opções (não cabiam os dois)
+  try{ const chips=document.getElementById('chips'), sb=document.getElementById('srBtn'), cb=document.createElement('button'); cb.className='chip panel'; cb.id='cmpBtn'; cb.innerHTML='<i style="background:#5fd0c0"></i>'+'Comparar';
+    if(sb && sb.nextSibling) chips.insertBefore(cb, sb.nextSibling); else chips.appendChild(cb);
+    cb.addEventListener('click', e=>{ e.stopPropagation(); const r=st.sel&&R[st.sel], pt=/^pt/i.test(document.documentElement.lang||''); const l= EV.c.length? EV.c.slice() : r&&DATA.names[r.iso]? [r.iso, ...(pt? ['BRA','USA'] : ['USA','CHN']).filter(i=>i!==r.iso).slice(0,1)] : (pt? ['BRA','USA'] : ['USA','CHN']); if(r && DATA.names[r.iso] && !l.includes(r.iso) && l.length<EVMAX) l.unshift(r.iso); EV.c=[]; window.ATLAS_CMP(l,'res'); });
+    const tools=document.getElementById('tools'), bb=document.getElementById('blocBtn'), bm=document.getElementById('blocMenu'), tl=document.getElementById('tlBtn');
+    if(tools && bb && bm){ const it=document.createElement('button'); it.className='chip'; it.id='blocIt'; it.innerHTML='<i style="background:#e3b75a"></i>'+'Blocos de países'; tools.insertBefore(it, tools.firstChild); document.body.classList.add('blocin');
+      it.addEventListener('click', e=>{ e.stopPropagation(); tools.classList.remove('open'); bm.style.left='0px'; bm.style.right='auto'; bm.classList.add('open'); });
+      new MutationObserver(()=>{ if(tl) tl.classList.toggle('on', bb.classList.contains('on')); }).observe(bb, {attributes:true, attributeFilter:['class']}); } }catch(e){ console.warn('cmp', e); }
   const _panelEv=panel;
   panel=function(){ _panelEv(); try{ const el=document.getElementById('region'); if(!el || el.querySelector('#evbtn') || st.tp || st.city || !st.sel) return; const r=R[st.sel]; if(!r || !DATA.names[r.iso]) return; const at=el.querySelector(':scope > .badges') || el.querySelector(':scope > .kfb'); if(!at) return;
-      at.insertAdjacentHTML('beforebegin', `<button class="stbtn" id="evbtn">${'Evolução nos últimos anos: ver e comparar com outros países'} →</button>`); el.querySelector('#evbtn').onclick=()=>open(r.iso); }catch(e){} };
-  const fromHash=()=>{ const m=String(location.hash).match(/^#evo-((?:[a-z]{3}-){1,5})(\d+)(?:~([a-z0-9_:.]+))?$/i); if(!m) return false; const l=m[1].toUpperCase().split('-').filter(i=>DATA.names[i]); if(!l.length) return false; EV.c=[]; EV.k= m[3]? m[3].split('.') : null; open(l,+m[2]); return true; };
-  if(/^#evo-/i.test(location.hash)){ const h=location.hash; setTimeout(()=>{ try{ history.replaceState(null,'',h); fromHash(); }catch(e){} }, 2600); }
+      at.insertAdjacentHTML('beforebegin', `<button class="stbtn" id="evbtn">${'Evolução nos últimos anos: ver e comparar com outros países'} →</button>`); el.querySelector('#evbtn').onclick=()=>window.ATLAS_EVO(r.iso); }catch(e){} try{ const c=document.querySelector('#region #cmpon'), r=st.sel&&R[st.sel]; if(c && r && DATA.names[r.iso]){ c.textContent='comparar'; c.onclick=()=>window.ATLAS_CMP(r.iso,'res'); } }catch(e){} };
+  const fromHash=()=>{ const m=String(location.hash).match(/^#(?:evo|cmp|cpr)-((?:[a-z][a-z0-9_]{2,5}-){1,5})(\d+)(?:~([a-z0-9_:.]+))?$/i); if(!m) return false; const l=m[1].toUpperCase().split('-').filter(Boolean).map(i=>i.replace('_','-')); if(!l.length) return false; EV.c=[]; EV.k= m[3]? m[3].split('.') : null; EV.tab= /^#cmp/i.test(location.hash)? 'res' : /^#cpr/i.test(location.hash)? 'prod' : 'evo'; open(l,+m[2]); return true; };
+  if(/^#(evo|cmp|cpr)-/i.test(location.hash)){ const h=location.hash; setTimeout(()=>{ try{ history.replaceState(null,'',h); fromHash(); }catch(e){} }, 2600); }
 }
+// ---------------- 53. Estados com fonte oficial (v0.65): opção do usuário. O mapa segue por país; quem liga «Estados» vê os estados de 11 países em Renda por pessoa, Crescimento e População
+{ const EMODE={pib:'pc', cresc:'g', popt:'pop'}, EOK=()=>!!(window.ESTD && window.ESTG);
+  st.est=false; st.esel=null;
+  const LVL={BRA:'Estado', USA:'Estado', MEX:'Estado', DEU:'Estado (Land)', CAN:'Província ou território', CHL:'Região', FRA:'Região', ITA:'Região', GBR:'Região ou nação', ESP:'Comunidade autônoma', PRT:'Região', PRY:'Departamento'};
+  const SRC={BRA:'IBGE, Contas Regionais 2024 (novembro de 2026) e Projeções da População (revisão 2024)', DEU:'Arbeitskreis VGR der Länder, órgãos de estatística dos estados alemães (março de 2026)', USA:'U.S. Bureau of Economic Analysis, PIB e renda por estado (setembro de 2026)', CAN:'Statistics Canada, contas econômicas das províncias e territórios (novembro de 2026)', MEX:'INEGI, PIB por Entidade Federativa (2025 preliminar); população: OCDE', CHL:'Banco Central do Chile, PIB regional 2025; anos anteriores pela base regional da OCDE; população de 2025 estimada pela tendência', GBR:'Office for National Statistics, PIB regional 1998–2024 (setembro de 2026)', FRA:'Insee, contas regionais, pelo Eurostat', ITA:'Istat, contas econômicas territoriais, pelo Eurostat', ESP:'INE, Contabilidade Regional da Espanha (2025 provisório, setembro de 2026); anos anteriores pelo Eurostat', PRT:'INE, Contas Regionais (2024 provisório), pelo Eurostat', PRY:'Banco Central do Paraguai, Contas Regionais Anuais 2024 (julho de 2026). Valores lidos da apresentação oficial; a população é a que o próprio banco usa na conta. Só há 2024 por departamento'};
+  const EI={};   // id -> {iso, s}
+  const idx=()=>{ if(EI._ok || !window.ESTD) return EI; for(const iso in ESTD.c) for(const id in ESTD.c[iso].s) EI[id]={iso, s:ESTD.c[iso].s[id], c:ESTD.c[iso]}; Object.defineProperty(EI,'_ok',{value:true}); window.ESTI=EI; return EI; }; window.EST_IDX=idx;
+  const ix=y=>y-ESTD.y0, at=(a,y)=> a[ix(y)]==null? null : a[ix(y)];
+  const natAvg=(iso,y)=>memoize('estavg'+iso, String(y), ()=>{ let n=0,d=0; const S=ESTD.c[iso].s; for(const k in S){ const p=at(S[k].pop,y), v=at(S[k].pc,y); if(p!=null && v!=null){ n+=p*v; d+=p; } } return d? n/d : null; });
+  const natPop=(iso,y)=>memoize('estpop'+iso, String(y), ()=>{ let d=0; const S=ESTD.c[iso].s; for(const k in S){ const p=at(S[k].pop,y); if(p!=null) d+=p; } return d||null; });
+  const natVal=(iso,mode)=>{ const M=memoize('estnat'+mode, [st.scen,st.year,SIMV].join('|'), ()=>{ const o={}; for(const x of rankList(mode,'c')) o[x.k]=x.v; return o; }); return M[iso]; };
+  const clampY=(c,y)=>Math.max(c.y0, Math.min(c.yl, y));
+  // valor do estado no mapa atual: mesma régua do país (posição do estado dentro do país × valor do país no Atlas)
+  const ev=(id, mode)=>{ const e=idx()[id]; if(!e) return null; const k=EMODE[mode||st.mode], c=e.c, s=e.s; if(!k) return null;
+      if(k==='pc'){ const y=clampY(c,st.year), a=natAvg(e.iso,y), v=at(s.pc,y), n=natVal(e.iso,'pib'); return v==null||!a||n==null? null : {v:v/a*n, y, rel:v/a*100}; }
+      if(k==='g'){ const y=Math.min(c.yl, st.year), a= y<=ESTD.y0? null : at(s.pc,y), b= a==null? null : at(s.pc,y-1); return a==null||b==null? null : {v:(a/b-1)*100, y}; }   // o mapa é o crescimento da renda por pessoa, como nos países
+      const y=Math.max(ESTD.y0, Math.min(c.yl, st.year)), p=at(s.pop,y), t=natPop(e.iso,y), n=natVal(e.iso,'popt'); return p==null||!t||n==null? null : {v:p/t*n, y, obs:p}; };
+  const eon=()=> st.est && !!EMODE[st.mode] && EOK();
+  const feats=()=>memoize('estfeat','1',()=>Object.keys(ESTG).filter(id=>idx()[id]).map(id=>({type:'Feature', properties:{id}, geometry:{type:'MultiPolygon', coordinates:ESTG[id].map(r=>[r])}})));
+  const bbox=id=>memoize('estbb'+id,'1',()=>{ let a=180,b=90,c=-180,d=-90; for(const r of ESTG[id]) for(const p of r){ if(p[0]<a)a=p[0]; if(p[0]>c)c=p[0]; if(p[1]<b)b=p[1]; if(p[1]>d)d=p[1]; } return [a,b,c,d]; });
+  const inRing=(r,x,y)=>{ let w=false; for(let i=0,j=r.length-1;i<r.length;j=i++){ const a=r[i], b=r[j]; if((a[1]>y)!==(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) w=!w; } return w; };
+  const pickLL=(x,y)=>{ for(const id in ESTG){ if(!idx()[id]) continue; const bb=bbox(id); if(x<bb[0]||x>bb[2]||y<bb[1]||y>bb[3]) continue; for(const r of ESTG[id]) if(inRing(r,x,y)) return id; } return null; };
+  const ecol=id=>{ const m=MODE(st.mode), e=ev(id); if(!e) return [0,0,0,0]; return [...ramp(m.stops, norm(m,e.v)), 238]; };
+  const load=()=>{ const p=loadChunks(['est','estgeo']); return p? p.then(()=>{ idx(); }) : Promise.resolve(idx()); };
+  const esel=id=>{ st.esel=id; st.sel=null; st.tp=null; st.city=null; document.getElementById('region').classList.add('open'); render(); panel(); if(st.rank) rank(); try{ hashSync(); }catch(e){} };
+  window.EST_SELECT=esel;
+  // ---- mapa
+  const _layersE=layers;
+  layers=function(){ const L=_layersE(); if(!eon()) return L; try{ const sig=[st.mode,st.scen,st.year,SIMV].join('|');
+      if(st.view==='globo'){ const g=L.findIndex(l=>l && l.id==='globetex'); if(g>=0){ const base=L[g].props.image, img=memoize('estgl', sig+'|'+st.esel+'|'+(st.bloc||'')+'|'+st.sel, ()=>{ const c=document.createElement('canvas'); c.width=base.width; c.height=base.height; const x=c.getContext('2d'); x.drawImage(base,0,0); const W=c.width, H=c.height;
+            for(const id in ESTG){ const col=ecol(id); if(!col[3]) continue; x.fillStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`; x.strokeStyle= id===st.esel? 'rgba(255,240,200,1)' : 'rgba(20,14,8,.75)'; x.lineWidth= id===st.esel? 3 : 1; x.beginPath(); for(const r of ESTG[id]){ r.forEach((q,k)=>{ const X=(q[0]+180)/360*W, Y=(90-q[1])/180*H; k? x.lineTo(X,Y) : x.moveTo(X,Y); }); x.closePath(); } x.fill(); x.stroke(); }
+            return c; }); const oc=L[g].props.onClick;
+          L[g]=L[g].clone({image:img, onClick:info=>{ const q=info.coordinate, id= q? pickLL(q[0],q[1]) : null; if(id && ev(id)){ esel(id); return true; } return oc? oc(info) : undefined; }}); } return L; }
+      let i=L.findIndex(l=>l && l.id==='countries'); if(i<0) i=L.findIndex(l=>l && /^regions/.test(l.id)); if(i<0) return L;
+      const add=[new GeoJsonLayer({id:'estlayer', data:feats(), pickable:true, autoHighlight:true, highlightColor:[255,244,210,70], filled:true, stroked:true, getFillColor:f=>ecol(f.properties.id), getLineColor:f=> ev(f.properties.id)? [22,15,10,170] : [0,0,0,0], lineWidthUnits:'pixels', getLineWidth:.8, lineWidthMinPixels:.6,
+          updateTriggers:{getFillColor:sig, getLineColor:sig}, parameters:{depthTest:false}, onClick:info=>{ const id=info.object&&info.object.properties.id; if(id && ev(id)){ esel(id); return true; } }})];
+      if(st.esel && ESTG[st.esel]) add.push(new GeoJsonLayer({id:'estsel', data:feats().filter(f=>f.properties.id===st.esel), filled:false, stroked:true, getLineColor:[250,226,160,255], lineWidthUnits:'pixels', getLineWidth:2.4, parameters:{depthTest:false}}));
+      L.splice(i+1, 0, ...add);
+    }catch(e){ console.warn('est', e); } return L; };
+  const _ttE=tooltip;
+  tooltip=function(info){ try{ let id=null; if(eon()){ if(info.layer && info.layer.id==='estlayer' && info.object) id=info.object.properties.id; else if(info.layer && info.layer.id==='globetex' && info.coordinate) id=pickLL(info.coordinate[0], info.coordinate[1]); }
+      const e= id && ev(id); if(e){ const x=EI[id], m=MODE(st.mode); return {html:`<small>${DATA.names[x.iso]||''}</small><br><b>${x.s.n}</b><br>${m.fmt(e.v)} <small>· ${e.y}</small>`, style:{background:'rgba(20,16,10,.94)', color:'#efe6d2', border:'1px solid #3a3226', borderRadius:'10px', padding:'8px 10px', fontSize:Math.round(13*FZ)+'px'}}; } }catch(_){}
+    return _ttE(info); };
+  // ---- seleção e ficha
+  const _selE=select; select=function(id){ st.esel=null; return _selE.apply(this, arguments); };
+  const pesE=v=> MODE('popt').fmt(v/1e6);
+  const ficha=()=>{ const el=document.getElementById('region'), id=st.esel, x=idx()[id]; if(!x) return; const c=x.c, s=x.s, yl=c.yl, m=MODE(st.mode), e=ev(id), mp=MODE('pib');
+      const a=natAvg(x.iso,yl), n=natVal(x.iso,'pib'), pcl=at(s.pc,yl), rel= a? pcl/a*100 : null, g=at(s.g,yl), p=at(s.pop,yl);
+      let rk=0, tot=0; for(const k in c.s){ const v=at(c.s[k].pc,yl); if(v!=null){ tot++; if(v>pcl) rk++; } }
+      el.innerHTML=`<div class="rh"><div><h2>${typeof flagImg==='function'? flagImg(x.iso) : ''}${s.n}</h2><div class="sub">${DATA.names[x.iso]||x.iso} · ${LVL[x.iso]||''}</div></div><button class="x" title="Fechar">✕</button></div>
+        <div class="big"><strong>${e? m.fmt(e.v) : 'Sem dado'}</strong></div><div style="color:var(--mute);font-size:12.5px;margin-bottom:2px">${m.title}${e? ' · '+st.year+(e.y!==st.year? ' · '+'dado do estado de'+' '+e.y : '') : ''}</div>
+        <div class="risk estk"><div><span>${'Renda por pessoa'} <small>${yl}</small></span><b>${rel!=null && n!=null? mp.fmt(rel/100*n) : '—'}</b></div>
+        <div><span>${'Em relação à média do país'}</span><b>${rel==null? '—' : nf(rel,0)+'%'}</b></div>
+        <div><span>${'Posição entre os estados do país'}</span><b>${rk+1} / ${tot}</b></div>
+        <div><span>${'Crescimento real da economia'} <small>${yl}</small></span><b>${g==null? '—' : (g>=0?'+':'−')+nf(Math.abs(g),1)+'%'}</b></div>
+        <div><span>${'População'} <small>${yl}</small></span><b>${p==null? '—' : pesE(p)}</b></div>
+        <div><span>${'Série disponível'}</span><b>${c.y0}–${yl}</b></div></div>
+        ${x.iso==='BRA'? `<button class="lnk" id="estfull">${'Ver a ficha completa do estado'} →</button>` : ''}<button class="stbtn" id="estev">${'Evolução ao longo dos anos: comparar com o país e outros estados'} →</button>
+        <div class="sub2" style="margin-top:8px">${'Fonte'}: ${SRC[x.iso]||''}. ${'A renda por pessoa do estado usa a mesma régua do país: a posição do estado dentro do país, pelo órgão oficial, vezes o valor do país no Atlas.'}</div>`;
+      el.querySelector('.x').onclick=()=>{ st.esel=null; el.classList.remove('open'); render(); if(st.rank) rank(); try{ hashSync(); }catch(e){} };
+      const fl=el.querySelector('#estfull'); if(fl) fl.onclick=()=>{ const rid=id.toLowerCase(); if(R[rid]) select(rid); }; el.querySelector('#estev').onclick=()=>{ if(window.ATLAS_EVO) ATLAS_EVO([id, x.iso]); }; };
+  const _panelE=panel; panel=function(){ if(st.esel && !st.sel && !st.tp && !st.city && eon()) return ficha(); if(st.esel){ st.esel=null; if(!st.sel && !st.tp && !st.city) document.getElementById('region').classList.remove('open'); } return _panelE.apply(this, arguments); };
+  // ---- «Estados» fica na legenda, ao lado de Países | Regiões, só nos três mapas que têm dado por estado
+  const go=()=>{ SIMV++; delete memo.gtex; render(); legend(); panel0(); if(st.rank) rank(); try{ hashSync(); }catch(e){} };
+  const panel0=()=>{ if(!st.est && st.esel){ st.esel=null; if(!st.sel) document.getElementById('region').classList.remove('open'); } };
+  const setE=v=>{ st.est=!!v; if(st.est && st.lvl!=='c') setLvl('c'); if(st.est) load().then(go).catch(()=>{ st.est=false; go(); }); else go(); };
+  window.EST_SET=setE;
+  const _legendE=legend; legend=function(){ _legendE(); try{ const el=document.getElementById('legend'); if(!el || !EMODE[st.mode] || st.tp || el.querySelector('[data-estt]')) return; let tc=el.querySelector('.lvlsw .tchips'); if(!tc){ const p0=el.querySelector('h3 + p'); if(!p0) return; const box=document.createElement('div'); box.className='totsw lvlsw'; box.innerHTML=`<span>${'Mapa'}</span><div class="tchips"><button data-l="c" class="on">${'Países'}</button></div>`; (el.querySelector('.totsw')||p0).insertAdjacentElement('afterend', box); tc=box.querySelector('.tchips'); }
+      tc.insertAdjacentHTML('beforeend', `<button data-estt="1" class="${st.est?'on':''}">${'Estados'}</button>`); const eb=tc.querySelector('[data-estt]');
+      if(st.est) tc.querySelectorAll('button[data-l]').forEach(x=>x.classList.remove('on'));
+      tc.querySelectorAll('button[data-l]').forEach(x=>x.addEventListener('click', ()=>{ if(st.est) setE(false); }));
+      eb.onclick=()=>{ if(!st.est) setE(true); };
+      if(!st.est) return; const h= !EOK()? 'Carregando os estados…' : `<b>${'Estados com dado do órgão oficial'}</b>: ${Object.keys(ESTD.c).map(i=>`${DATA.names[i]||i} <small>${ESTD.c[i].yl}</small>`).join(' · ')}. ${'O resto do mundo segue por país. Toque num estado para ver a ficha. Depois do último ano oficial, o estado acompanha o país.'}`;
+      tc.closest('.lvlsw').insertAdjacentHTML('afterend', `<div class="estn sub2">${h}</div>`); }catch(e){} };
+  // ---- link: «e.<lugar>» = estados ligados (e o estado aberto, se houver)
+  const _hashMakeE=hashMake; hashMake=function(){ const h=_hashMakeE(); if(!st.est || !EMODE[st.mode]) return h; const p=h.split('-'); if(p.length>3) p[2]='e.'+(st.esel? st.esel.toLowerCase().replace('-','_') : p[2].replace(/^[cr]\./,'')); return p.join('-'); };
+  const _hashApplyE=hashApply; hashApply=function(h){ h=String(h||'').replace(/^#/,''); const m=h.match(/^([a-z0-9.]+-(?:\d{4}|foto)-)e\.([a-z0-9_]+)(-z.*)$/); if(!m) return _hashApplyE(h);
+      const tok=m[2], isR= tok==='mundo' || !!R[tok], r=_hashApplyE(m[1]+(isR? tok : 'mundo')+m[3]); st.est=true;
+      load().then(()=>{ const id=tok.toUpperCase().replace('_','-'); setTimeout(()=>{ SIMV++; delete memo.gtex; render(); legend(); if(!isR && idx()[id]) esel(id); if(st.rank) rank(); }, 400); }).catch(()=>{ st.est=false; }); return r; };
+  try{ if(/^#[a-z0-9.]+-(?:\d{4}|foto)-e\./.test(window.ATLAS_H0||'')) setTimeout(()=>hashApply(window.ATLAS_H0), 300); }catch(e){}
+  setTimeout(()=>{ try{ if(EMODE[st.mode]) legend(); }catch(e){} }, 0);
+  // ---- ranking: países e estados em listas separadas
+  const RKE={on:false};
+  const _rankE=rank; rank=function(){ _rankE.apply(this, arguments); try{ const el=document.getElementById('rankBox'); if(!el || !eon()){ return; } if(el.querySelector('.rket')) return;
+      const list=el.querySelector('#rkList'); if(!list) return;
+      list.insertAdjacentHTML('beforebegin', `<div class="rkt rket"><button data-rke="0" class="${RKE.on?'':'on'}">${'Países'}</button><button data-rke="1" class="${RKE.on?'on':''}">${'Estados'}</button></div>`);
+      el.querySelectorAll('[data-rke]').forEach(x=>x.onclick=()=>{ RKE.on= x.dataset.rke==='1'; rank(); });
+      if(!RKE.on) return; const m=MODE(st.mode), rows=[], ds=el.querySelector('.rket').previousElementSibling; if(ds && !ds.querySelector('button')) ds.textContent=m.title+' · '+m.unit+'. '+'Só os países com dado oficial por estado; o ano de cada dado aparece na linha.'; for(const id in idx()){ const e=ev(id); if(e) rows.push([id,e.v,e.y]); } rows.sort((p,q)=>q[1]-p[1]);
+      let sib=list.previousElementSibling; [...el.children].forEach(ch=>{ if(ch!==list && !ch.classList.contains('rket') && !ch.querySelector('.x') && !/^H\d$/.test(ch.tagName) && ch.querySelector && ch.querySelector('button')) ch.style.display='none'; });
+      list.innerHTML=rows.map((r,i)=>`<div class="rk${r[0]===st.esel?' on':''}" data-est="${r[0]}"><span class="n">${i+1}</span><div>${EI[r[0]].s.n}<br><small style="color:var(--mute)">${DATA.names[EI[r[0]].iso]||''} · ${r[2]}</small></div><b>${m.fmt(r[1])}</b></div>`).join('');
+      list.querySelectorAll('[data-est]').forEach(x=>x.onclick=()=>{ if(el._drag) return; const id=x.dataset.est, bb=bbox(id); esel(id); try{ deckgl.setProps({initialViewState:{...vs, longitude:(bb[0]+bb[2])/2, latitude:(bb[1]+bb[3])/2, zoom:Math.max(vs.zoom, st.view==='globo'? 1.6 : 3.4), transitionDuration:700}}); }catch(e){} });
+    }catch(e){ console.warn('rke', e); } };
+}
+
 // ---------------- 46. (fica por último) link direto para mapas registrados nas seções acima: aplica de novo no fim de tudo
 try{ const h0=String(window.ATLAS_H0||'').replace(/^#/,''), k=h0.split('-')[0];
   if(h0 && k && k!=='paises' && MODE(k) && st.mode!==k && !hashApply(h0)){ const p=needData(k); if(p) p.then(()=>{ if(!hashApply(h0)) setMode(k); }).catch(()=>{}); else setMode(k); } }catch(e){}
