@@ -2718,9 +2718,9 @@ for(const k in RKC) delete RKC[k];
   const _setModePF = setMode; setMode = function(k){ if(k==='paises' && st.rank){ st.rank=false; try{ rank(); }catch(e){} } return _setModePF(k); };
   const ttNat = k => memoize('ttnat'+k, [st.scen,SIMV].join('|'), ()=>{ const o={}; try{ for(const x of rankList(k,'c','base',2025)) o[x.k]=x.v; }catch(e){} return o; });
   const _tooltipPF = tooltip; tooltip = function(info){ const t=_tooltipPF(info); try{ if(t && t.html && st.mode==='paises'){ const d=document.createElement('div'); d.innerHTML=t.html; const im=d.querySelector('img'); d.querySelectorAll('.tv, .absl, small, .dtag, br').forEach(x=>x.remove()); const b=d.querySelector('b, strong'); if(b){ let rows='';
-        try{ const rid= info.layer.id==='globetex'? pickGlobe(info) : info.object.properties.id, iso=R[rid].iso, kf=(DATA.kf||{})[iso], row=(l,v)=> v? `<tr><td>${l}</td><td>${v}</td></tr>` : '', nv=k=>{ const m=MODE(k), v=m? ttNat(k)[iso] : null; return v==null? '' : m.fmt(v); };
+        try{ const rid= info.layer.id==='globetex'? pickGlobe(info) : info.object.properties.id, iso=R[rid].iso, kf=(DATA.kf||{})[iso], row=(l,v)=> v? `<tr><td>${l}</td><td>${v}</td></tr>` : '', nv=k=>{ const m=MODE(k), v=m? ttNat(k)[iso] : null; if(v==null) return ''; let y=2025; try{ y=dataYear(rid,k,2025)||2025; }catch(e){} return m.fmt(v)+' <i>'+y+'</i>'; };
           rows=row('Capital', kf&&kf.c&&kf.c[0])+row('População', nv('popt'))+row('PIB', nv('pibtot'))+row('Renda por pessoa', nv('pib'))+row('Expectativa de vida', nv('vida')); }catch(e){}
-        t.html=`<div class="ttcard">${im? im.outerHTML : ''}${b.outerHTML}${rows? `<table>${rows}</table><small>${'Números de 2025 ou do último ano disponível. Toque para abrir a ficha.'}</small>` : ''}</div>`; } } }catch(e){} return t; };
+        t.html=`<div class="ttcard">${im? im.outerHTML : ''}${b.outerHTML}${rows? `<table>${rows}</table>` : ''}</div>`; } } }catch(e){} return t; };
   document.body.classList.toggle('mpaises', st.mode==='paises'); }
 
 // ---------------- 38. toque mais fácil em pontos e linhas (portos, aeroportos, rotas, fluxos): perto de um deles, o toque vale para ele e não para o país que está por baixo
