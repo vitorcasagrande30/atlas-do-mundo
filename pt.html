@@ -570,6 +570,12 @@ body.blocin #blocBtn{display:none!important}
 .ttcard td i{font-style:normal;font-weight:400;color:#a89d86;font-size:.85em;margin-left:4px}
 /* v0.66: leitura ano a ano nos gráficos da Evolução */
 .evsvg{touch-action:pan-y;cursor:crosshair}.evrd{min-height:18px;font-size:12.5px;color:var(--ink2);margin:1px 0 2px}.evrd b{color:var(--ink);margin-right:4px}
+/* v0.67 */
+.sprd{min-height:17px;font-size:12.5px;color:var(--ink2);margin:0 0 2px 2px}.sprd b{color:var(--ink);margin-right:4px}svg.spark[data-spk]{touch-action:pan-y;cursor:crosshair}
+.ttmini{margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12)}.ttmini table{margin:0}
+#cmpbar{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:40;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 10px;max-width:calc(94vw / var(--fz));border-radius:12px}
+#cmpbar .cbt{font-size:12.5px;color:var(--mute);margin-right:4px}#cmpbar button{background:none;border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}#cmpbar .cbgo{border-color:var(--gold);color:var(--gold);font-weight:600}#cmpbar .cbgo[disabled]{opacity:.45}
+.estch{margin:8px 0 2px}.estch .evsvg{max-width:320px}
 </style>
 </head>
 <body>
@@ -581,7 +587,7 @@ body.blocin #blocBtn{display:none!important}
 <div id="vignette"></div>
 
 <div id="top">
-  <div id="brand" class="panel"><h1>ATLAS DO MUNDO</h1><small>O mundo em dados, com fonte e ano</small><div id="proto">v0.66 · dados observados e projeções oficiais</div></div>
+  <div id="brand" class="panel"><h1>ATLAS DO MUNDO</h1><small>O mundo em dados, com fonte e ano</small><div id="proto">v0.67 · dados observados e projeções oficiais</div></div>
   <div id="modes" class="panel"></div>
   <div id="right" class="panel">
     <div class="seg" id="scen" style="display:none"></div>
@@ -618,9 +624,10 @@ body.blocin #blocBtn{display:none!important}
   </div>
 </div>
 
-<script src="deck.js"></script>
-<script src="data.js"></script>
-<script src="app.pt.js"></script>
+<script>window.ATLAS_B="2612082318";(function(){try{fetch("build.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.b&&j.b!==window.ATLAS_B){var k="atl_rl_"+j.b;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");var u=new URL(location.href);u.searchParams.set("v",j.b);location.replace(u.toString())}}}).catch(function(){})}catch(e){}})();</script>
+<script src="deck.js?v=2612082318"></script>
+<script src="data.js?v=2612082318"></script>
+<script src="app.pt.js?v=2612082318"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f2e309f6cffc4720ba3d4e4595e29a17"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
