@@ -307,7 +307,7 @@ function curName(c){ try{ return new Intl.DisplayNames([LOC],{type:'currency'}).
 function viagemBlock(iso){ const v=X.via&&X.via[iso]; if(!v) return ''; const rows=[], add=(l,h)=>rows.push(`<div class="bkr kf"><span>${l}</span><b>${h}</b></div>`);
   if(v.tz){ const z=tzInfo(v.tz); if(z) add(T('Hora local agora'), `${z[0]} <small style="color:var(--mute)">${z[1]}${capN(iso)? ' · '+esc(capN(iso)) : ''}</small>`); }
   if(v.dir) add(T('Mão de direção'), v.dir==='R'? T('direita') : T('esquerda'));
-  if(v.pl) add(T('Tomada'), `${T('tipo')} ${v.pl.join(', ')}${v.v? ' · '+v.v.join(' / ')+' V' : ''}`);
+  if(v.pl) add(T('Tomada'), `${T('tipo')} ${v.pl.join(', ')}${v.v? ' · '+v.v.join(' / ')+' V' : ''}${window.PLUGS? PLUGS(v.pl) : ''}`);
   if(v.cur) add(T('Moeda'), v.cur.map(([c,s])=>`${esc(curName(c))} (${c}${s&&s!==c? ', '+esc(s) : ''})`).join('; '));
   if(v.ddi) add(T('Código de telefone'), v.ddi);
   if(v.tld) add(T('Domínio de internet'), v.tld);
