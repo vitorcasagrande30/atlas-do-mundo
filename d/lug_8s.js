@@ -1,0 +1,1 @@
+ATLAS_CHUNK("lug_8s",[[69.5,-49.6,1945447,4,"FRA","Mont Ross - Archipel des Kerguelen.jpg","Mont Ross","Monte Ross","Monte Ross","mont Ross","","Monte Ross"]]);
