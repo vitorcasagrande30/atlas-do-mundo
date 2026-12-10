@@ -370,6 +370,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .xcmp .evg{margin-top:8px}
 </style>`);
 
+window.XAPI={photoHTML,photoCredit,clAt,clBlock,clIdx,bestMonths,bestTxt,head,closeTp,esc};
 // atualiza a tela se o módulo chegar depois do arranque
 try{ drawModes(); legend(); }catch(e){}
 })();
