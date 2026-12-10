@@ -332,7 +332,7 @@ panel = function(){ _panel(); try{ const el=document.getElementById('region'); i
     if(st.tp || !st.sel || !R[st.sel]) return; const r=R[st.sel], iso=r.iso;
     const want=['viagem','fotos','vistos']; if(grpOf(st.mode)===T('Água')) want.push('aguaq');
     if(!need(want, ()=>{ if(st.sel && R[st.sel] && R[st.sel].iso===iso) panel(); })) return;
-    if(!el.querySelector('figure.xph') && !r.sub){ const rec=fotoOf('c', iso), h=el.querySelector('.rh'); if(rec && h){ h.insertAdjacentHTML('afterend', photoHTML(rec, nm(iso))); photoCredit(el); } }
+    if(!el.querySelector('figure.xph') && (!r.sub || st.selC)){ const rec=fotoOf('c', iso), h=el.querySelector('.rh'); if(rec && h){ h.insertAdjacentHTML('afterend', photoHTML(rec, nm(iso))); photoCredit(el); } }
     if(!el.querySelector('.xvia')){ const g=grpOf(st.mode), extra=(g===T('Clima')? capClim(iso) : '')+(g===T('Água')? aguaBlock(iso) : ''), kf=el.querySelectorAll('.kfb'), anchor=kf.length? kf[kf.length-1] : null, html=extra+viagemBlock(iso);
       if(anchor) anchor.insertAdjacentHTML('afterend', html); else { const srcs=el.querySelector('.sub2:last-child'); (srcs||el).insertAdjacentHTML(srcs? 'beforebegin' : 'beforeend', html); }
       bindVia(el, iso); }
