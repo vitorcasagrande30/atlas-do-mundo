@@ -1,0 +1,1 @@
+ATLAS_CHUNK("lug_1s",[[-148.067,-17.867,1340711,4,"FRA","Mehetia-osnaburg.jpg","Mehetia","","","","",""],[-140.679,-8.001,1301066,4,"FRA","EIAO 2007 Baie de Vaituha..JPG","Eiao","","","","",""],[-138.824,-9.982,944594,4,"FRA","MohoTani vue depuis HivaOa 20061110.jpg","Mohotani","","Moho Tani","Moho Tani","Mohotane","Moho Tani"]]);
