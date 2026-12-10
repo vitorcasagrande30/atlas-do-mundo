@@ -54,3 +54,15 @@ body:not(.rail) #tools,body:not(.rail) #langMenu,body:not(.rail) #blocMenu{posit
   if(!hook()){ let n=0; const iv=setInterval(()=>{ if(hook() || ++n>40) clearInterval(iv); }, 250); } setTimeout(hook, 2500);
   try{ if(typeof tlDraw==='function') tlDraw(); }catch(e){}
 })();
+
+// linhas (ferrovias, hidrovias, rios, rotas, cabos, dutos): pegam mesmo com o cursor a alguns pixels
+(function(){ if(typeof deckgl==='undefined' || typeof tooltip!=='function') return;
+  const LN=new Set(['PathLayer','ArcLayer','LineLayer','TripsLayer','GreatCircleLayer']);
+  const ids=()=>{ try{ return deckgl.layerManager.getLayers().filter(l=>!l.parent && l.props.pickable && l.props.visible!==false && LN.has(l.constructor.layerName) && !/^(regions|countries|est|sel|border|coast)/.test(l.id)).map(l=>l.id); }catch(e){ return []; } };
+  const near=info=>{ if(info.x==null) return null; const o=info.object, id=info.layer&&info.layer.id||''; if(o && !(/^(regions|countries|estlayer|globetex)/.test(id))) return null; const L=ids(); if(!L.length) return null; try{ const p=deckgl.pickObject({x:info.x,y:info.y,radius:Math.round(26*(typeof FZ==='number'?Math.max(1,FZ):1)),layerIds:L}); return p&&p.object? p : null; }catch(e){ return null; } };
+  const t0=tooltip; tooltip=function(info){ const p=near(info); return t0(p||info); };
+  // o clique no mapa que cairia no país vai para a linha vizinha, quando há uma
+  let P=null; const mp=document.getElementById('map'); if(mp) mp.addEventListener('pointerdown', e=>{ const r=mp.getBoundingClientRect(); P={x:e.clientX-r.left, y:e.clientY-r.top, t:Date.now()}; }, true);
+  if(typeof select==='function'){ const s0=select; select=function(id, fromMap){ if(fromMap && P && Date.now()-P.t<1500){ const p=near({x:P.x,y:P.y,object:{},layer:{id:'regions'}}); P=null; const f=p&&p.layer.props.onClick; if(typeof f==='function'){ try{ f(p); return; }catch(e){} } } return s0.apply(this, arguments); }; }
+  const c0=deckgl.props.onClick; deckgl.setProps({onClick:(info,ev)=>{ const p=near(info); if(p){ const f=p.layer.props.onClick; if(typeof f==='function'){ try{ if(f(p,ev)!==false) return; }catch(e){} } return c0&&c0(p,ev); } return c0&&c0(info,ev); }});
+})();
