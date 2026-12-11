@@ -1,0 +1,97 @@
+// Janelas do mapa: posição sem sobreposição, arrastar, recolher; modo limpo (?limpo=1) para mapas embutidos.
+(function(){
+  const $=id=>document.getElementById(id), html=document.documentElement;
+  const fz=()=>parseFloat(getComputedStyle(html).getPropertyValue('--fz'))||1;
+  const LANG=(html.lang||'pt').slice(0,2);
+  const TX={pt:['Arraste para mover · dois toques para voltar ao lugar','Recolher','Abrir','Abrir no mapa completo'],
+    en:['Drag to move · double-tap to reset','Collapse','Expand','Open the full map'],
+    es:['Arrastra para mover · doble toque para volver','Recoger','Abrir','Abrir el mapa completo'],
+    fr:['Glisser pour déplacer · double appui pour revenir','Réduire','Ouvrir','Ouvrir la carte complète'],
+    de:['Ziehen zum Verschieben · Doppeltippen zum Zurücksetzen','Einklappen','Öffnen','Ganze Karte öffnen'],
+    it:['Trascina per spostare · doppio tocco per tornare','Riduci','Apri','Apri la mappa completa']}[LANG]||[];
+  const LIMPO=/[?&](limpo|embed)=1/.test(location.search);
+  const small=()=>innerWidth<761;
+  const st=document.createElement('style');
+  st.textContent=`.wh{display:flex;align-items:center;gap:6px;margin:-6px -6px 6px;padding:2px 2px 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.wh i{flex:1;height:14px;background:radial-gradient(circle,rgba(227,195,90,.55) 1.2px,transparent 1.6px) 0 50%/7px 7px repeat-x;opacity:.8}
+.wh button{font:inherit;font-size:15px;line-height:1;width:26px;height:22px;border-radius:7px;border:1px solid rgba(255,240,210,.18);background:rgba(0,0,0,.25);color:var(--gold2,#e3c35a);cursor:pointer;padding:0}
+.wdrag .wh{cursor:grabbing}.wdrag{transition:none!important}
+#legend.wmin>:not(.wh):not(h3){display:none!important}#legend.wmin{max-height:none!important}
+#region.wmin>:not(.wh):not(:nth-child(2)){display:none!important}#region.wmin{overflow:hidden}
+#region.wmin>.wh{margin-bottom:0}
+@media (max-width:760px){.wh{cursor:default}.wh i{visibility:hidden}}
+html.limpo #top,html.limpo #chips,html.limpo #statsBtn,html.limpo #aboutBtn,html.limpo #fzc,html.limpo #fzv{display:none!important}
+html.limpo #side{top:56px!important;bottom:14px!important}html.limpo #timeline{display:none!important}html.limpo #legend>.dcl,html.limpo #legend>h3+p,html.limpo #legend>.idx,html.limpo #legend>.src{display:none!important}html.limpo #legend>h3{font-size:13px}
+html.limpo #legend{display:block!important;bottom:14px!important;top:auto!important;max-height:calc(100vh / var(--fz) - 80px)!important}
+#limpoBar{position:fixed;top:12px;left:12px;z-index:7;display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:12px;background:rgba(22,19,15,.88);border:1px solid rgba(255,240,210,.14);backdrop-filter:blur(6px);font-size:13px}
+#limpoBar b{font-family:Cinzel,serif;letter-spacing:.06em;color:var(--gold2,#e3c35a);font-size:13px}
+#limpoBar a{color:var(--ink,#f3ead7);text-decoration:none;border:1px solid rgba(227,195,90,.5);border-radius:8px;padding:4px 8px;white-space:nowrap}`;
+  document.head.appendChild(st);
+  if(LIMPO) html.classList.add('limpo');
+
+  // 1) o cartão do lugar e a coluna da esquerda começam abaixo do menu de cima (que muda de altura)
+  function place(){
+    const top=$('top'), side=$('side'), chips=$('chips');
+    if(!top||LIMPO) return;
+    const b=top.offsetTop+top.offsetHeight+10;
+    if(side) side.style.top=b+'px';
+    if(chips) chips.style.top=b+'px';
+  }
+  if(window.ResizeObserver && $('top')) new ResizeObserver(place).observe($('top'));
+  addEventListener('resize',place); setTimeout(place,300); setTimeout(place,1500);
+
+  // 2) arrastar e recolher
+  const WIN=[{id:'legend', mover:()=>$('legend')},{id:'region', mover:()=>$('side')}];
+  const key=id=>'atlas.win.'+id;
+  const load=id=>{ try{ return JSON.parse(localStorage.getItem(key(id))||'null'); }catch(e){ return null; } };
+  const save=(id,v)=>{ try{ v? localStorage.setItem(key(id),JSON.stringify(v)) : localStorage.removeItem(key(id)); }catch(e){} };
+  const pos={};
+  function applyPos(w){ const m=w.mover(); if(!m) return; const p=pos[w.id];
+    if(small()||!p){ m.style.translate=''; return; }
+    m.style.translate=p.x+'px '+p.y+'px'; clampIn(w); }
+  function clampIn(w){ const m=w.mover(), p=pos[w.id]; if(!m||!p) return; const r=m.getBoundingClientRect(), f=fz(), M=40;
+    let dx=0, dy=0;
+    if(r.right<M) dx=(M-r.right); if(r.left>innerWidth-M) dx=(innerWidth-M-r.left);
+    if(r.top<0) dy=-r.top; if(r.top>innerHeight-M) dy=(innerHeight-M-r.top);
+    if(dx||dy){ p.x+=dx/f; p.y+=dy/f; m.style.translate=p.x+'px '+p.y+'px'; } }
+  function handle(w){
+    const el=$(w.id); if(!el || el.querySelector(':scope>.wh')) return;
+    const h=document.createElement('div'); h.className='wh'; h.title=TX[0]||'';
+    const g=document.createElement('i'), b=document.createElement('button');
+    b.type='button'; const setB=()=>{ const mn=el.classList.contains('wmin'); b.textContent=mn?'+':'–'; b.title=mn?TX[2]:TX[1]; b.setAttribute('aria-label',b.title); };
+    setB(); h.append(g,b); el.prepend(h);
+    b.addEventListener('click',e=>{ e.stopPropagation(); el.classList.toggle('wmin'); try{ sessionStorage.setItem(key(w.id)+'.min', el.classList.contains('wmin')?'1':''); }catch(_){} setB(); });
+    let s=null, lastTap=0;
+    h.addEventListener('pointerdown',e=>{ if(e.target===b||small()) return; const now=Date.now();
+      if(now-lastTap<350){ pos[w.id]=null; save(w.id,null); applyPos(w); lastTap=0; return; } lastTap=now;
+      const p=pos[w.id]||{x:0,y:0}; s={x:e.clientX,y:e.clientY,px:p.x,py:p.y}; h.setPointerCapture(e.pointerId); w.mover().classList.add('wdrag'); e.preventDefault(); });
+    h.addEventListener('pointermove',e=>{ if(!s) return; const f=fz(); pos[w.id]={x:s.px+(e.clientX-s.x)/f, y:s.py+(e.clientY-s.y)/f}; w.mover().style.translate=pos[w.id].x+'px '+pos[w.id].y+'px'; });
+    const end=()=>{ if(!s) return; s=null; w.mover().classList.remove('wdrag'); clampIn(w); save(w.id,pos[w.id]); };
+    h.addEventListener('pointerup',end); h.addEventListener('pointercancel',end);
+    h.addEventListener('dblclick',()=>{ pos[w.id]=null; save(w.id,null); applyPos(w); });
+  }
+  function init(){
+    for(const w of WIN){ const el=$(w.id); if(!el) continue;
+      pos[w.id]=load(w.id); handle(w); applyPos(w);
+      try{ if(sessionStorage.getItem(key(w.id)+'.min')) el.classList.add('wmin'); }catch(_){}
+      new MutationObserver(()=>{ if(!el.querySelector(':scope>.wh')) handle(w); }).observe(el,{childList:true}); }
+    addEventListener('resize',()=>WIN.forEach(applyPos));
+    if(LIMPO) limpo();
+  }
+
+  // 3) modo limpo: só o mapa escolhido, legenda, cartão e linha do tempo
+  function limpo(){
+    const bar=document.createElement('div'); bar.id='limpoBar';
+    const t=document.createElement('b'), a=document.createElement('a');
+    a.textContent=(TX[3]||'')+' ↗'; a.target='_top';
+    const upd=()=>{ const h3=document.querySelector('#legend h3'); t.textContent=h3? h3.textContent : '';
+      a.href=location.pathname+location.hash; };
+    bar.append(a); document.body.appendChild(bar); upd(); setInterval(upd,1000);
+    const lg=$('legend'); if(lg && small() && !lg.classList.contains('wmin')) lg.querySelector('.wh button')?.click();
+    // links do mapa abrem na página de cima, não dentro do quadro
+    document.addEventListener('click',e=>{ const l=e.target.closest&&e.target.closest('a[href]'); if(!l||l===a) return;
+      const h=l.getAttribute('href'); if(!h||h[0]==='#'||l.target==='_blank') return;
+      if(window.top!==window){ e.preventDefault(); window.top.location.href=l.href; } },true);
+  }
+  if(document.readyState==='complete') init(); else addEventListener('load',init);
+})();
