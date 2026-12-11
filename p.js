@@ -26,11 +26,50 @@
   const askAround=(lng,lat,d)=>{ for(const dx of [-d,0,d]) for(const dy of [-d,0,d]){ const x=((lng+dx+540)%360)-180, y=Math.max(-89,Math.min(89,lat+dy)), k=keyOf(x,y); if(KEYS.has(k)) ask('lug_'+k); } };
   const on=()=>st.mode==='tur' && st.lugOn;
   const vis=()=>{ const z=vs.zoom; return ALL.filter(d=>(d.top||z>=3.6) && (!st.lugF||st.lugF.has(d.t))); };
-  const l0=layers; layers=function(){ const L=l0.apply(this,arguments); try{ if(!on()) return L; ask('lug0'); const z=vs.zoom; if(z>=3.6) askAround(vs.longitude,vs.latitude,z>=5? 8 : 16);
+  // agrupamento na tela: pontos a menos de ~22 px viram um grupo com número; tocar abre a lista
+  const clus=(pts,z,fz)=>{ const W=512*Math.pow(2,z), cell=22*fz, px=d=>(d.lng+180)/360*W, py=d=>(0.5-Math.log(Math.tan(Math.PI/4+Math.max(-85,Math.min(85,d.lat))*Math.PI/360))/(2*Math.PI))*W, G=new Map(), out=[];
+    const srt=pts.slice().sort((a,b)=>(b.top-a.top)||(a.q-b.q));
+    for(const d of srt){ const x=px(d), y=py(d), gx=Math.floor(x/cell), gy=Math.floor(y/cell); let hit=null;
+      for(let i=-1;i<=1&&!hit;i++) for(let j=-1;j<=1&&!hit;j++){ const b=G.get((gx+i)+','+(gy+j)); if(b) for(const c of b){ if(Math.abs(c.x-x)<cell&&Math.abs(c.y-y)<cell){ hit=c; break; } } }
+      if(hit){ hit.d.push(d); } else { const c={x,y,lng:d.lng,lat:d.lat,t:d.t,d:[d]}; const k=gx+','+gy; (G.get(k)||G.set(k,[]).get(k)).push(c); out.push(c); } }
+    const cen=c=>{ let a=0,b=0; for(const d of c.d){ a+=px(d); b+=py(d); } c.x=a/c.d.length; c.y=b/c.d.length; };
+    for(let it=0;it<2;it++){ out.forEach(cen); for(let k=0;k<out.length;k++){ const c=out[k]; if(!c.d.length) continue; for(let m=k+1;m<out.length;m++){ const e=out[m]; if(e.d.length&&(c.d.length>1||e.d.length>1)&&Math.hypot(e.x-c.x,e.y-c.y)<cell*1.35){ c.d.push(...e.d); e.d=[]; cen(c); } } } }
+    for(let k=out.length-1;k>=0;k--) if(!out[k].d.length) out.splice(k,1);
+    for(const c of out) if(c.d.length>1){ let a=0,b=0; const n={}; for(const d of c.d){ a+=d.lng; b+=d.lat; n[d.t]=(n[d.t]||0)+1; } c.lng=a/c.d.length; c.lat=b/c.d.length; c.t=+Object.keys(n).sort((p,q)=>n[q]-n[p])[0]; }
+    return out; };
+  const PL={more:['Aproximar','Zoom in','Acercar','Zoomer','Heranzoomen','Avvicina'], n:['lugares aqui','places here','lugares aquí','lieux ici','Orte hier','luoghi qui']};
+  let pop=null; const closePop=()=>{ if(pop){ pop.remove(); pop=null; } };
+  const openPop=(c,x,y)=>{ closePop(); const mp=document.getElementById('map'); pop=document.createElement('div'); pop.className='lugpop';
+    const items=c.d.slice().sort((a,b)=>(b.top-a.top)||a.name.localeCompare(b.name)).slice(0,40);
+    pop.innerHTML=`<div class="lph"><b>${c.d.length} ${PL.n[LI]}</b><button class="lpx" aria-label="x">×</button></div><div class="lpl">`+items.map((d,i)=>`<button data-i="${i}"><i style="background:${COL[d.t]}"></i><span>${esc(d.name)}<small>${TY(d.t)}</small></span></button>`).join('')+`</div>`+(vs.zoom<MAXT-0.5? `<button class="lpz">${PL.more[LI]} +</button>` : '');
+    mp.appendChild(pop); const W=mp.clientWidth, H=mp.clientHeight, w=pop.offsetWidth, h=pop.offsetHeight; pop.style.left=Math.max(6,Math.min(W-w-6,x+14))+'px'; pop.style.top=Math.max(6,Math.min(H-h-6,y-h/2))+'px';
+    pop.querySelector('.lpx').onclick=closePop; pop.querySelectorAll('.lpl button').forEach(b=>b.onclick=()=>{ const o=items[+b.dataset.i]; closePop(); selectTp('lugpt', o); render(); });
+    const zb=pop.querySelector('.lpz'); if(zb) zb.onclick=()=>{ closePop(); let a=180,b=-180,s=90,n=-90; for(const d of c.d){ a=Math.min(a,d.lng); b=Math.max(b,d.lng); s=Math.min(s,d.lat); n=Math.max(n,d.lat); }
+      const sp=Math.max(b-a,(n-s)*1.3,0.002), zt=Math.min(MAXT, Math.max(vs.zoom+1.5, Math.log2(360/sp)-1.2)); vs=clampView({...vs, longitude:(a+b)/2, latitude:(s+n)/2, zoom:zt}, st.view); deckgl.setProps({initialViewState:{...vs, transitionDuration:700}}); setTimeout(scheduleDeclutter,750); };
+    pop.addEventListener('pointerdown',e=>e.stopPropagation()); };
+  document.addEventListener('pointerdown',e=>{ if(pop&&!pop.contains(e.target)) setTimeout(()=>{ if(pop&&!pop.matches(':hover')) closePop(); },0); },true);
+  // zoom até nível de bairro só nos Destinos, com mapa de ruas por baixo
+  const MAXT=13; const cv0=clampView; clampView=function(v,view){ const r=cv0(v,view); if(view==='globo') return r; const mz=on()? MAXT : 7; return {...r, maxZoom:mz, zoom:Math.min(r.zoom,mz)}; };
+  const sm0=setMode; setMode=function(){ closePop(); const r=sm0.apply(this,arguments); try{ const z0=vs.zoom; vs=clampView(vs,st.view); deckgl.setProps({initialViewState:{...vs, transitionDuration:z0!==vs.zoom? 400 : 0}}); }catch(e){} return r; };
+  let atEl=null; const attrib=onq=>{ if(onq&&!atEl){ atEl=document.createElement('div'); atEl.className='lugattr'; atEl.innerHTML='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'; document.getElementById('map').appendChild(atEl); } else if(!onq&&atEl){ atEl.remove(); atEl=null; } };
+  const lcss=document.createElement('style'); lcss.textContent='.lugpop{position:absolute;z-index:30;width:260px;max-height:340px;display:flex;flex-direction:column;background:rgba(22,20,16,.96);border:1px solid rgba(255,240,210,.22);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.5);color:#f3ead6;font:13px Inter,sans-serif}.lugpop .lph{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(255,240,210,.12)}.lugpop .lpx{background:none;border:0;color:#cbbf9f;font-size:18px;cursor:pointer;line-height:1}.lugpop .lpl{overflow:auto;padding:4px}.lugpop .lpl button{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:inherit;padding:6px;border-radius:8px;cursor:pointer;font:inherit}.lugpop .lpl button:hover{background:rgba(255,240,210,.08)}.lugpop i{flex:0 0 10px;height:10px;border-radius:50%;margin-top:4px;border:1px solid #120d08}.lugpop small{display:block;color:#a89d86;font-size:11px}.lugpop .lpz{margin:6px;padding:7px;border-radius:8px;border:1px solid rgba(227,195,90,.5);background:rgba(227,195,90,.12);color:#e3c35a;cursor:pointer;font:600 12.5px Inter,sans-serif}.lugattr{position:absolute;right:8px;bottom:4px;z-index:5;font:10.5px Inter,sans-serif;color:#cbbf9f;background:rgba(10,12,18,.6);padding:2px 6px;border-radius:6px}.lugattr a{color:#e3c35a}'; document.head.appendChild(lcss);
+  const l0=layers; layers=function(){ const L=l0.apply(this,arguments); try{ if(!on()){ closePop(); attrib(false); return L; } ask('lug0'); const z=vs.zoom; if(z>=3.6) askAround(vs.longitude,vs.latitude,z>=5? 8 : 16);
       const sel=st.tp&&st.tp.k==='lugpt'? st.tp.o.q : -1, at=L.findIndex(l=>l.id==='turpts'), fz=Math.sqrt(FZ);
-      const lay=new deck.ScatterplotLayer({id:'lugpts', data:vis(), pickable:true, getPosition:d=>[d.lng,d.lat,20000], getFillColor:d=>RGB[d.t], getLineColor:d=>d.q===sel? [255,244,210] : [18,13,8], stroked:true, lineWidthUnits:'pixels', getLineWidth:d=>d.q===sel? 2.5 : 1.2, radiusUnits:'pixels', getRadius:d=>(d.q===sel? 9 : d.top? 5.5 : 4.5)*fz*(z>5? 1.25 : 1), parameters:{depthTest:st.view==='globo'},
-        onClick:info=>{ if(info.object){ selectTp('lugpt', info.object); return true; } }, updateTriggers:{getRadius:[sel,z>5,FZ], getLineColor:sel, getLineWidth:sel}});
-      L.splice(at>=0? at : L.length, 0, lay); }catch(e){ console.warn(e); } return L; };
+      const pts=vis(), CS=clus(pts,z,fz), single=[], multi=[]; for(const c of CS){ if(c.d.length>1) multi.push(c); else single.push(c.d[0]); }
+      const pr={depthTest:st.view==='globo'}, EL=st.view==='globo'? 20000 : 0;
+      const lay=new deck.ScatterplotLayer({id:'lugpts', data:single, pickable:true, getPosition:d=>[d.lng,d.lat,EL], getFillColor:d=>RGB[d.t], getLineColor:d=>d.q===sel? [255,244,210] : [18,13,8], stroked:true, lineWidthUnits:'pixels', getLineWidth:d=>d.q===sel? 2.5 : 1.2, radiusUnits:'pixels', getRadius:d=>(d.q===sel? 9 : d.top? 5.5 : 4.5)*fz*(z>5? 1.25 : 1)*(z>=9? 1.2 : 1), parameters:pr,
+        onClick:info=>{ if(info.object){ closePop(); selectTp('lugpt', info.object); return true; } }, updateTriggers:{getRadius:[sel,z>5,z>=9,FZ], getLineColor:sel, getLineWidth:sel}});
+      const cl=new deck.ScatterplotLayer({id:'lugcl', data:multi, pickable:true, getPosition:c=>[c.lng,c.lat,EL], getFillColor:c=>[...RGB[c.t],240], getLineColor:[255,244,222,255], stroked:true, lineWidthUnits:'pixels', getLineWidth:1.8, radiusUnits:'pixels', getRadius:c=>(8.5+Math.min(7,Math.sqrt(c.d.length)*1.7))*fz, parameters:pr,
+        onClick:info=>{ if(info.object){ openPop(info.object, info.x, info.y); return true; } }, updateTriggers:{getRadius:FZ}});
+      const ct=new deck.TextLayer({id:'lugclt', data:multi, getPosition:c=>[c.lng,c.lat,EL], getText:c=>String(c.d.length), getSize:11, sizeScale:FZ, getColor:[20,14,8,255], fontFamily:'Inter, sans-serif', fontWeight:800, characterSet:'0123456789', parameters:pr});
+      const add=[lay,cl,ct];
+      if(z>=9.5) add.push(new deck.TextLayer({id:'luglab', data:single, getPosition:d=>[d.lng,d.lat,EL], getText:d=>d.name.replace(/ \([^)]*\)$/,''), getSize:12.5, sizeScale:FZ, getColor:[255,246,226,255], fontFamily:'Inter, sans-serif', fontWeight:700, characterSet:'auto', getTextAnchor:'start', getAlignmentBaseline:'center', getPixelOffset:[10*fz,0], outlineWidth:2.5, outlineColor:[10,12,18,230], fontSettings:{sdf:true}, parameters:pr}));
+      L.splice(at>=0? at : L.length, 0, ...add);
+      if(st.view!=='globo' && z>=7.5){ const f=Math.min(1,(z-7.5)/1.5), ib=L.findIndex(l=>l&&l.id==='base');
+        const tl=new deck.TileLayer({id:'lugtiles', data:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', minZoom:0, maxZoom:19, tileSize:256, opacity:f, maxRequests:8,
+          renderSubLayers:q=>{ const bb=q.tile.bbox; return new deck.BitmapLayer(q,{data:null, image:q.data, bounds:[bb.west,bb.south,bb.east,bb.north], desaturate:0.35, tintColor:[205,196,178]}); }});
+        L.splice(ib+1,0,tl); for(let i=0;i<L.length;i++){ const l=L[i]; if(l&&(l.id==='regions'||l.id==='hovc'||l.id==='countries')) L[i]=l.clone({opacity:1-0.82*f}); if(l&&(l.id==='turpts'||l.id==='turlab')) L[i]=l.clone({getPosition:d=>[d.lng,d.lat,0], updateTriggers:{...(l.props.updateTriggers||{}), getPosition:'flat'}}); }
+        attrib(true); } else attrib(false); }catch(e){ console.warn(e); } return L; };
   const t0=tooltip; tooltip=function(info){ if(info&&info.layer&&info.layer.id==='lugpts'&&info.object){ const o=info.object; return {html:`<b>${esc(o.name)}</b><small>${TY(o.t)} · ${DATA.names[o.iso]||o.iso}</small>`, className:'tt'}; } return t0.apply(this,arguments); };
   // resumo da Wikipédia, guardado por lugar
   const SUM={}; const summary=o=>{ if(SUM[o.q]!==undefined) return Promise.resolve(SUM[o.q]); if(SUM['p'+o.q]) return SUM['p'+o.q];
