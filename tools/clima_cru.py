@@ -22,7 +22,7 @@ NEW = (1996, 2025); OLD_WC = (1970, 2000); OLD_CL = (1961, 1990)
 RAMP = {'t': ([-30, -15, -5, 0, 8, 15, 20, 25, 30, 35, 40], ['#2b1b5e', '#3a3f9a', '#4677c0', '#7fb3db', '#cfe6e9', '#f2edc8', '#f6d07a', '#f0a04a', '#e0652f', '#b8302a', '#6e1022']),
         'p': ([0, 10, 25, 50, 100, 150, 250, 400, 600], ['#f4ead2', '#e6dcae', '#c3d79c', '#8cc39a', '#4fa9a8', '#2f86b5', '#2d5ea8', '#2f3c8c', '#231c5c']),
         'w': ([0, 1, 3, 6, 10, 14, 18, 22, 26], ['#f4ead2', '#e6dcae', '#c3d79c', '#8cc39a', '#4fa9a8', '#2f86b5', '#2d5ea8', '#2f3c8c', '#231c5c']),
-        's': ([0, 2, 4, 6, 8, 10, 12], ['#262b40', '#46506e', '#7d8590', '#c2b67c', '#f0c050', '#f59a2a', '#f0641c'])}
+        's': ([0, 1.5, 3, 4, 5, 6, 7], ['#262b40', '#46506e', '#7d8590', '#c2b67c', '#f0c050', '#f59a2a', '#f0641c'])}
 # variável do Atlas: (png, índice no bloco, rampa, regra do "Ano")
 VARS = [('tavg', 0, 't', 'mean'), ('tmax', 1, 't', 'max'), ('tmin', 2, 't', 'min'), ('prec', 3, 'p', 'mean'), ('wet', 4, 'w', 'mean'), ('sun', 5, 's', 'mean')]
 SC = [10, 10, 10, 1, 10, 10]
@@ -85,9 +85,40 @@ def deltas():
     pn, po = load('pre', *NEW), load('pre', *OLD_WC)
     dl['prec'] = ('mul', fill(np.clip((pn + 5) / (po + 5), 1 / 3, 3)))
     dl['wet'] = ('add', fill(load('wet', *NEW) - load('wet', *OLD_CL)))
-    cn, co = load('cld', *NEW), load('cld', *OLD_CL)
-    dl['sun'] = ('mul', fill(np.clip((100 - cn) / np.maximum(100 - co, 5), 0.6, 1.6)))
+    dl['sun'] = ('set', sol())
     return dl
+
+NASA = 'https://nasa-power.s3.us-west-2.amazonaws.com/{0}/temporal/power_{0}_monthly_temporal_lst.zarr'
+def sol():
+    """Sol que chega ao chão (kWh/m² por dia), média 1996–2025 por mês: NASA POWER (satélite GEWEX SRB até 2000, CERES SYN1deg depois)."""
+    import xarray as xr
+    parts = []
+    for src in ('srb', 'syn1deg'):
+        ds = xr.open_zarr(NASA.format(src), consolidated=True)
+        da = ds['ALLSKY_SFC_SW_DWN']
+        print(src, dict(da.sizes), da.attrs.get('units'), str(da.time.values[0])[:10], str(da.time.values[-1])[:10], flush=True)
+        da = da.sel(time=(da.time.dt.year >= NEW[0]) & (da.time.dt.year <= NEW[1]))
+        if src == 'srb': da = da.sel(time=da.time.dt.year <= 2000)
+        parts.append(da)
+    da = xr.concat(parts, 'time').load()
+    u = (da.attrs.get('units') or parts[1].attrs.get('units') or '').lower()
+    if 'kw' in u: pass
+    elif 'mj' in u: da = da / 3.6
+    elif 'w' in u: da = da * 0.024
+    else: raise SystemExit('unidade desconhecida: ' + u)
+    da = da.where(da >= 0)
+    clim = da.groupby('time.month').mean('time')
+    n = da.groupby('time.month').count('time')
+    clim = clim.where(n >= 20)
+    lat = clim['lat'] if 'lat' in clim.dims else clim['latitude']
+    ln, lt = ('lon', 'lat') if 'lat' in clim.dims else ('longitude', 'latitude')
+    clim = clim.sortby(lt, ascending=False).sortby(ln)
+    lats = 89.75 - np.arange(360) * 0.5; lons = -179.75 + np.arange(720) * 0.5
+    g = clim.interp({lt: lats, ln: lons}, method='linear')
+    g2 = clim.interp({lt: lats, ln: lons}, method='nearest', kwargs={'fill_value': 'extrapolate'})
+    out = np.where(np.isfinite(g.values), g.values, g2.values)
+    print('sol média global', np.nanmean(out), 'máx', np.nanmax(out), flush=True)
+    return fill(out)
 
 def curve(r):
     s, c = RAMP[r]; C = np.array([[int(x[i:i + 2], 16) for i in (1, 3, 5)] for x in c], float)
@@ -112,7 +143,7 @@ def render(v, alpha, r):
     return q
 
 def apply(x, op, d):
-    return x + d if op == 'add' else x * d
+    return x + d if op == 'add' else d if op == 'set' else x * d
 
 def up(d):  # 0,5° -> 0,25° com suavização leve
     return ndimage.gaussian_filter(np.repeat(np.repeat(d, 2, 0), 2, 1), 0.8)
@@ -133,7 +164,7 @@ def main():
         op, d = dl[name]; mon = []; a0 = None
         for m in range(12):
             v, a = invert(os.path.join(ORIG, f'{name}_{m}.png'), r); a0 = a if a0 is None else a0
-            v = apply(v, op, up(d[m]))
+            v = apply(v, op, up(d[m])) if op != 'set' else ndimage.zoom(d[m], 2, order=1)
             if name in ('wet',): v = np.clip(v, 0, 31)
             if name in ('prec', 'sun'): v = np.maximum(v, 0)
             mon.append(v); render(v, a, r).save(os.path.join(D, f'{name}_{m}.png'), optimize=False)
