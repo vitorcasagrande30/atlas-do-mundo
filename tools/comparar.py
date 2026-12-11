@@ -15,14 +15,14 @@ PAIRS = [('BRA','ARG'),('BRA','PRT'),('BRA','USA'),('BRA','MEX'),('BRA','CHN'),(
   ('DEU','ITA'),('NOR','SWE'),('SWE','DNK'),('CHE','AUT'),('NLD','BEL'),('IRL','GBR'),('AUS','NZL'),('CAN','AUS'),('ARE','SAU'),('ISR','IRN'),('TUR','GRC'),('RUS','UKR'),('POL','DEU'),('IND','PAK'),('IDN','MYS'),('VNM','THA'),('EGY','MAR'),('NGA','ZAF'),('MEX','COL'),('PER','COL')]
 CFG = {
  'pt': dict(dir='comparar', sep='x', t='Comparar países', d='Compare dois países lado a lado: população, economia, impostos, gasto social, sociedade, energia, turismo e o comércio entre eles, com fonte e ano.',
-   pt='{a} x {b}: comparação lado a lado', pd='{a} e {b} lado a lado: população, PIB, renda, inflação, impostos, gasto social, expectativa de vida, turismo e o comércio entre os dois, com fonte e ano.',
-   ga='País A', gb='País B', ph='Digite um país', troca='Trocar', ind='Indicador', com='Comércio entre os dois', vende='{a} vende para {b}', compra='{a} compra de {b}', prod='Principais produtos', semcom='Sem dado de comércio entre os dois.', ano='Bens, {y}. Fonte: CEPII BACI sobre dados da ONU.',
-   escolha='Escolha dois países para comparar.', pop='Comparações populares', link='Copiar link desta comparação', ok='Link copiado', nota='O maior valor de cada linha aparece destacado; isso não quer dizer melhor ou pior. Cada número vem da fonte do mapa correspondente (clique no nome do indicador).', sem='—',
+   pt='{a} x {b}: comparação lado a lado', pd='{a} e {b} lado a lado: população, PIB, renda, inflação, impostos, gasto social, expectativa de vida, gasto militar, turismo e o comércio entre os dois, com fonte e ano.',
+   ga='País A', gb='País B', ph='Digite um país', troca='Trocar', ind='Indicador', com='Comércio entre os dois', vende='{a} vende para {b}', compra='{b} vende para {a}', prod='Principais produtos', esc='Escolher o que comparar', filtro='Filtrar indicadores', ini='Voltar à seleção inicial', limpa='Limpar', fecha='Pronto', todos='marcar todos', nada='Nenhum indicador escolhido. Use "Escolher o que comparar".', semcom='Sem dado de comércio entre os dois.', ano='Bens, {y}. Fonte: CEPII BACI sobre dados da ONU.',
+   escolha='Escolha dois países para comparar.', pop='Comparações populares', link='Copiar link desta comparação', ok='Link copiado', nota='O maior valor de cada linha aparece destacado; isso não quer dizer melhor ou pior. Cada número vem da fonte do mapa correspondente (clique no nome do indicador). Defesa: gasto militar do SIPRI e militares na ativa do IISS, ambos pelo Banco Mundial; ogivas nucleares são estimativa da Federation of American Scientists (2026).', sem='—',
    G={'pes':'Pessoas','eco':'Economia','est':'Estado','soc':'Sociedade','amb':'Energia e clima','tur':'Turismo'}, pais='Ver a página de {n}', mapa='/mapa', hs='hs4_pt', bi='bi', mi='mi'),
  'en': dict(dir='compare', sep='vs', t='Compare countries', d='Compare two countries side by side: population, economy, taxes, social spending, society, energy, tourism and the trade between them, with source and year.',
-   pt='{a} vs {b}: side-by-side comparison', pd='{a} and {b} side by side: population, GDP, income, inflation, taxes, social spending, life expectancy, tourism and the trade between them, with source and year.',
-   ga='Country A', gb='Country B', ph='Type a country', troca='Swap', ind='Indicator', com='Trade between them', vende='{a} sells to {b}', compra='{a} buys from {b}', prod='Main products', semcom='No trade data between the two.', ano='Goods, {y}. Source: CEPII BACI based on UN data.',
-   escolha='Choose two countries to compare.', pop='Popular comparisons', link='Copy link to this comparison', ok='Link copied', nota='The higher value in each row is highlighted; that does not mean better or worse. Every number comes from the source of the corresponding map (click the indicator name).', sem='—',
+   pt='{a} vs {b}: side-by-side comparison', pd='{a} and {b} side by side: population, GDP, income, inflation, taxes, social spending, life expectancy, military spending, tourism and the trade between them, with source and year.',
+   ga='Country A', gb='Country B', ph='Type a country', troca='Swap', ind='Indicator', com='Trade between them', vende='{a} sells to {b}', compra='{a} buys from {b}', prod='Main products', esc='Choose what to compare', filtro='Filter indicators', ini='Back to the default selection', limpa='Clear', fecha='Done', todos='select all', nada='No indicator selected. Use "Choose what to compare".', semcom='No trade data between the two.', ano='Goods, {y}. Source: CEPII BACI based on UN data.',
+   escolha='Choose two countries to compare.', pop='Popular comparisons', link='Copy link to this comparison', ok='Link copied', nota='The higher value in each row is highlighted; that does not mean better or worse. Every number comes from the source of the corresponding map (click the indicator name). Defense: military spending from SIPRI and active personnel from IISS, both via the World Bank; nuclear warheads are a Federation of American Scientists estimate (2026).', sem='—',
    G={'pes':'People','eco':'Economy','est':'Government','soc':'Society','amb':'Energy and climate','tur':'Tourism'}, pais='See the {n} page', mapa='/map', hs='hs4_en', bi='bn', mi='m'),
 }
 def chunk(name):
@@ -34,19 +34,47 @@ def money(lg, v):  # v em milhões de US$
     else: x = f'{v:,.0f}'; u = CFG[lg]['mi']
     if lg == 'pt': x = x.replace(',', 'X').replace('.', ',').replace('X', '.')
     return f'US$ {x} {u}'
+SKIP = {'paises', 'rel', 'pxexp', 'pximp', 'pxprod', 'pop', 'vacina'}
+DEF = [k for g, ks in GR for k in ks] + ['militar', 'gmil', 'tropas', 'nuc']
+DEFX = {
+ 'pt': dict(g='Defesa', gmil=('Gasto militar em dólares', 'US$ por ano', 'https://data.worldbank.org/indicator/MS.MIL.XPND.CD'),
+            tropas=('Militares na ativa', 'mil pessoas', 'https://data.worldbank.org/indicator/MS.MIL.TOTL.P1'),
+            nuc=('Ogivas nucleares (estimativa)', 'ogivas', 'https://fas.org/initiative/status-world-nuclear-forces/'), mil='mil'),
+ 'en': dict(g='Defense', gmil=('Military spending in dollars', 'US$ per year', 'https://data.worldbank.org/indicator/MS.MIL.XPND.CD'),
+            tropas=('Active military personnel', 'thousand people', 'https://data.worldbank.org/indicator/MS.MIL.TOTL.P1'),
+            nuc=('Nuclear warheads (estimate)', 'warheads', 'https://fas.org/initiative/status-world-nuclear-forces/'), mil='thousand')}
+def num(lg, v):
+    x = f'{v:,.0f}'
+    return x.replace(',', '.') if lg == 'pt' else x
+def defesa(lg, mil, ind, val, CS):
+    X = DEFX[lg]; F = json.load(open(os.path.join(R, 'tools', 'defesa.json'), encoding='utf-8'))
+    if mil: ind.append(mil[0]); [val.setdefault(i, {}).__setitem__('militar', v) for i, v in mil[1].items()]
+    for k in ('gmil', 'tropas', 'nuc'):
+        rows = sorted([(i, v, y) for i, (v, y) in F[k].items() if i in CS], key=lambda r: -r[1])
+        ys = [y for _, _, y in rows]; my = max(set(ys), key=ys.count)
+        lab, unit, url = X[k]
+        ind.append([k, lab, X['g'], unit, str(my), url, len(rows), 1])
+        for n, (i, v, y) in enumerate(rows):
+            f = money(lg, v) if k == 'gmil' else (num(lg, v) + ' ' + X['mil'] if k == 'tropas' else num(lg, v))
+            if y != my: f += f' ({y})'
+            val.setdefault(i, {})[k] = [v, f, n + 1]
 def data(lg):
-    G = M.index(lg); CS = M.cslugs()[lg]; byk = {m['k']: (m, gsl, s) for g, gsl, ms in G for m, s in ms}
+    G = M.index(lg); CS = M.cslugs()[lg]
     D = json.load(open(os.path.join(R, 'tools', f'paises_{lg}.json'), encoding='utf-8'))
     names = {iso: (v.get('tur') or {}).get('name') for iso, v in D.items()}
-    ind = []; val = {}
-    for gk, ks in GR:
-        for k in ks:
-            if k not in byk: continue
-            m, gsl, s = byk[k]; lab = (m['title'] if k in TITLE else m['label'])
-            ind.append([k, lab, gk, m.get('unit') or '', str(m.get('dy') or ''), M.url(lg, gsl, s)])
+    ind = []; val = {}; mil = None
+    for g, gsl, ms in G:
+        for m, s in ms:
+            k = m['k']
+            if k in SKIP or m.get('type') == 'cat' or len(m['rows']) < 10: continue
+            lab = m['label'] if (k in DEF and k not in TITLE) else m['title']
             n = len(m['rows'])
-            for i, r in enumerate(m['rows']):
-                val.setdefault(r[0], {})[k] = [r[2], r[3], i + 1, n]
+            row = [k, lab, DEFX[lg]['g'] if k == 'militar' else g, m.get('unit') or '', str(m.get('dy') or ''), M.url(lg, gsl, s), n, 1 if k in DEF else 0]
+            vv = {r[0]: [r[2], r[3], i + 1] for i, r in enumerate(m['rows'])}
+            if k == 'militar': mil = (row, vv); continue
+            ind.append(row)
+            for i, v in vv.items(): val.setdefault(i, {})[k] = v
+        if g in ('Política', 'Politics'): defesa(lg, mil, ind, val, CS); mil = False
     cs = sorted([[iso, names[iso], CS[iso]] for iso in CS if names.get(iso)], key=lambda x: P.unicodedata.normalize('NFKD', x[1]).encode('ascii', 'ignore').decode().lower())
     return {'c': cs, 'i': ind, 'v': val, 'tr': isos_tr()}
 def trade(lg, a, b, TR, HS):
@@ -61,16 +89,18 @@ def trade(lg, a, b, TR, HS):
     return dict(y=d.get('y'), x=0, m=0, xp=[], mp=[])
 def table(lg, DT, a, b):
     c = CFG[lg]; nm = {x[0]: x[1] for x in DT['c']}; out = ''; g0 = None
-    for k, lab, gk, unit, yr, url in DT['i']:
+    for k, lab, gk, unit, yr, url, n, df in DT['i']:
+        if not df: continue
         va = DT['v'].get(a, {}).get(k); vb = DT['v'].get(b, {}).get(k)
         if not va and not vb: continue
-        if gk != g0: out += f'<tr class="gh"><th colspan="3">{E(c["G"][gk])}</th></tr>'; g0 = gk
+        if k == 'nuc': va = va or [0, '0', 0]; vb = vb or [0, '0', 0]
+        if gk != g0: out += f'<tr class="gh"><th colspan="3">{E(gk)}</th></tr>'; g0 = gk
         mx = max(abs(va[0]) if va else 0, abs(vb[0]) if vb else 0) or 1
         def cell(v, o):
             if not v: return f'<td class="v">{c["sem"]}</td>'
             hi = ' hi' if o and v[0] > o[0] else ''
             w = max(2, round(abs(v[0]) / mx * 100))
-            return f'<td class="v{hi}"><b>{E(v[1])}</b><i style="width:{w}%"></i><small>{v[2]}º / {v[3]}</small></td>'
+            return f'<td class="v{hi}"><b>{E(v[1])}</b><i style="width:{w}%"></i><small>{(str(v[2]) + "º / " + str(n)) if v[2] else ""}</small></td>'
         out += f'<tr><td class="k"><a href="{url}">{E(lab)}</a><small>{E(unit)}{" · " + E(yr) if yr else ""}</small></td>{cell(va, vb)}{cell(vb, va)}</tr>'
     return f'<table class="cmp"><thead><tr><th>{E(c["ind"])}</th><th>{E(nm.get(a, a))}</th><th>{E(nm.get(b, b))}</th></tr></thead><tbody>{out}</tbody></table>'
 def tradehtml(lg, DT, a, b, T):
@@ -79,7 +109,11 @@ def tradehtml(lg, DT, a, b, T):
     def lst(L): return '<ol>' + ''.join(f'<li>{E(n)} <span class="note">{E(money(lg, v))}</span></li>' for n, v in L) + '</ol>'
     return (f'<h2>{E(c["com"])}</h2><div class="tg"><div class="box"><h3>{E(c["vende"].format(a=nm[a], b=nm[b]))}</h3><p class="big">{E(money(lg, T["x"]))}</p><small>{E(c["prod"])}</small>{lst(T["xp"])}</div>'
             f'<div class="box"><h3>{E(c["compra"].format(a=nm[a], b=nm[b]))}</h3><p class="big">{E(money(lg, T["m"]))}</p><small>{E(c["prod"])}</small>{lst(T["mp"])}</div></div><p class="note">{E(c["ano"].format(y=T["y"]))}</p>')
-CSS2 = """.pick{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin:18px 0}.pick label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+CSS2 = """.esc{border-color:var(--gold)!important;color:var(--gold)!important}.esc.on{background:rgba(227,195,90,.12)!important}
+.selp{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 16px;background:#16130f}.selh{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.selh input{flex:1 1 200px;font:inherit;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,240,210,.3);background:#0f0d0a;color:var(--ink)}
+.selh button,.chip,.all{font:inherit;font-size:13.5px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}.selh .ok{border-color:var(--gold);color:var(--gold)}
+.sg h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 0 6px}.sg h3 .all{font-size:12px;padding:2px 8px;margin-left:6px;text-transform:none;letter-spacing:0;color:var(--mute)}.chip{margin:0 6px 6px 0}.chip.on{background:rgba(227,195,90,.16);border-color:var(--gold);color:var(--gold)}
+.pick{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin:18px 0}.pick label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 .pick input{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,240,210,.3);background:#0f0d0a;color:var(--ink)}.pick input:focus{outline:none;border-color:var(--gold)}
 .pick button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}.sw{position:relative}.dd{position:absolute;left:0;right:0;top:100%;z-index:5;background:#1c1914;border:1px solid var(--line);border-radius:10px;display:none;max-height:260px;overflow:auto}
 .dd a{display:block;padding:8px 12px;color:var(--ink);text-decoration:none}.dd a:hover{background:rgba(227,195,90,.1)}
@@ -92,17 +126,17 @@ td.v b{display:block;font-variant-numeric:tabular-nums}td.v i{display:block;heig
 JS = r"""<script>
 const L=%(L)s, DT_URL='/cmp/%(lg)s.json';let DT=null,HS=null;const N=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-let A=null,B=null;
+let A=null,B=null,SEL=null,DEFK=[];
 function money(v){let x,u;if(v>=1000){x=(v/1000).toFixed(1);u=L.bi}else{x=Math.round(v)+'';u=L.mi}x=Number(x).toLocaleString(L.loc,{maximumFractionDigits:1});return 'US$ '+x+' '+u}
 function bySlug(s){return DT.c.find(x=>x[2]===s)}
 function dd(inp,box,set){inp.addEventListener('input',()=>{const v=N(inp.value.trim());if(!v){box.style.display='none';return}const a=DT.c.filter(x=>N(x[1]).includes(v)).sort((x,y)=>(N(x[1]).startsWith(v)?0:1)-(N(y[1]).startsWith(v)?0:1)).slice(0,8);
  box.innerHTML=a.map(x=>'<a href="#" data-i="'+x[0]+'">'+esc(x[1])+'</a>').join('');box.style.display=a.length?'block':'none';box.querySelectorAll('a').forEach(e=>e.onclick=ev=>{ev.preventDefault();set(DT.c.find(x=>x[0]===e.dataset.i));box.style.display='none'})});}
-function cell(v,o,mx){if(!v)return '<td class="v">—</td>';const hi=o&&v[0]>o[0]?' hi':'';const w=Math.max(2,Math.round(Math.abs(v[0])/mx*100));return '<td class="v'+hi+'"><b>'+esc(v[1])+'</b><i style="width:'+w+'%%"></i><small>'+v[2]+'º / '+v[3]+'</small></td>'}
+function cell(v,o,mx,n){if(!v)return '<td class="v">—</td>';const hi=o&&v[0]>o[0]?' hi':'';const w=Math.max(2,Math.round(Math.abs(v[0])/mx*100));return '<td class="v'+hi+'"><b>'+esc(v[1])+'</b><i style="width:'+w+'%%"></i><small>'+(v[2]?v[2]+'º / '+n:'')+'</small></td>'}
 function render(){if(!A||!B){$('out').innerHTML='<p class="note">'+L.escolha+'</p>';return}
- const url=L.dir+'?a='+A[2]+'&b='+B[2];history.replaceState(null,'',url);document.title=L.pt.replace('{a}',A[1]).replace('{b}',B[1])+' · '+L.nome;
+ const cur=DT.i.filter(x=>SEL.has(x[0])).map(x=>x[0]),same=cur.length===DEFK.length&&cur.every(k=>DEFK.includes(k));const url=L.dir+'?a='+A[2]+'&b='+B[2]+(same?'':'&i='+cur.join('.'));history.replaceState(null,'',url);document.title=L.pt.replace('{a}',A[1]).replace('{b}',B[1])+' · '+L.nome;
  let h='<table class="cmp"><thead><tr><th>'+L.ind+'</th><th>'+esc(A[1])+'</th><th>'+esc(B[1])+'</th></tr></thead><tbody>',g0=null;
- for(const [k,lab,gk,unit,yr,u] of DT.i){const va=(DT.v[A[0]]||{})[k],vb=(DT.v[B[0]]||{})[k];if(!va&&!vb)continue;if(gk!==g0){h+='<tr class="gh"><th colspan="3">'+L.G[gk]+'</th></tr>';g0=gk}
-  const mx=Math.max(va?Math.abs(va[0]):0,vb?Math.abs(vb[0]):0)||1;h+='<tr><td class="k"><a href="'+u+'">'+esc(lab)+'</a><small>'+esc(unit)+(yr?' · '+esc(yr):'')+'</small></td>'+cell(va,vb,mx)+cell(vb,va,mx)+'</tr>'}
+ let nr=0;for(const [k,lab,gk,unit,yr,u,n] of DT.i){if(!SEL.has(k))continue;let va=(DT.v[A[0]]||{})[k],vb=(DT.v[B[0]]||{})[k];if(!va&&!vb)continue;if(k==='nuc'){va=va||[0,'0',0];vb=vb||[0,'0',0]}nr++;if(gk!==g0){h+='<tr class="gh"><th colspan="3">'+esc(gk)+'</th></tr>';g0=gk}
+  const mx=Math.max(va?Math.abs(va[0]):0,vb?Math.abs(vb[0]):0)||1;h+='<tr><td class="k"><a href="'+u+'">'+esc(lab)+'</a><small>'+esc(unit)+(yr?' · '+esc(yr):'')+'</small></td>'+cell(va,vb,mx,n)+cell(vb,va,mx,n)+'</tr>'}if(!nr)h+='<tr><td colspan="3" class="note">'+L.nada+'</td></tr>';
  h+='</tbody></table><div class="acts"><a href="/'+L.cdir+'/'+A[2]+'">'+L.pais.replace('{n}',esc(A[1]))+'</a><a href="/'+L.cdir+'/'+B[2]+'">'+L.pais.replace('{n}',esc(B[1]))+'</a><button id="cp">'+L.link+'</button></div><div id="trd"></div><p class="note">'+L.nota+'</p>';
  $('out').innerHTML=h;$('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href);$('cp').textContent=L.ok};trade()}
 function trade(){const i=DT.tr.indexOf(A[0]);if(i<0){$('trd').innerHTML='';return}const k='tr_'+Math.floor(i/5);
@@ -110,10 +144,18 @@ function trade(){const i=DT.tr.indexOf(A[0]);if(i<0){$('trd').innerHTML='';retur
   const lst=a=>'<ol>'+(a||[]).slice(0,5).map(([h,v])=>'<li>'+esc((HS&&HS[h])||h)+' <span class="note">'+money(v)+'</span></li>').join('')+'</ol>';
   $('trd').innerHTML='<h2>'+L.com+'</h2><div class="tg"><div class="box"><h3>'+esc(L.vende.replace('{a}',A[1]).replace('{b}',B[1]))+'</h3><p class="big">'+money(p[1][0])+'</p><small>'+L.prod+'</small>'+lst(p[1][2])+'</div><div class="box"><h3>'+esc(L.compra.replace('{a}',A[1]).replace('{b}',B[1]))+'</h3><p class="big">'+money(p[2][0])+'</p><small>'+L.prod+'</small>'+lst(p[2][2])+'</div></div><p class="note">'+L.ano.replace('{y}',d.y)+'</p>'};
  const need=[];if(!(window.__TR||{})[A[0]])need.push('/d/'+k+'.js');if(!HS)need.push('/d/'+L.hs+'.js');if(!need.length){go();return}let n=need.length;need.forEach(s=>{const e=document.createElement('script');e.src=s;e.onload=()=>{if(--n===0)go()};document.head.appendChild(e)})}
+function picker(){const btn=$('esc'),pn=$('sel');const lab=()=>{btn.textContent=L.esc+' ('+SEL.size+')'};
+ const draw=()=>{const f=N($('sf').value.trim());let h='',g0=null,gi=[];const fl=DT.i.filter(x=>!f||N(x[1]+' '+x[2]).includes(f));
+  const grp={};fl.forEach(x=>(grp[x[2]]=grp[x[2]]||[]).push(x));
+  for(const g in grp){h+='<div class="sg"><h3>'+esc(g)+' <button class="all" data-g="'+esc(g)+'">'+L.todos+'</button></h3>'+grp[g].map(x=>'<button class="chip'+(SEL.has(x[0])?' on':'')+'" data-k="'+x[0]+'" aria-pressed="'+SEL.has(x[0])+'">'+esc(x[1])+'</button>').join('')+'</div>'}
+  $('sl').innerHTML=h;$('sl').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k;SEL.has(k)?SEL.delete(k):SEL.add(k);b.classList.toggle('on');b.setAttribute('aria-pressed',SEL.has(k));lab();render()});
+  $('sl').querySelectorAll('.all').forEach(b=>b.onclick=()=>{grp[b.dataset.g].forEach(x=>SEL.add(x[0]));draw();lab();render()})};
+ btn.onclick=()=>{pn.hidden=!pn.hidden;btn.classList.toggle('on',!pn.hidden);if(!pn.hidden)draw()};
+ $('sf').oninput=draw;$('sini').onclick=()=>{SEL=new Set(DEFK);draw();lab();render()};$('slim').onclick=()=>{SEL=new Set();draw();lab();render()};$('sok').onclick=()=>{pn.hidden=true;btn.classList.remove('on')};lab()}
 window.ATLAS_CHUNK=(n,d)=>{if(n.slice(0,3)==='tr_'){window.__TR=Object.assign(window.__TR||{},d)}else if(n.slice(0,3)==='hs4'){HS=d}};
-fetch(DT_URL).then(r=>r.json()).then(d=>{DT=d;const q=new URLSearchParams(location.search);A=bySlug(q.get('a')||L.da)||null;B=bySlug(q.get('b')||L.db)||null;
+fetch(DT_URL).then(r=>r.json()).then(d=>{DT=d;const q=new URLSearchParams(location.search);DEFK=DT.i.filter(x=>x[7]).map(x=>x[0]);const qi=q.get('i');SEL=new Set(qi!==null?qi.split('.').filter(k=>DT.i.some(x=>x[0]===k)):DEFK);picker();A=bySlug(q.get('a')||L.da)||null;B=bySlug(q.get('b')||L.db)||null;
  $('ia').value=A?A[1]:'';$('ib').value=B?B[1]:'';dd($('ia'),$('da'),x=>{A=x;$('ia').value=x[1];render()});dd($('ib'),$('db'),x=>{B=x;$('ib').value=x[1];render()});
- $('sw').onclick=()=>{[A,B]=[B,A];$('ia').value=A?A[1]:'';$('ib').value=B?B[1]:'';render()};if(L.static&&A&&B){trade();return}render()});
+ $('sw').onclick=()=>{[A,B]=[B,A];$('ia').value=A?A[1]:'';$('ib').value=B?B[1]:'';render()};if(L.static&&A&&B&&qi===null){trade();return}render()});
 document.addEventListener('click',e=>{if(!e.target.closest('.sw')){$('da').style.display='none';$('db').style.display='none'}});
 </script>"""
 def page(lg, DT, a=None, b=None, TRD=None, HS=None):
@@ -129,6 +171,7 @@ def page(lg, DT, a=None, b=None, TRD=None, HS=None):
     b0 = f'<p class="crumb"><a href="{pc["home"]}">{E(pc["nome"])}</a> › ' + (f'<a href="/{c["dir"]}">{E(c["t"])}</a> › {E(nm[a])} {c["sep"]} {E(nm[b])}' if a else E(c['t'])) + '</p>'
     b0 += f'<h1>{E(title if a else c["t"])}</h1><p class="lead">{E(desc)}</p>'
     b0 += f'<div class="pick"><div class="sw"><label for="ia">{E(c["ga"])}</label><input id="ia" placeholder="{E(c["ph"])}" autocomplete="off"><div class="dd" id="da"></div></div><button id="sw" aria-label="{E(c["troca"])}">⇄</button><div class="sw"><label for="ib">{E(c["gb"])}</label><input id="ib" placeholder="{E(c["ph"])}" autocomplete="off"><div class="dd" id="db"></div></div></div>'
+    b0 += f'<div class="acts"><button id="esc" class="esc">{E(c["esc"])}</button></div><div id="sel" class="selp" hidden><div class="selh"><input id="sf" placeholder="{E(c["filtro"])}" autocomplete="off"><button id="sini">{E(c["ini"])}</button><button id="slim">{E(c["limpa"])}</button><button id="sok" class="ok">{E(c["fecha"])}</button></div><div id="sl"></div></div>'
     if a:
         T = trade(lg, a, b, DT, HS)
         b0 += f'<div id="out">{table(lg, DT, a, b)}<div class="acts"><a href="/{pc["dir"]}/{sl[a]}">{E(c["pais"].format(n=nm[a]))}</a><a href="/{pc["dir"]}/{sl[b]}">{E(c["pais"].format(n=nm[b]))}</a></div><div id="trd">{tradehtml(lg, DT, a, b, T)}</div><p class="note">{E(c["nota"])}</p></div>'

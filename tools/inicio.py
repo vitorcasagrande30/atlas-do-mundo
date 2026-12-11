@@ -8,6 +8,7 @@ R = P.R; SITE = P.SITE; E = html.escape
 FEAT = ['trib', 'pib', 'tur', 'milio', 'vida', 'internet']
 TOPC = ['BRA', 'PRT', 'USA', 'ARG', 'CHN', 'ESP', 'ITA', 'FRA', 'DEU', 'JPN', 'MEX', 'GBR', 'CAN', 'IND', 'ARE', 'CHE']
 NEWS = [
+ ('2026-12-11', 'Comparar: escolha o que comparar entre 80 indicadores; novo grupo Defesa (gasto militar, militares na ativa, ogivas nucleares).', 'Compare: choose what to compare among 80 indicators; new Defense group (military spending, active personnel, nuclear warheads).', 'comparar', 'compare'),
  ('2026-12-11', 'Comparar países: dois países lado a lado, com o comércio entre eles.', 'Compare countries: two countries side by side, with the trade between them.', 'comparar', 'compare'),
  ('2026-12-11', 'Gasto social público agora em 77 países, inclusive o Brasil (proteção social do FMI onde a OCDE não tem dado).', 'Public social spending now covers 77 countries, including Brazil (IMF social protection data where the OECD has none).', 'mapas/estado/gasto-social-publico', 'maps/state/public-social-spending'),
  ('2026-12-11', 'Uma página para cada mapa, com o ranking dos países, e uma para cada país.', 'A page for every map, with the country ranking, and one for every country.', 'mapas', 'maps'),
