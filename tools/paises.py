@@ -15,14 +15,14 @@ CFG = {
    t='{n} em números', d='{n}: população, PIB, inflação, impostos, comércio exterior e turismo, com a fonte e o ano de cada dado.',
    ess='Dados essenciais', nb='Números básicos', est='O Estado em números', com='Comércio exterior', parc='Maiores parceiros comerciais', exp='O que mais vende', imp='O que mais compra',
    tur='Turismo', arr='Chegadas de turistas internacionais', dest='Destinos conhecidos', mapa='Ver {n} no mapa interativo', fontes='Cada número vem da fonte indicada no mapa correspondente; veja <a href="/fontes">Fontes e metodologia</a>.',
-   ind='Indicador', val='Valor', ano='Ano', resumo='Em resumo', pags={'sobre':'Sobre','fontes':'Fontes','paises':'Países'}, rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.',
+   ind='Indicador', val='Valor', ano='Ano', rk='Posição nos mapas do Atlas', pos='Posição', resumo='Em resumo', pags={'mapas':'Mapas','paises':'Países','sobre':'Sobre','fontes':'Fontes'}, rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.',
    abrir='Abrir o mapa', lead='{n} tem {pop} habitantes ({popy})', pib=', PIB de {v} ({y})', ppc=' e renda média de {v} por pessoa em poder de compra ({y})', and_=' e ',
    other='countries', otherl='English', vende='vende', compra='compra'),
  'en': dict(lang='en', dir='countries', nome='Atlas of the World', home='/en', idx='Countries', idxt='Every country in numbers', idxd='A profile of every country with population, economy, taxes, trade and tourism, always with source and year.',
    t='{n} in numbers', d='{n}: population, GDP, inflation, taxes, trade and tourism, with the source and year of every figure.',
    ess='Key facts', nb='Basic numbers', est='Government in numbers', com='Foreign trade', parc='Largest trading partners', exp='Top exports', imp='Top imports',
    tur='Tourism', arr='International tourist arrivals', dest='Well-known destinations', mapa='See {n} on the interactive map', fontes='Every number comes from the source shown on the corresponding map; see <a href="/sources">Sources and methodology</a>.',
-   ind='Indicator', val='Value', ano='Year', resumo='In short', pags={'about':'About','sources':'Sources','countries':'Countries'}, rod='Independent, non-commercial project. Data from official and academic sources, cited on every map.',
+   ind='Indicator', val='Value', ano='Year', rk='Rank in the Atlas maps', pos='Rank', resumo='In short', pags={'maps':'Maps','countries':'Countries','about':'About','sources':'Sources'}, rod='Independent, non-commercial project. Data from official and academic sources, cited on every map.',
    abrir='Open the map', lead='{n} has a population of {pop} ({popy})', pib=', a GDP of {v} ({y})', ppc=' and an average income of {v} per person in purchasing power ({y})', and_=' and ',
    other='paises', otherl='Português', vende='sells', compra='buys'),
 }
@@ -80,6 +80,7 @@ def parse_px(t):
             else: j += 1
         return r
     return dict(xt=L[tot[0]], x=items(tot[0], tot[1]), mt=L[tot[1]], m=items(tot[1], len(L)))
+RANKS = {}
 def build(lg, D, other, slugs):
     c = CFG[lg]; os.makedirs(os.path.join(R, c['dir']), exist_ok=True); made = []
     for iso, v in D.items():
@@ -118,6 +119,9 @@ def build(lg, D, other, slugs):
             if ok(tr.get('arr')): b += f'<p>{E(c["arr"])}: <b>{E(tr["arr"])}</b> <span class="note">({E((tr.get("arry") or "").split("·")[-1].strip())})</span></p>'
             if tr.get('dest'): b += f'<h3>{E(c["dest"])}</h3><ul class="cols">' + ''.join(f'<li>{E(d[0])}</li>' for d in tr['dest'][:12]) + '</ul>'
             if tr.get('unesco'): b += f'<p class="note">{E(tr["unesco"])}</p>'
+        rk = RANKS.get(lg, {}).get(iso) or []
+        if rk:
+            b += f'<h2>{E(c["rk"])}</h2><table><tr><th>{E(c["ind"])}</th><th class="n">{E(c["val"])}</th><th class="n">{E(c["pos"])}</th></tr>' + ''.join(f'<tr><td><a href="{u}">{E(t)}</a></td><td class="n">{E(f)}</td><td class="n">{p}º / {n}</td></tr>' for t, u, f, p, n in rk) + '</table>'
         res = (v.get('pib') or {}).get('resumo') or ''
         if res: b += f'<h2>{E(c["resumo"])}</h2><p>{E(res)}</p>'
         b += f'<p class="note">{c["fontes"]}</p>'
@@ -140,6 +144,11 @@ def main():
             nm = ((v.get('tur') or {}).get('name') or iso).strip(); s = slug(nm) or iso.lower()
             if s in seen: s = s + '-' + iso.lower()
             seen.add(s); slugs[lg][iso] = s
+    try:
+        import mapas
+        for lg in CFG: RANKS[lg] = mapas.ranks(lg)
+    except Exception as e:
+        print('sem ranking', e)
     a = build('pt', D['pt'], 'en', slugs); b = build('en', D['en'], 'pt', slugs)
     print('pt', len(a), 'en', len(b))
 if __name__ == '__main__':
