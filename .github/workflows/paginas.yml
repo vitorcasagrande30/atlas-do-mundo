@@ -1,0 +1,28 @@
+name: Páginas fixas
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/paginas.py', 'tools/modos.json']
+permissions:
+  contents: write
+jobs:
+  gera:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Gera Sobre, Fontes, Privacidade, sitemap e robots
+        env:
+          ATLAS_CONTATO: ${{ vars.CONTATO_EMAIL }}
+        run: python3 tools/paginas.py
+      - name: Commit se mudou
+        run: |
+          if git diff --quiet; then echo "sem mudança"; exit 0; fi
+          git config user.name "atlas-bot"
+          git config user.email "atlas-bot@users.noreply.github.com"
+          git add -A sobre.html fontes.html privacidade.html about.html sources.html privacy.html sitemap.xml robots.txt
+          git commit -m "Páginas fixas: regeneradas"
+          git push
