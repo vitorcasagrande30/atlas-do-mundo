@@ -109,14 +109,14 @@
    old:['Para quem vende','Sells to','A quién vende','Vend à','Verkauft an','A chi vende']};
   const X=k=>DX[k][LI]; let TX=null, txAsk=false; if(st.depF==null) st.depF=13; if(!st.barV) st.barV='t';
   const a1=applyChunk; applyChunk=function(n,d){ if(n==='trx'){ TX=d; return; } return a1.apply(this,arguments); };
-  const pct=v=>nf(v, v%1&&v<20? 1 : 0)+'%', base2=MODE('pib');
+  const pct=v=>nf(v, v%1&&v<20? 1 : 0)+'%', base2=MODE('pib'), RISK=['#2f7d5b','#7fbf78','#d9cf6a','#e3a550','#e0653f','#b5332e'], RISKR=RISK.slice().reverse();
   if(!MODE('tdep')){
-    const md={k:'tdep',type:'num',label:X('dl'),unit:'%',desc:X('dd'),src:T('src').replace(/^[^:]+:\s*/,''),dom:[10,90],stops:base2.stops,fmt:pct,tick:v=>v+'%'};
+    const md={k:'tdep',type:'num',label:X('dl'),unit:'%',desc:X('dd'),src:T('src').replace(/^[^:]+:\s*/,''),dom:[10,90],stops:RISK,fmt:pct,tick:v=>v+'%'};
     Object.defineProperty(md,'title',{get:()=>`${FN(st.depF)}: ${X('dt')}`,enumerable:true});
     MODES.push(md); IC.tdep='<circle cx="12" cy="12" r="3"/><path d="M12 2v7M12 15v7M2 12h7M15 12h7"/>'; NUM_MODES.push('tdep'); HKEY.tdep='tdep'; IDX.tdep={d:X('dd'),c:X('dc'),f:''}; FIXED.add('tdep'); NEED.tdep=['trx']; DCM.tdep=['calc','2024'];
     HSER.tdep=rid=>{ const d=TX&&TX.dep[R[rid].iso]; const x=d&&d[st.depF]; return x? x[1] : null; };
-    const mb={k:'barr',label:X('bl'),desc:X('bd'),src:X('bs'),stops:base2.stops};
-    Object.defineProperties(mb,{type:{value:'num',enumerable:true},title:{get:()=>X(st.barV==='t'?'bt':'ba'),enumerable:true},unit:{get:()=>st.barV==='t'? '%' : '',enumerable:true},dom:{get:()=>st.barV==='t'? [0,15] : [1.5,4.2],enumerable:true},fmt:{get:()=>st.barV==='t'? pct : (v=>nf(v,1)),enumerable:true},tick:{get:()=>st.barV==='t'? (v=>v+'%') : (v=>nf(v,1)),enumerable:true}});
+    const mb={k:'barr',label:X('bl'),desc:X('bd'),src:X('bs')};
+    Object.defineProperties(mb,{type:{value:'num',enumerable:true},stops:{get:()=>st.barV==='t'? RISK : RISKR,enumerable:true},title:{get:()=>X(st.barV==='t'?'bt':'ba'),enumerable:true},unit:{get:()=>st.barV==='t'? '%' : '',enumerable:true},dom:{get:()=>st.barV==='t'? [0,15] : [1.5,4.2],enumerable:true},fmt:{get:()=>st.barV==='t'? pct : (v=>nf(v,1)),enumerable:true},tick:{get:()=>st.barV==='t'? (v=>v+'%') : (v=>nf(v,1)),enumerable:true}});
     MODES.push(mb); IC.barr='<path d="M3 20V8M21 20V8M3 12h18M3 16h18M8 12v4M13 12v4M18 12v4"/>'; NUM_MODES.push('barr'); HKEY.barr='barr'; IDX.barr={d:X('bd'),c:V('how'),f:''}; FIXED.add('barr'); NEED.barr=['trx']; DCM.barr=['obs','2023'];
     HSER.barr=rid=>{ const x=TX&&(st.barV==='t'? TX.tar : TX.lpi)[R[rid].iso]; return x? x[0] : null; };
     const gc=GROUPS.find(g=>g[1].includes('rel')); if(gc) gc[1].splice(2,0,'tdep','barr');

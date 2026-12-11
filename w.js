@@ -42,6 +42,16 @@
       const h=`<div class="bsc kfb ricob"><h4>${T('card')}</h4>${row(T('rp'),p)}${po? row(T('rpo'),po) : ''}${row(T('rc'),c)}${reg? `<p class="ricor">${reg}</p>` : ''}</div>`;
       const at=el.querySelector('.estc')||el.querySelector('.expb')||el.querySelector('.bsc'); const dv=document.createElement('div'); dv.innerHTML=h; if(at) at.insertAdjacentElement('afterend',dv.firstChild); else el.appendChild(dv.firstChild);
     }catch(e){ console.warn(e); } return r; };
-  const css=document.createElement('style'); css.textContent='.ricob h4{margin:0 0 4px}.ricor{font-size:12.5px;color:var(--ink);line-height:1.4;margin:8px 0 2px;padding:8px 10px;border-left:3px solid #e3c35a;background:rgba(227,195,90,.07);border-radius:0 8px 8px 0}'; document.head.appendChild(css);
+
+  // ficha coerente com a seção aberta: blocos de outras seções ficam recolhidos em "Mais sobre o país"
+  const MAIS=['Mais sobre o país','More about the country','Más sobre el país','Plus sur le pays','Mehr über das Land','Altro sul paese'][LI];
+  const OWN={estc:['trib'],ricob:['trib'],expb:['pib','trib'],relb:['rel','pxexp'],pxb:['rel','pxexp'],xvia:['tur']};
+  const pz=panel; panel=function(){ const r=pz.apply(this,arguments); try{ const el=document.getElementById('region'); if(!el||st.tp||st.city||!st.sel) return r; const g=GROUPS.find(G=>G[1].includes(st.mode)); if(!g||g===GROUPS[0]) return r;
+      let box=el.querySelector('details.maisp'); const mv=[];
+      for(const c in OWN){ if(OWN[c].some(k=>g[1].includes(k))) continue; el.querySelectorAll(':scope > .'+c+', :scope > div > .'+c).forEach(b=>{ if(!b.closest('details.maisp')) mv.push(b); }); }
+      if(!mv.length) return r; if(!box){ box=document.createElement('details'); box.className='maisp'; box.innerHTML=`<summary>${MAIS}</summary>`; box.open=!!window.ATLAS_MAISOPEN; box.addEventListener('toggle',()=>{ window.ATLAS_MAISOPEN=box.open; }); el.appendChild(box); }
+      mv.forEach(b=>box.appendChild(b)); const s2=el.querySelector(':scope > .sub2:last-of-type'); el.appendChild(box);
+    }catch(e){ console.warn(e); } return r; };
+  const css=document.createElement('style'); css.textContent='details.maisp{margin:12px 0 4px;border-top:1px solid rgba(255,240,210,.14);padding-top:8px}details.maisp>summary{cursor:pointer;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:#e3c35a;padding:6px 0;list-style:none}details.maisp>summary::before{content:"+ "}details.maisp[open]>summary::before{content:"− "}.ricob h4{margin:0 0 4px}.ricor{font-size:12.5px;color:var(--ink);line-height:1.4;margin:8px 0 2px;padding:8px 10px;border-left:3px solid #e3c35a;background:rgba(227,195,90,.07);border-radius:0 8px 8px 0}'; document.head.appendChild(css);
   try{ legend(); }catch(e){}
 })();
