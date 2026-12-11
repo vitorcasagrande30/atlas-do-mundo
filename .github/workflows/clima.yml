@@ -20,7 +20,7 @@ jobs:
           key: cru-ts-4.10
       - name: Baixa o CRU TS e refaz os mapas de clima
         run: |
-          pip install -q netCDF4 numpy scipy pillow
+          pip install -q netCDF4 numpy scipy pillow xarray zarr fsspec aiohttp requests
           python3 tools/clima_cru.py
       - uses: actions/cache/save@v4
         if: always()
