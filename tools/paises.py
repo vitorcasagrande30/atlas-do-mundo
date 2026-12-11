@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Gera uma página estática por país (pt em /paises/<slug>, en em /countries/<slug>) e os índices,
+a partir de tools/paises_pt.json e tools/paises_en.json (extraídos das fichas do próprio site)."""
+import json, os, re, html, unicodedata, datetime
+R = os.path.join(os.path.dirname(__file__), '..')
+SITE = 'https://atlasoftheworld.org'
+E = html.escape
+CT = os.environ.get('ATLAS_CONTATO', '').strip()
+ISSUES = 'https://github.com/vitorcasagrande30/atlas-do-mundo/issues'
+def slug(s):
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+CFG = {
+ 'pt': dict(lang='pt-BR', dir='paises', nome='Atlas do Mundo', home='/pt', idx='Países', idxt='Todos os países em números', idxd='Ficha de cada país do mundo com população, economia, impostos, comércio e turismo, sempre com fonte e ano.',
+   t='{n} em números', d='{n}: população, PIB, inflação, impostos, comércio exterior e turismo, com a fonte e o ano de cada dado.',
+   ess='Dados essenciais', nb='Números básicos', est='O Estado em números', com='Comércio exterior', parc='Maiores parceiros comerciais', exp='O que mais vende', imp='O que mais compra',
+   tur='Turismo', arr='Chegadas de turistas internacionais', dest='Destinos conhecidos', mapa='Ver {n} no mapa interativo', fontes='Cada número vem da fonte indicada no mapa correspondente; veja <a href="/fontes">Fontes e metodologia</a>.',
+   ind='Indicador', val='Valor', ano='Ano', resumo='Em resumo', pags={'sobre':'Sobre','fontes':'Fontes','paises':'Países'}, rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.',
+   abrir='Abrir o mapa', lead='{n} tem {pop} habitantes ({popy})', pib=', PIB de {v} ({y})', ppc=' e renda média de {v} por pessoa em poder de compra ({y})', and_=' e ',
+   other='countries', otherl='English', vende='vende', compra='compra'),
+ 'en': dict(lang='en', dir='countries', nome='Atlas of the World', home='/en', idx='Countries', idxt='Every country in numbers', idxd='A profile of every country with population, economy, taxes, trade and tourism, always with source and year.',
+   t='{n} in numbers', d='{n}: population, GDP, inflation, taxes, trade and tourism, with the source and year of every figure.',
+   ess='Key facts', nb='Basic numbers', est='Government in numbers', com='Foreign trade', parc='Largest trading partners', exp='Top exports', imp='Top imports',
+   tur='Tourism', arr='International tourist arrivals', dest='Well-known destinations', mapa='See {n} on the interactive map', fontes='Every number comes from the source shown on the corresponding map; see <a href="/sources">Sources and methodology</a>.',
+   ind='Indicator', val='Value', ano='Year', resumo='In short', pags={'about':'About','sources':'Sources','countries':'Countries'}, rod='Independent, non-commercial project. Data from official and academic sources, cited on every map.',
+   abrir='Open the map', lead='{n} has a population of {pop} ({popy})', pib=', a GDP of {v} ({y})', ppc=' and an average income of {v} per person in purchasing power ({y})', and_=' and ',
+   other='paises', otherl='Português', vende='sells', compra='buys'),
+}
+CSS = """:root{--bg:#14120e;--ink:#efe6d2;--mute:#a89d86;--gold:#e3c35a;--line:rgba(255,240,210,.14)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}a{color:var(--gold)}
+header,main,footer{max-width:900px;margin:0 auto;padding:0 20px}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.logo{font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:.14em;color:var(--gold);text-decoration:none;font-size:20px;text-transform:uppercase}nav a{margin-left:16px;text-decoration:none;color:var(--ink);font-size:14.5px}
+.crumb{font-size:13px;color:var(--mute);margin:18px 0 0}.crumb a{color:var(--mute)}h1{font-family:Cinzel,Georgia,serif;font-size:32px;letter-spacing:.03em;margin:8px 0 8px}
+h2{font-size:19px;margin:32px 0 10px;color:var(--gold)}h3{font-size:15px;margin:18px 0 6px;color:var(--ink)}.lead{color:#d8cfbc;font-size:17.5px;margin-top:0}
+.cta{display:inline-block;margin:8px 0 0;padding:10px 16px;border:1px solid var(--gold);border-radius:10px;text-decoration:none;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600;font-size:13px}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td.y{color:var(--mute);width:70px;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02)}
+ul.cols{columns:3 200px;padding-left:18px;font-size:14.5px}.note{color:var(--mute);font-size:13.5px}
+footer{margin-top:48px;padding-top:18px;padding-bottom:40px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}footer a{color:var(--mute)}"""
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">'
+def contato(lg):
+    return f'<a href="mailto:{E(CT)}">{E(CT)}</a>' if CT else f'<a href="{ISSUES}">GitHub</a>'
+def tok():
+    m = re.search(r'data-cf-beacon=.\{"token": "([0-9a-f]+)"', open(os.path.join(R, 'pt.html'), encoding='utf-8').read())
+    return m.group(1) if m else ''
+TOK = tok()
+def shell(lg, path, opath, title, desc, body, ld=None):
+    c = CFG[lg]; o = 'en' if lg == 'pt' else 'pt'
+    nav = ''.join(f'<a href="/{s}">{E(t)}</a>' for s, t in c['pags'].items()) + f'<a href="{opath}" hreflang="{CFG[o]["lang"]}">{c["otherl"]}</a>'
+    cf = f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{TOK}"}}\'></script>' if TOK else ''
+    lds = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''
+    return f"""<!DOCTYPE html>
+<html lang="{c['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(title)} · {E(c['nome'])}</title><meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{SITE}{path}"><link rel="alternate" hreflang="{c['lang']}" href="{SITE}{path}"><link rel="alternate" hreflang="{CFG[o]['lang']}" href="{SITE}{opath}">
+<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:image" content="{SITE}/og.png"><meta property="og:url" content="{SITE}{path}"><meta property="og:type" content="article">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">{FONTS}<style>{CSS}</style>{lds}</head>
+<body><header><a class="logo" href="{c['home']}">{E(c['nome'])}</a><nav>{nav}</nav></header>
+<main>{body}</main>
+<footer><p>{E(c['rod'])}</p><p><a href="{c['home']}">{E(c['abrir'])}</a> · {contato(lg)}</p></footer>{cf}
+</body></html>"""
+def popw(lg, v):
+    if lg == 'pt': return re.sub(r' mi$', ' milhões de', re.sub(r' bi$', ' bilhões de', v))
+    return re.sub(r'([\d.]+)M$', r'\1 million', re.sub(r'([\d.]+)B$', r'\1 billion', re.sub(r'([\d.]+)K$', r'\1 thousand', v)))
+def ok(v): return v and v.strip() not in ('—', '-', '')
+def parse_rel(t):
+    L = [x.strip() for x in t.split('\n') if x.strip()]; out = []
+    for i in range(len(L) - 1):
+        if re.match(r'^US\$ [\d.,]+ ?(bi|mi|mil|tri|bn|m|k|tn|thousand)?$', L[i + 1]) and not L[i].startswith('US$') and len(out) < 8 and not re.search(r'%|·', L[i]):
+            out.append((L[i], L[i + 1]))
+    stop = [j for j, x in enumerate(out) if False]
+    return out[:5]
+def parse_px(t):
+    L = [x.strip() for x in t.split('\n') if x.strip()]; tot = [j for j, x in enumerate(L) if re.match(r'^US\$ [\d.,]+ ?\w*$', x)]
+    if len(tot) < 2: return None
+    def items(a, b):
+        r = []; j = a + 1
+        while j < b - 1 and len(r) < 5:
+            if '·' in L[j + 1] and L[j + 1].startswith('US$'): r.append((L[j], L[j + 1])); j += 2
+            else: j += 1
+        return r
+    return dict(xt=L[tot[0]], x=items(tot[0], tot[1]), mt=L[tot[1]], m=items(tot[1], len(L)))
+def build(lg, D, other, slugs):
+    c = CFG[lg]; os.makedirs(os.path.join(R, c['dir']), exist_ok=True); made = []
+    for iso, v in D.items():
+        tr = v.get('tur') or {}; nm = (tr.get('name') or '').strip()
+        if not nm or not tr.get('nb'): continue
+        s = slugs[lg][iso]; path = f"/{c['dir']}/{s}"; opath = f"/{CFG[other]['dir']}/{slugs[other][iso]}"
+        nb = [x for x in tr['nb'] if ok(x[1])]
+        if len(nb) < 2: continue
+        g = {x[3]: x for x in nb}
+        lead = ''
+        if 'popt' in g:
+            lead = c['lead'].format(n=nm, pop=popw(lg, g['popt'][1]), popy=g['popt'][2])
+            if 'pibtot' in g: lead += c['pib'].format(v=g['pibtot'][1], y=g['pibtot'][2])
+            if 'pib' in g: lead += c['ppc'].format(v=g['pib'][1], y=g['pib'][2])
+            lead += '.'
+        cx = v.get('c'); mode = 'pib'
+        maplink = f"{c['home']}#{mode}-foto-mundo-z{40 if not cx else 40}-{abs(round(cx[0])) if cx else 0}{'w' if cx and cx[0] < 0 else 'e'}-{abs(round(cx[1])) if cx else 0}{'s' if cx and cx[1] < 0 else 'n'}"
+        b = f'<p class="crumb"><a href="{c["home"]}">{E(c["nome"])}</a> › <a href="/{c["dir"]}">{E(c["idx"])}</a> › {E(nm)}</p><h1>{E(c["t"].format(n=nm))}</h1>'
+        if lead: b += f'<p class="lead">{E(lead)}</p>'
+        b += f'<p><a class="cta" href="{maplink}">{E(c["mapa"].format(n=nm))}</a></p>'
+        ess = [x for x in tr.get('ess') or [] if ok(x[1])]
+        b += '<div class="grid">'
+        if ess: b += f'<div class="box"><h2 style="margin-top:4px">{E(c["ess"])}</h2><table>' + ''.join(f'<tr><td>{E(x[0])}</td><td class="n">{E(x[1])}</td></tr>' for x in ess) + '</table></div>'
+        b += f'<div class="box"><h2 style="margin-top:4px">{E(c["nb"])}</h2><table>' + ''.join(f'<tr><td>{E(x[0])}</td><td class="n">{E(x[1])}</td><td class="y">{E(x[2])}</td></tr>' for x in nb) + '</table></div></div>'
+        est = [x for x in (v.get('trib') or {}).get('est') or [] if ok(x[1])]
+        if est: b += f'<h2>{E(c["est"])}</h2><table>' + ''.join(f'<tr><td>{E(x[0].capitalize() if x[0].isupper() else x[0])}</td><td class="n">{E(x[1])}</td><td class="note">{E(x[2])}</td></tr>' for x in est) + '</table>'
+        rl = v.get('rel') or {}; par = parse_rel(rl.get('rel') or ''); px = parse_px(rl.get('px') or '')
+        if par or px:
+            b += f'<h2>{E(c["com"])}</h2><div class="grid">'
+            if par: b += f'<div class="box"><h3>{E(c["parc"])}</h3><table>' + ''.join(f'<tr><td>{E(a)}</td><td class="n">{E(x)}</td></tr>' for a, x in par) + '</table></div>'
+            if px and px['x']: b += f'<div class="box"><h3>{E(c["exp"])} · {E(px["xt"])}</h3><table>' + ''.join(f'<tr><td>{E(a)}</td><td class="n">{E(x)}</td></tr>' for a, x in px['x']) + '</table></div>'
+            if px and px['m']: b += f'<div class="box"><h3>{E(c["imp"])} · {E(px["mt"])}</h3><table>' + ''.join(f'<tr><td>{E(a)}</td><td class="n">{E(x)}</td></tr>' for a, x in px['m']) + '</table></div>'
+            b += '</div>'
+        if ok(tr.get('arr')) or tr.get('dest'):
+            b += f'<h2>{E(c["tur"])}</h2>'
+            if ok(tr.get('arr')): b += f'<p>{E(c["arr"])}: <b>{E(tr["arr"])}</b> <span class="note">({E((tr.get("arry") or "").split("·")[-1].strip())})</span></p>'
+            if tr.get('dest'): b += f'<h3>{E(c["dest"])}</h3><ul class="cols">' + ''.join(f'<li>{E(d[0])}</li>' for d in tr['dest'][:12]) + '</ul>'
+            if tr.get('unesco'): b += f'<p class="note">{E(tr["unesco"])}</p>'
+        res = (v.get('pib') or {}).get('resumo') or ''
+        if res: b += f'<h2>{E(c["resumo"])}</h2><p>{E(res)}</p>'
+        b += f'<p class="note">{c["fontes"]}</p>'
+        desc = c['d'].format(n=nm)
+        ld = {"@context": "https://schema.org", "@type": "WebPage", "name": c['t'].format(n=nm), "description": desc, "inLanguage": c['lang'], "url": SITE + path,
+              "about": {"@type": "Country", "name": nm}, "isPartOf": {"@type": "WebSite", "name": c['nome'], "url": SITE},
+              "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": c['nome'], "item": SITE + c['home']}, {"@type": "ListItem", "position": 2, "name": c['idx'], "item": f"{SITE}/{c['dir']}"}, {"@type": "ListItem", "position": 3, "name": nm}]}}
+        open(os.path.join(R, c['dir'], s + '.html'), 'w', encoding='utf-8').write(shell(lg, path, opath, c['t'].format(n=nm), desc, b, ld))
+        made.append((nm, s, iso))
+    made.sort(key=lambda x: unicodedata.normalize('NFKD', x[0]).encode('ascii', 'ignore').decode().lower())
+    body = f'<p class="crumb"><a href="{c["home"]}">{E(c["nome"])}</a> › {E(c["idx"])}</p><h1>{E(c["idxt"])}</h1><p class="lead">{E(c["idxd"])}</p><ul class="cols">' + ''.join(f'<li><a href="/{c["dir"]}/{s}">{E(n)}</a></li>' for n, s, i in made) + '</ul>'
+    open(os.path.join(R, c['dir'] + '.html'), 'w', encoding='utf-8').write(shell(lg, '/' + c['dir'], '/' + CFG[other]['dir'], c['idxt'], c['idxd'], body))
+    return made
+def main():
+    D = {lg: json.load(open(os.path.join(R, 'tools', f'paises_{lg}.json'), encoding='utf-8')) for lg in CFG}
+    slugs = {lg: {} for lg in CFG}
+    for lg in CFG:
+        seen = set()
+        for iso, v in D[lg].items():
+            nm = ((v.get('tur') or {}).get('name') or iso).strip(); s = slug(nm) or iso.lower()
+            if s in seen: s = s + '-' + iso.lower()
+            seen.add(s); slugs[lg][iso] = s
+    a = build('pt', D['pt'], 'en', slugs); b = build('en', D['en'], 'pt', slugs)
+    print('pt', len(a), 'en', len(b))
+if __name__ == '__main__':
+    main()
