@@ -1,1 +1,1 @@
-ATLAS_CHUNK("lug_11m",[[158.332,6.842,846967,3,"FSM","Nan madol.jpg","Nan Madol","","","","",""]]);
+ATLAS_CHUNK("lug_11m",[[158.332,6.842,846967,3,"FSM","Nan madol.jpg","Nan Madol","Nan Madol","Nan Madol","Nan Madol","Nan Madol","Nan Madol"]]);

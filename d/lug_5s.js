@@ -1,1 +1,1 @@
-ATLAS_CHUNK("lug_5s",[[-5.683,-15.95,578060,1,"SHN","Longwood House le 12 janvier 2008.jpg","Longwood House","Casa de Longwood","","","",""],[-29.326,-20.508,1096095,4,"BRA","Trindade e Martim Vaz.jpg","Trindade","","Isla de Trinidad","","",""]]);
+ATLAS_CHUNK("lug_5s",[[-5.683,-15.95,578060,1,"SHN","Longwood House le 12 janvier 2008.jpg","Longwood House","Casa de Longwood","Longwood House","Longwood House","Longwood House","Longwood House"],[-29.326,-20.508,1096095,4,"BRA","Trindade e Martim Vaz.jpg","Trindade","Trindade","Isla de Trinidad","Trindade","Trindade",""]]);
