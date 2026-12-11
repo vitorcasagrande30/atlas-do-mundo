@@ -2529,7 +2529,7 @@ try{ loadChunk('flags').then(()=>{ if(st.sel && !st.tp && !st.city) panel(); if(
     b.className='chip panel'; b.id='langBtn'; b.setAttribute('aria-haspopup','true'); b.setAttribute('aria-label','Language');
     b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>'+cur.toUpperCase();
     m.id='langMenu'; m.className='panel'; m.setAttribute('role','menu');
-    m.innerHTML=LG.map(([k,n])=>'<a class="chip'+(k===cur?' on':'')+'" role="menuitem" href="'+root+k+'" hreflang="'+k+'" lang="'+k+'" data-lg="'+k+'"><i></i>'+n+'</a>').join('');
+    m.innerHTML=LG.map(([k,n])=>'<a class="chip'+(k===cur?' on':'')+'" role="menuitem" href="'+root+({pt:'mapa',en:'map'}[k]||k)+'" hreflang="'+k+'" lang="'+k+'" data-lg="'+k+'"><i></i>'+n+'</a>').join('');
     if(cur!=='pt') m.insertAdjacentHTML('beforeend','<div class="sub2 lgnote">'+'Traducción automática. El original está en portugués.'+'</div>');
     chips.appendChild(b); chips.appendChild(m);
     b.addEventListener('click',e=>{ e.stopPropagation(); const t=document.getElementById('tools'); if(t) t.classList.remove('open'); m.classList.toggle('open'); });
