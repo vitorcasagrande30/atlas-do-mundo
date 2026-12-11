@@ -63,7 +63,7 @@ def build(lg):
             hashv = f"{P.CFG[lg]['murl']}#{m['k']}-foto-mundo-z20-10e-20n"
             b = f'<p class="crumb"><a href="{c["home"]}">{E(P.CFG[lg]["nome"])}</a> › <a href="/{c["dir"]}">{E(c["idx"])}</a> › <a href="/{c["dir"]}/{gsl}">{E(g)}</a> › {E(m["label"])}</p>'
             b += f'<h1>{E(m["title"] or m["label"])}</h1><p class="lead">{E(m.get("desc") or "")}</p>'
-            b += f'<div class="mapf"><iframe src="{hashv}" title="{E(m["title"] or m["label"])}" loading="lazy" allowfullscreen></iframe></div><p><a class="cta" href="{hashv}">{E(c["full"])}</a></p>'
+            b += f'<div class="mapf"><iframe src="{hashv.replace("#", "?limpo=1#", 1)}" title="{E(m["title"] or m["label"])}" loading="lazy" allowfullscreen></iframe></div><p><a class="cta" href="{hashv}">{E(c["full"])}</a></p>'
             b += f'<p class="note"><b>{E(c["selo"].get(m.get("dcl"), ""))}</b> · {E(c["ano"])} {E(m.get("dy") or str(m.get("year") or ""))}' + (f' · {E(m["unit"])}' if m.get('unit') else '') + f'<br>{E(c["fonte"])}: {E(m.get("src") or "")}</p>'
             if rows and m.get('type') != 'cat':
                 b += f'<h2>{E(c["rk"])}</h2><p>{E(c["top"].format(a=rows[0][1], av=rows[0][3], z=rows[-1][1], zv=rows[-1][3]))}</p><table class="rk"><tr><th class="n">#</th><th>{E(c["pais"])}</th><th class="n">{E(c["val"])}</th></tr>'
