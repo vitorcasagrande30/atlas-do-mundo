@@ -26,7 +26,9 @@
   const need=(n,cb)=>{ if(asked[n]) return; asked[n]=1; loadChunk(n).then(()=>{ try{ cb&&cb(); }catch(e){} }).catch(()=>{ asked[n]=0; }); };
   const money=v=>{ if(v==null) return '—'; const a=Math.abs(v), s=v<0?'−':''; return a>=1000? `${s}US$ ${nf(a/1000, a>=100000? 0 : a>=10000? 1 : 2)} ${T('bi')}` : `${s}US$ ${nf(a, a>=100? 0 : 1)} ${T('mi')}`; };
   const pname=c=>(HS&&HS[c]) || `${FN(famOf(c))} · SH ${c}`;
-  const pair=(a,b)=>{ const da=TRD[a], db=TRD[b]; let r=da&&da.p.find(x=>x[0]===b); if(r) return {x:r[1],m:r[2],hx:r[3],hm:r[4],wx:da.x}; r=db&&db.p.find(x=>x[0]===a); if(r) return {x:r[2],m:r[1],hx:r[4],hm:r[3],wx:da? da.x : null}; return null; };
+  const pair=(a,b)=>{ const da=TRD[a], db=TRD[b], Y=st.relY&&st.relY!==2024? String(st.relY) : null; let r=da&&da.p.find(x=>x[0]===b);
+    if(r){ const yy=Y&&r[5]&&r[5][Y]; return {x:yy? yy[0] : r[1],m:yy? yy[1] : r[2],hx:r[3],hm:r[4],wx:Y? null : da.x}; }
+    r=db&&db.p.find(x=>x[0]===a); if(r){ const yy=Y&&r[5]&&r[5][Y]; return {x:yy? yy[1] : r[2],m:yy? yy[0] : r[1],hx:r[4],hm:r[3],wx:Y||!da? null : da.x}; } return null; };
   const sideHTML=(from,to,s,wx)=>{ if(!s||!s[0]) return `<div class="relS"><h5>${esc(NM(from))} → ${esc(NM(to))}</h5><p class="reln">${T('none')}</p></div>`;
     const fs=s[1].map((p,i)=>[p,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);
     return `<div class="relS"><h5>${esc(NM(from))} → ${esc(NM(to))}</h5><div class="relv">${money(s[0])}${wx? `<small>${nf(100*s[0]/wx, 100*s[0]/wx<10? 1 : 0)}% ${T('share')} ${esc(NM(from))}</small>` : ''}</div>
@@ -45,16 +47,22 @@
     if(!L.length) return h+`<p class="reln">${AGT('no')}</p>`;
     const sh=L.slice(0,4); h+=sh.map(r=>`<div class="agr"><b>${esc(agName(r,a,b))}</b><span>${AGT(r[2][0])}${r[2].length>1? ' · '+AGT('sv') : ''} · ${r[3]||''}${r[5]==='eu'? ' · '+AGT('pv') : ''}</span></div>`).join('');
     if(L.length>4) h+=`<p class="reln" style="margin-top:2px">+${L.length-4} ${AGT('more')}: ${L.slice(4).map(r=>esc(agName(r,a,b))).join('; ')}</p>`; return h; };
+  const SVT={h:['Serviços (turismo, transporte, finanças, tecnologia…)','Services (travel, transport, finance, tech…)','Servicios (turismo, transporte, finanzas, tecnología…)','Services (tourisme, transport, finance, numérique…)','Dienstleistungen (Reisen, Transport, Finanzen, IT…)','Servizi (turismo, trasporti, finanza, tecnologia…)'],
+   e:['estimativa','estimate','estimación','estimation','Schätzung','stima'],
+   src:['Serviços: OCDE e OMC, BaTIS (comércio de serviços entre pares, estimativa equilibrada).','Services: OECD and WTO, BaTIS (bilateral trade in services, balanced estimate).','Servicios: OCDE y OMC, BaTIS (comercio de servicios entre pares, estimación equilibrada).','Services : OCDE et OMC, BaTIS (commerce de services bilatéral, estimation équilibrée).','Dienstleistungen: OECD und WTO, BaTIS (bilateraler Dienstleistungshandel, abgeglichene Schätzung).','Servizi: OCSE e OMC, BaTIS (commercio di servizi bilaterale, stima bilanciata).']};
+  const svHTML=(a,b)=>{ let v=TRD[a]&&TRD[a].sv&&TRD[a].sv[b], y=TRD[a]&&TRD[a].svy; if(!v){ const w=TRD[b]&&TRD[b].sv&&TRD[b].sv[a]; if(w){ v=[w[1],w[0]]; y=TRD[b].svy; } } if(!v) return '';
+    const ln=(x,z,val)=>`<div class="ib"><span>${esc(NM(x))} → ${esc(NM(z))}</span><b style="grid-column:2/4;text-align:right">${money(val)}</b></div>`;
+    return `<div class="relt" style="margin-top:10px">${SVT.h[LI]} · ${y} · <span style="text-transform:none;font-weight:400">${SVT.e[LI]}</span></div>`+ln(a,b,v[0])+ln(b,a,v[1]); };
   const tfHTML=(a,b)=>{ const ta=TRD[a]&&TRD[a].t, tb=TRD[b]&&TRD[b].t, va=ta&&ta[b], vb=tb&&tb[a]; if(va==null&&vb==null) return '';
     const ln=(x,y,v,yr)=> v==null? '' : `<div class="ib"><span>${esc(NM(x))} ${AGT('on')} ${esc(NM(y))}</span><b style="grid-column:2/4;text-align:right">${nf(v, v<10&&v%1? 1 : 0)}% <small style="color:var(--mute);font-weight:400">${yr}</small></b></div>`;
     return `<div class="relt" style="margin-top:6px">${AGT('th')}</div>`+ln(a,b,va,TRD[a]&&TRD[a].ty)+ln(b,a,vb,TRD[b]&&TRD[b].ty); };
   const tp0=tpPanel; tpPanel=function(){ if(!st.tp||st.tp.k!=='rel') return tp0.apply(this,arguments); const {a,b}=st.tp.o, el=document.getElementById('region'), re=()=>{ if(st.tp&&st.tp.k==='rel'&&st.tp.o.a===a&&st.tp.o.b===b) panel(); };
     if(!TRD[a]&&CH(a)) need(CH(a),re); if(!TRD[b]&&CH(b)) need(CH(b),re); if(!HS) need('hs4_'+LG,re); if(!RTA) need('rta',re);
-    const P=pair(a,b); let h=A.head(`${esc(NM(a))} ↔ ${esc(NM(b))}`, `${T('h')} · ${T('sub')} · 2024`); h+=agHTML(a,b)+tfHTML(a,b);
-    if(!P) h+=`<p class="reln">${(TRD[a]||!CH(a)||asked[CH(a)]===0)&&(TRD[b]||!CH(b)||asked[CH(b)]===0)? T('nodata') : '…'}</p>`;
-    else{ const bal=P.x[0]-(P.m[0]||0); h+=sideHTML(a,b,P.x,P.wx)+sideHTML(b,a,P.m,TRD[b]? TRD[b].x : null)+`<div class="ib"><span>${T('bal')} ${esc(NM(a))}</span><b style="grid-column:2/4;text-align:right;color:${bal>=0? '#8fcf7a' : '#e0653f'}">${bal>0?'+':''}${money(bal)}</b></div>`+histSVG(a,b,P); }
-    h+=`<button class="relo" data-i="${b}">${T('open')} ${esc(NM(b))} →</button><button class="relo" data-i="${a}">${T('open')} ${esc(NM(a))} →</button><div class="sub2" style="margin-top:8px">${T('src')} ${AGT('src')}</div>`;
-    el.innerHTML=h; A.closeTp(el); el.querySelectorAll('.relo').forEach(x=>x.onclick=()=>{ const r=CREG[x.dataset.i]; if(r&&r[0]){ st.tp=null; CL.nextC=true; select(r[0].id); } }); };
+    const P=pair(a,b); const YR=st.relY||2024; let h=A.head(`${esc(NM(a))} ↔ ${esc(NM(b))}`, `${T('h')} · ${T('sub')} · ${YR}`); h+=agHTML(a,b)+tfHTML(a,b); const ysel=`<div class="totsw relsw relyr" style="margin:10px 0 4px">${[2024,2023,2022].map(y=>`<button data-ry="${y}" class="${y===YR?'on':''}">${y}</button>`).join('')}</div>`;
+    if(!P) h+=svHTML(a,b)+`<p class="reln">${(TRD[a]||!CH(a)||asked[CH(a)]===0)&&(TRD[b]||!CH(b)||asked[CH(b)]===0)? T('nodata') : '…'}</p>`;
+    else{ const bal=P.x[0]-(P.m[0]||0); h+=ysel+sideHTML(a,b,P.x,P.wx)+sideHTML(b,a,P.m,TRD[b]? TRD[b].x : null)+`<div class="ib"><span>${T('bal')} ${esc(NM(a))}</span><b style="grid-column:2/4;text-align:right;color:${bal>=0? '#8fcf7a' : '#e0653f'}">${bal>0?'+':''}${money(bal)}</b></div>`+svHTML(a,b)+histSVG(a,b,P); }
+    h+=`<button class="relo" data-i="${b}">${T('open')} ${esc(NM(b))} →</button><button class="relo" data-i="${a}">${T('open')} ${esc(NM(a))} →</button><div class="sub2" style="margin-top:8px">${T('src')} ${AGT('src')} ${SVT.src[LI]}</div>`;
+    el.innerHTML=h; A.closeTp(el); el.querySelectorAll('[data-ry]').forEach(x=>x.onclick=()=>{ st.relY=+x.dataset.ry; panel(); }); el.querySelectorAll('.relo').forEach(x=>x.onclick=()=>{ const r=CREG[x.dataset.i]; if(r&&r[0]){ st.tp=null; CL.nextC=true; select(r[0].id); } }); };
   window.ATLAS_RELOPEN=(a,b)=>selectTp('rel',{a,b});
   // ficha do país: lista de parceiros clicável
   const p0=panel; panel=function(){ const r=p0.apply(this,arguments); try{ const q=st.sel&&R[st.sel]; if(!q||st.tp||st.city||st.esel) return r; if(clMulti(q.iso)&&!st.selC&&q.sub) return r; const el=document.getElementById('region'); if(el.querySelector('.relb')) return r; const iso=q.iso, d=TRD[iso];
@@ -69,6 +77,7 @@
   const DV={l:['Relações','Relations','Relaciones','Relations','Beziehungen','Relazioni'],
    tx:['Para quem vende','Who it sells to','A quién vende','À qui il vend','An wen es verkauft','A chi vende'], tm:['De quem compra','Who it buys from','A quién compra','À qui il achète','Von wem es kauft','Da chi compra'], ts:['Saldo com cada país','Balance with each country','Saldo con cada país','Solde avec chaque pays','Saldo mit jedem Land','Saldo con ogni paese'],
    d:['O comércio de bens visto de um país. Escolha o país na legenda; clique em outro país no mapa para abrir o que os dois trocam.','Goods trade seen from one country. Pick the country in the legend; click another country on the map to open what the two trade.','El comercio de bienes visto desde un país. Elige el país en la leyenda; haz clic en otro país del mapa para abrir lo que intercambian.','Le commerce de biens vu d’un pays. Choisissez le pays dans la légende ; cliquez sur un autre pays pour ouvrir leurs échanges.','Warenhandel aus Sicht eines Landes. Land in der Legende wählen; anderes Land anklicken, um den Austausch der beiden zu öffnen.','Il commercio di beni visto da un paese. Scegli il paese nella legenda; clicca su un altro paese per aprire ciò che scambiano.'],
+   sh:['Verde: vende mais do que compra daquele país. Vermelho: compra mais do que vende.','Green: sells more than it buys from that country. Red: buys more than it sells.','Verde: vende más de lo que compra a ese país. Rojo: compra más de lo que vende.','Vert : vend plus qu’il n’achète à ce pays. Rouge : achète plus qu’il ne vend.','Grün: verkauft mehr, als es von dem Land kauft. Rot: kauft mehr, als es verkauft.','Verde: vende più di quanto compra da quel paese. Rosso: compra più di quanto vende.'],
    c:['País','Country','País','Pays','Land','Paese'], perf:['Perfil comercial','Trade profile','Perfil comercial','Profil commercial','Handelsprofil','Profilo commerciale'],
    lead:['Parceiro líder','Top partner','Socio principal','Premier partenaire','Wichtigster Partner','Primo partner'],
    how:['Dado direto da fonte, sem conta do Atlas.','Taken directly from the source.','Dato directo de la fuente.','Donnée directe de la source.','Direkt aus der Quelle.','Dato diretto dalla fonte.']};
@@ -79,7 +88,7 @@
   if(!MODE('rel')){ const base=MODE('pib'), dv=MODE('saldo');
     const m={k:'rel',src:T('src').replace(/^[^:]+:\s*/,''),label:V('l'),unit:'US$',desc:V('d'),fmt:money,tick:short};
     Object.defineProperties(m,{ title:{get:()=>`${NM(st.relC)}: ${V('t'+st.relV).toLowerCase()}`,enumerable:true}, type:{get:()=>st.relV==='s'? 'div' : 'num',enumerable:true}, log:{get:()=>st.relV!=='s',enumerable:true},
-      dom:{get:()=>{ const M=relMax(); return st.relV==='s'? [-M/4,M/4] : [Math.max(1,M/2000),M]; },enumerable:true}, stops:{get:()=>st.relV==='s'&&dv? dv.stops : base.stops,enumerable:true} });
+      dom:{get:()=>{ if(st.relV==='s'){ const d=TRD[st.relC], v=d? Object.values(d.a).map(a=>Math.abs(a[0]-a[1])).sort((x,y)=>x-y) : []; const L=Math.max(10, v.length? v[Math.floor(v.length*0.9)] : 1000); return [-L,0,L]; } const M=relMax(); return [Math.max(1,M/2000),M]; },enumerable:true}, stops:{get:()=>st.relV==='s'&&dv? dv.stops : base.stops,enumerable:true} });
     MODES.push(m); IC.rel='<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.700 10.700l7-3.700M8.700 13.300l7 3.700"/>'; NUM_MODES.push('rel'); HKEY.rel='rel'; IDX.rel={d:V('d'),c:V('how'),f:''}; FIXED.add('rel'); DCM.rel=['obs','2024'];
     HSER.rel=rid=>{ const d=TRD[st.relC], iso=R[rid].iso; if(!d||iso===st.relC) return null; const a=d.a[iso]; if(!a) return null; const v=st.relV==='x'? a[0] : st.relV==='m'? a[1] : a[0]-a[1]; return st.relV!=='s'&&v<=0? null : v; };
     const gc=GROUPS.find(g=>g[1].includes('fluxo')), gt=GROUPS.find(g=>g[1].includes('logist')), gp=GROUPS.find(g=>g[1].includes('pxexp'));
@@ -96,7 +105,7 @@
       if(!TRD[st.relC]&&CH(st.relC)) need(CH(st.relC),()=>{ if(st.mode==='rel') redoRel(); });
       if(el.querySelector('.relsel')) return r; const h=el.querySelector('h3'), d=document.createElement('div'); d.className='relsel';
       const nn=ISOS.filter(i=>DATA.names[i]&&CREG[i]).sort((a,b)=>String(NM(a)).localeCompare(String(NM(b))));
-      d.innerHTML=`<div class="totsw"><span>${V('c')}</span><select class="xpass vps">${nn.map(i=>`<option value="${i}"${i===st.relC?' selected':''}>${esc(NM(i))}</option>`).join('')}</select></div><div class="totsw relsw">${['x','m'].map(k=>`<button data-rv="${k}" class="${k===st.relV?'on':''}">${V('t'+k)}</button>`).join('')}</div>`;
+      d.innerHTML=`<div class="totsw"><span>${V('c')}</span><select class="xpass vps">${nn.map(i=>`<option value="${i}"${i===st.relC?' selected':''}>${esc(NM(i))}</option>`).join('')}</select></div><div class="totsw relsw">${['x','m','s'].map(k=>`<button data-rv="${k}" class="${k===st.relV?'on':''}">${V('t'+k)}</button>`).join('')}</div>`+(st.relV==='s'? `<p class="reln" style="margin:6px 0 0">${V('sh')}</p>` : '');
       (h||el.firstChild).insertAdjacentElement('afterend',d);
       d.querySelector('select').onchange=e=>{ st.relC=e.target.value; redoRel(); };
       d.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{ st.relV=b.dataset.rv; redoRel(); });
@@ -119,6 +128,7 @@
    sv:['Serviços exportados','Services exported','Servicios exportados','Services exportés','Dienstleistungsexporte','Servizi esportati'], svn:['das exportações totais · Banco Mundial','of total exports · World Bank','de las exportaciones totales · Banco Mundial','des exportations totales · Banque mondiale','der Gesamtexporte · Weltbank','delle esportazioni totali · Banca Mondiale'],
    cmpb:['Ver o comércio entre os dois','See the trade between the two','Ver el comercio entre los dos','Voir le commerce entre les deux','Handel zwischen beiden ansehen','Vedi il commercio tra i due'],
    tx:['total vendido ao exterior (bens)','total sold abroad (goods)','total vendido al exterior (bienes)','total vendu à l’étranger (biens)','Gesamtexporte (Waren)','totale venduto all’estero (beni)'],
+   ts2:['saldo com o mundo (bens)','balance with the world (goods)','saldo con el mundo (bienes)','solde avec le monde (biens)','Saldo mit der Welt (Waren)','saldo con il mondo (beni)'],
    tm:['total comprado do exterior (bens)','total bought from abroad (goods)','total comprado al exterior (bienes)','total acheté à l’étranger (biens)','Gesamtimporte (Waren)','totale acquistato dall’estero (beni)'],
    old:['Para quem vende','Sells to','A quién vende','Vend à','Verkauft an','A chi vende']};
   const X=k=>DX[k][LI]; let TX=null, txAsk=false; if(st.depF==null) st.depF=13; if(!st.barV) st.barV='t';
@@ -145,7 +155,7 @@
       { const q0=st.sel&&R[st.sel], rb0=el.querySelector('.relb'), pb=el.querySelector('.pxb');
         if(q0&&!st.tp&&rb0&&pb&&!rb0.closest('details.maisp')&&!pb.closest('details.maisp')&&rb0.nextElementSibling!==pb) rb0.insertAdjacentElement('afterend',pb);
         const d0=q0&&TRD[q0.iso], bg=el.querySelector(':scope > .big');
-        if(st.mode==='rel'&&q0&&!st.tp&&q0.iso===st.relC&&d0&&bg){ const im=st.relV==='m'; bg.textContent=money(im? d0.m : d0.x); const sb=bg.nextElementSibling; if(sb&&!sb.className) sb.textContent=`${NM(q0.iso)}: ${X(im?'tm':'tx')} · ${d0.y||2024}`; } }
+        if(st.mode==='rel'&&q0&&!st.tp&&q0.iso===st.relC&&d0&&bg){ const v=st.relV, im=v==='m'; bg.textContent=v==='s'? (d0.x>=d0.m?'+':'')+money(d0.x-d0.m) : money(im? d0.m : d0.x); const sb=bg.nextElementSibling; if(sb&&!sb.className) sb.textContent=`${NM(q0.iso)}: ${X(v==='s'?'ts2':im?'tm':'tx')} · ${d0.y||2024}`; } }
       const q=st.sel&&R[st.sel], rb=el.querySelector('.relb'); if(!q||st.tp||!rb||rb.querySelector('.depb')) return r;
       if(!TX){ if(!txAsk){ txAsk=true; loadChunk('trx').then(()=>{ try{ panel(); }catch(e){} }).catch(()=>{ txAsk=false; }); } return r; }
       const iso=q.iso, sv=TX.srv[iso], dp=TX.dep[iso], tr=TX.tar[iso], lp=TX.lpi[iso]; let h='<div class="depb">';

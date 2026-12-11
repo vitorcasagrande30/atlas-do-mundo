@@ -45,8 +45,12 @@
 
   // ficha coerente com a seção aberta: blocos de outras seções ficam recolhidos em "Mais sobre o país"
   const MAIS=['Mais sobre o país','More about the country','Más sobre el país','Plus sur le pays','Mehr über das Land','Altro sul paese'][LI];
-  const OWN={estc:['trib'],ricob:['trib'],expb:['pib','trib'],relb:['rel','pxexp'],pxb:['rel','pxexp'],xvia:['tur']};
-  const pz=panel; panel=function(){ const r=pz.apply(this,arguments); try{ const el=document.getElementById('region'); if(!el||st.tp||st.city||!st.sel) return r; const g=GROUPS.find(G=>G[1].includes(st.mode)); if(!g||g===GROUPS[0]) return r;
+  const OWN={estc:['trib'],ricob:['trib'],expb:['pib','trib'],relb:['rel','pxexp'],pxb:['rel','pxexp'],xvia:['tur'],badges:['pib','rel','pxexp'],govl:['trib','regime'],resumo:['popt','pib']};
+  const pz=panel; panel=function(){ const r=pz.apply(this,arguments); try{ const el=document.getElementById('region'); if(!el||st.tp||st.city||!st.sel) return r;
+      try{ const q=R[st.sel], natl=q&&(!clMulti(q.iso)||(st.lvl==='c'&&st.open!==q.iso));
+        const nb=[...el.querySelectorAll(':scope > .bsc')].find(b=>!/kfb|relb|trcb|estc|ricob|expb/.test(b.className)), ev=el.querySelector(':scope > #evbtn, :scope > #estev');
+        if(nb&&ev&&nb.nextElementSibling!==ev) nb.insertAdjacentElement('afterend',ev);
+        const wn=el.querySelector(':scope > .warn'); if(natl&&q.sub&&wn&&!wn.dataset.nat){ wn.dataset.nat=1; const t=wn.textContent, i=t.indexOf('. '); if(i>0) wn.textContent=t.slice(i+2); } }catch(e){} const g=GROUPS.find(G=>G[1].includes(st.mode)); if(!g||g===GROUPS[0]) return r;
       let box=el.querySelector('details.maisp'); const mv=[];
       for(const c in OWN){ if(OWN[c].some(k=>g[1].includes(k))) continue; el.querySelectorAll(':scope > .'+c+', :scope > div > .'+c).forEach(b=>{ if(!b.closest('details.maisp')) mv.push(b); }); }
       if(!mv.length) return r; if(!box){ box=document.createElement('details'); box.className='maisp'; box.innerHTML=`<summary>${MAIS}</summary>`; box.open=!!window.ATLAS_MAISOPEN; box.addEventListener('toggle',()=>{ window.ATLAS_MAISOPEN=box.open; }); el.appendChild(box); }
