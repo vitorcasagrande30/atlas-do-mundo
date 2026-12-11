@@ -25,7 +25,7 @@
   const fmt=v=>nf(v,1)+'%', ST=['#1c2029','#33405f','#4f6f8f','#6fa8a0','#b9d6a0','#f3f0c4'];
   const reg=(k,lab,title,desc,src,getv,icon,year)=>{ MODES.push({k,label:lab,title,unit:T('unit'),desc,src,type:'num',dom:[20,100],stops:ST,fmt,tick:v=>v+'%'}); IC[k]=icon; NUM_MODES.push(k); HKEY[k]=k; HSER[k]=getv; FIXED.add(k); DCM[k]=['obs',year,T('vary')]; IDX[k]={d:desc,c:T('how'),f:T('read')}; };
   reg('etnia',T('etl'),T('ett'),T('etd'),T('ets'),rid=>{ const x=eth(R[rid].iso); return x? x.v : null; },'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.300 2.700-6 6-6M22 20c0-3.300-2.700-6-6-6M8 20c0-2.200 1.800-4 4-4s4 1.800 4 4"/>','2000–2022');
-  reg('cor',T('col'),T('cot'),T('cod'),T('cos'),rid=>{ const x=corOf(R[rid].iso); return x? x.v : null; },'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>','2012–2024');
+  reg('cor',T('col'),T('cot'),T('cod'),T('cos'),rid=>{ const x=corOf(R[rid].iso); return x? x.v : null; },'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>','2011–2024');
   NEED.cor=['cor']; window.EVX=Object.assign(window.EVX||{},{cor:(id,e)=>{ const x=corOf(e.iso,id); return x? {v:x.v,y:x.y} : null; }});
   const a0=applyChunk; applyChunk=function(n,d){ if(n==='cor'){ window.COR=d; SIMV++; for(const k in memo) delete memo[k]; return; } return a0.apply(this,arguments); };
   const G=GROUPS.find(g=>g[1].includes('relig')); if(G){ G[1].push('etnia','cor'); }
