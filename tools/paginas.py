@@ -15,9 +15,9 @@ def contato(lg):
     if CT: return f'<a href="mailto:{E(CT)}">{E(CT)}</a>'
     return f'<a href="{ISSUES}">{"página de tópicos do projeto no GitHub" if lg == "pt" else "project's issue page on GitHub"}</a>'
 L = {
- 'pt': dict(lang='pt-BR', home='/pt', nome='Atlas do Mundo', pags={'mapas':'Mapas','paises':'Países','sobre':'Sobre','fontes':'Fontes e metodologia','privacidade':'Privacidade'}, abrir='Abrir o mapa',
+ 'pt': dict(lang='pt-BR', home='/pt', nome='Atlas do Mundo', pags={'mapas':'Mapas','paises':'Países','sobre':'Sobre','fontes':'Fontes e metodologia','privacidade':'Privacidade'}, abrir='Abrir o mapa', mapa='/mapa',
    rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.'),
- 'en': dict(lang='en', home='/en', nome='Atlas of the World', pags={'maps':'Maps','countries':'Countries','about':'About','sources':'Sources and methodology','privacy':'Privacy'}, abrir='Open the map',
+ 'en': dict(lang='en', home='/en', nome='Atlas of the World', pags={'maps':'Maps','countries':'Countries','about':'About','sources':'Sources and methodology','privacy':'Privacy'}, abrir='Open the map', mapa='/map',
    rod='Independent, non-commercial project. Data from official and academic sources, cited on every map.'),
 }
 PAR = {'sobre':'about','fontes':'sources','privacidade':'privacy'}
@@ -46,20 +46,20 @@ def page(lg, slug, title, desc, body, tok):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">{FONTS}<style>{CSS}</style></head>
 <body><header><a class="logo" href="{c['home']}">{E(c['nome'])}</a><nav>{nav}</nav></header>
 <main>{body}</main>
-<footer><p>{E(c['rod'])}</p><p><a href="{c['home']}">{E(c['abrir'])}</a> · {contato(lg)}</p></footer>{cf}
+<footer><p>{E(c['rod'])}</p><p><a href="{c['mapa']}">{E(c['abrir'])}</a> · {contato(lg)}</p></footer>{cf}
 </body></html>"""
 def n_maps(lg): return sum(len(g[1]) for g in M[lg])
 def sobre(lg):
     n = n_maps(lg)
     if lg == 'pt':
         return f"""<h1>Sobre o Atlas do Mundo</h1><p class="lead">{n} mapas interativos sobre economia, Estado, comércio, população, sociedade, clima, energia, turismo e mais, sempre com a fonte e o ano de cada número.</p>
-<p><a class="cta" href="/pt">Abrir o mapa</a></p>
+<p><a class="cta" href="/mapa">Abrir o mapa</a></p>
 <h2>O que é</h2><p>O Atlas do Mundo reúne dados de fontes oficiais e acadêmicas (Banco Mundial, FMI, ONU, OCDE, IBGE, bancos centrais, institutos de estatística) num mapa só. Toque num país para ver a ficha, compare dois países, ande na linha do tempo e veja de onde vem cada número.</p>
 <h2>Como os dados são tratados</h2><p>Cada mapa diz o que é dado observado, o que é projeção oficial e o que é estimativa de terceiros. Quando o Atlas faz uma conta própria, ela aparece marcada como cálculo do Atlas, com o método escrito. A lista completa está em <a href="/fontes">Fontes e metodologia</a>.</p>
 <h2>Quem faz</h2><p>Projeto independente e sem fins comerciais de Vitor Rodolfo Haluch Casagrande, de São Paulo. Feito com apoio de ferramentas de inteligência artificial; dados e textos são conferidos contra as fontes citadas.</p>
 <h2>Contato</h2><p>Encontrou um erro, tem uma sugestão ou quer usar os mapas? {('Escreva para ' if CT else 'Use a ')+contato(lg)}.</p>"""
     return f"""<h1>About Atlas of the World</h1><p class="lead">{n} interactive maps on economy, government, trade, population, society, climate, energy, tourism and more, always with the source and year of every number.</p>
-<p><a class="cta" href="/en">Open the map</a></p>
+<p><a class="cta" href="/map">Open the map</a></p>
 <h2>What it is</h2><p>Atlas of the World brings together data from official and academic sources (World Bank, IMF, UN, OECD, central banks, national statistics offices) in a single map. Tap a country to see its profile, compare two countries, move along the timeline and see where every number comes from.</p>
 <h2>How the data is handled</h2><p>Each map states what is observed data, what is an official projection and what is a third-party estimate. When the Atlas does its own calculation, it is labelled as an Atlas calculation, with the method written out. The full list is in <a href="/sources">Sources and methodology</a>.</p>
 <h2>Who makes it</h2><p>An independent, non-commercial project by Vitor Rodolfo Haluch Casagrande, from São Paulo, Brazil. Built with the help of artificial intelligence tools; data and texts are checked against the cited sources.</p>
@@ -98,11 +98,12 @@ def main():
     for (lg, slug), (t, d, f) in D.items():
         open(os.path.join(R, slug + '.html'), 'w', encoding='utf-8').write(page(lg, slug, t, d, f(lg), tok)); urls.append('/' + slug)
     langs = ['en', 'pt', 'es', 'fr', 'de', 'it']
+    sm_extra = ['/mapa', '/map']
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for l in langs:
         alt = ''.join(f'<xhtml:link rel="alternate" hreflang="{"pt-BR" if a == "pt" else a}" href="{SITE}/{a}"/>' for a in langs)
         sm.append(f'<url><loc>{SITE}/{l}</loc><lastmod>{HOJE}</lastmod>{alt}</url>')
-    for u in urls: sm.append(f'<url><loc>{SITE}{u}</loc><lastmod>{HOJE}</lastmod></url>')
+    for u in sm_extra + urls: sm.append(f'<url><loc>{SITE}{u}</loc><lastmod>{HOJE}</lastmod></url>')
     for d in ['mapas', 'maps', 'paises', 'countries']:
         if os.path.exists(os.path.join(R, d + '.html')): sm.append(f'<url><loc>{SITE}/{d}</loc><lastmod>{HOJE}</lastmod></url>')
         for root, _, fs in sorted(os.walk(os.path.join(R, d))):

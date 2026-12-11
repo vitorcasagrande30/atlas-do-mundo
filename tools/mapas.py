@@ -21,10 +21,11 @@ def cslugs():
     for lg in D:
         seen = set(); out[lg] = {}
         for iso, v in D[lg].items():
-            if not ((v.get('tur') or {}).get('nb')): continue
             nm = ((v.get('tur') or {}).get('name') or iso).strip(); s = P.slug(nm) or iso.lower()
             if s in seen: s = s + '-' + iso.lower()
-            seen.add(s); out[lg][iso] = s
+            seen.add(s)
+            nb = [x for x in ((v.get('tur') or {}).get('nb') or []) if P.ok(x[1])]
+            if (v.get('tur') or {}).get('name') and len(nb) >= 2: out[lg][iso] = s
     return out
 def index(lg):
     d = load(lg); gs = []; seenm = set()
@@ -59,7 +60,7 @@ def build(lg):
             path = url(lg, gsl, s); oo = ok.get(m['k']); opath = url(o, *oo) if oo else '/' + CFG[o]['dir']
             title = c['mapa'].format(t=m['label'] or m['title']); rows = m.get('rows') or []
             iso2 = lambda iso: CS[lg].get(iso)
-            hashv = f"{c['home']}#{m['k']}-foto-mundo-z20-10e-20n"
+            hashv = f"{P.CFG[lg]['murl']}#{m['k']}-foto-mundo-z20-10e-20n"
             b = f'<p class="crumb"><a href="{c["home"]}">{E(P.CFG[lg]["nome"])}</a> › <a href="/{c["dir"]}">{E(c["idx"])}</a> › <a href="/{c["dir"]}/{gsl}">{E(g)}</a> › {E(m["label"])}</p>'
             b += f'<h1>{E(m["title"] or m["label"])}</h1><p class="lead">{E(m.get("desc") or "")}</p>'
             b += f'<div class="mapf"><iframe src="{hashv}" title="{E(m["title"] or m["label"])}" loading="lazy" allowfullscreen></iframe></div><p><a class="cta" href="{hashv}">{E(c["full"])}</a></p>'

@@ -11,14 +11,14 @@ def slug(s):
     s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
 CFG = {
- 'pt': dict(lang='pt-BR', dir='paises', nome='Atlas do Mundo', home='/pt', idx='Países', idxt='Todos os países em números', idxd='Ficha de cada país do mundo com população, economia, impostos, comércio e turismo, sempre com fonte e ano.',
+ 'pt': dict(lang='pt-BR', dir='paises', nome='Atlas do Mundo', home='/pt', murl='/mapa', idx='Países', idxt='Todos os países em números', idxd='Ficha de cada país do mundo com população, economia, impostos, comércio e turismo, sempre com fonte e ano.',
    t='{n} em números', d='{n}: população, PIB, inflação, impostos, comércio exterior e turismo, com a fonte e o ano de cada dado.',
    ess='Dados essenciais', nb='Números básicos', est='O Estado em números', com='Comércio exterior', parc='Maiores parceiros comerciais', exp='O que mais vende', imp='O que mais compra',
    tur='Turismo', arr='Chegadas de turistas internacionais', dest='Destinos conhecidos', mapa='Ver {n} no mapa interativo', fontes='Cada número vem da fonte indicada no mapa correspondente; veja <a href="/fontes">Fontes e metodologia</a>.',
    ind='Indicador', val='Valor', ano='Ano', rk='Posição nos mapas do Atlas', pos='Posição', resumo='Em resumo', pags={'mapas':'Mapas','paises':'Países','sobre':'Sobre','fontes':'Fontes'}, rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.',
    abrir='Abrir o mapa', lead='{n} tem {pop} habitantes ({popy})', pib=', PIB de {v} ({y})', ppc=' e renda média de {v} por pessoa em poder de compra ({y})', and_=' e ',
    other='countries', otherl='English', vende='vende', compra='compra'),
- 'en': dict(lang='en', dir='countries', nome='Atlas of the World', home='/en', idx='Countries', idxt='Every country in numbers', idxd='A profile of every country with population, economy, taxes, trade and tourism, always with source and year.',
+ 'en': dict(lang='en', dir='countries', nome='Atlas of the World', home='/en', murl='/map', idx='Countries', idxt='Every country in numbers', idxd='A profile of every country with population, economy, taxes, trade and tourism, always with source and year.',
    t='{n} in numbers', d='{n}: population, GDP, inflation, taxes, trade and tourism, with the source and year of every figure.',
    ess='Key facts', nb='Basic numbers', est='Government in numbers', com='Foreign trade', parc='Largest trading partners', exp='Top exports', imp='Top imports',
    tur='Tourism', arr='International tourist arrivals', dest='Well-known destinations', mapa='See {n} on the interactive map', fontes='Every number comes from the source shown on the corresponding map; see <a href="/sources">Sources and methodology</a>.',
@@ -57,7 +57,7 @@ def shell(lg, path, opath, title, desc, body, ld=None):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">{FONTS}<style>{CSS}</style>{lds}</head>
 <body><header><a class="logo" href="{c['home']}">{E(c['nome'])}</a><nav>{nav}</nav></header>
 <main>{body}</main>
-<footer><p>{E(c['rod'])}</p><p><a href="{c['home']}">{E(c['abrir'])}</a> · {contato(lg)}</p></footer>{cf}
+<footer><p>{E(c['rod'])}</p><p><a href="{c['murl']}">{E(c['abrir'])}</a> · {contato(lg)}</p></footer>{cf}
 </body></html>"""
 def popw(lg, v):
     if lg == 'pt': return re.sub(r' mi$', ' milhões de', re.sub(r' bi$', ' bilhões de', v))
@@ -97,7 +97,7 @@ def build(lg, D, other, slugs):
             if 'pib' in g: lead += c['ppc'].format(v=g['pib'][1], y=g['pib'][2])
             lead += '.'
         cx = v.get('c'); mode = 'pib'
-        maplink = f"{c['home']}#{mode}-foto-mundo-z{40 if not cx else 40}-{abs(round(cx[0])) if cx else 0}{'w' if cx and cx[0] < 0 else 'e'}-{abs(round(cx[1])) if cx else 0}{'s' if cx and cx[1] < 0 else 'n'}"
+        maplink = f"{c['murl']}#{mode}-foto-mundo-z{40 if not cx else 40}-{abs(round(cx[0])) if cx else 0}{'w' if cx and cx[0] < 0 else 'e'}-{abs(round(cx[1])) if cx else 0}{'s' if cx and cx[1] < 0 else 'n'}"
         b = f'<p class="crumb"><a href="{c["home"]}">{E(c["nome"])}</a> › <a href="/{c["dir"]}">{E(c["idx"])}</a> › {E(nm)}</p><h1>{E(c["t"].format(n=nm))}</h1>'
         if lead: b += f'<p class="lead">{E(lead)}</p>'
         b += f'<p><a class="cta" href="{maplink}">{E(c["mapa"].format(n=nm))}</a></p>'
