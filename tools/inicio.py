@@ -45,7 +45,7 @@ section{padding:46px 0 6px}h2{font-size:24px;margin:0 0 18px;font-family:Cinzel,
 .trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.trust div{border-left:3px solid var(--gold);padding:4px 0 4px 14px}.trust b{display:block}.trust p{margin:4px 0 0;color:#d2c8b4;font-size:15px}
 ul.news{list-style:none;padding:0;margin:0}ul.news li{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}ul.news time{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;padding-top:2px}
 footer{margin-top:56px;padding:22px 0 44px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}footer a{color:var(--mute)}
-@media(max-width:640px){nav a:not(.btn){display:none}.hero .wrap{padding-top:56px;padding-bottom:48px}}"""
+nav a.btn{white-space:nowrap}@media(max-width:640px){nav a:not(.btn){display:none}.logo{font-size:15px;letter-spacing:.1em}nav a.btn{margin-left:8px;padding:6px 10px;font-size:13.5px}.hero .wrap{padding-top:56px;padding-bottom:48px}}"""
 FONTS = P.FONTS
 def norm(s): return unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
 def build(lg, fname, redirect_lang=False):
