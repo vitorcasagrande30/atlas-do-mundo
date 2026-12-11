@@ -15,9 +15,9 @@ def contato(lg):
     if CT: return f'<a href="mailto:{E(CT)}">{E(CT)}</a>'
     return f'<a href="{ISSUES}">{"página de tópicos do projeto no GitHub" if lg == "pt" else "project's issue page on GitHub"}</a>'
 L = {
- 'pt': dict(lang='pt-BR', home='/pt', nome='Atlas do Mundo', pags={'mapas':'Mapas','paises':'Países','sobre':'Sobre','fontes':'Fontes e metodologia','privacidade':'Privacidade'}, abrir='Abrir o mapa', mapa='/mapa',
+ 'pt': dict(lang='pt-BR', home='/pt', nome='Atlas do Mundo', pags={'mapas':'Mapas','paises':'Países','comparar':'Comparar','sobre':'Sobre','fontes':'Fontes e metodologia','privacidade':'Privacidade'}, abrir='Abrir o mapa', mapa='/mapa',
    rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.'),
- 'en': dict(lang='en', home='/en', nome='Atlas of the World', pags={'maps':'Maps','countries':'Countries','about':'About','sources':'Sources and methodology','privacy':'Privacy'}, abrir='Open the map', mapa='/map',
+ 'en': dict(lang='en', home='/en', nome='Atlas of the World', pags={'maps':'Maps','countries':'Countries','compare':'Compare','about':'About','sources':'Sources and methodology','privacy':'Privacy'}, abrir='Open the map', mapa='/map',
    rod='Independent, non-commercial project. Data from official and academic sources, cited on every map.'),
 }
 PAR = {'sobre':'about','fontes':'sources','privacidade':'privacy'}
@@ -104,7 +104,7 @@ def main():
         alt = ''.join(f'<xhtml:link rel="alternate" hreflang="{"pt-BR" if a == "pt" else a}" href="{SITE}/{a}"/>' for a in langs)
         sm.append(f'<url><loc>{SITE}/{l}</loc><lastmod>{HOJE}</lastmod>{alt}</url>')
     for u in sm_extra + urls: sm.append(f'<url><loc>{SITE}{u}</loc><lastmod>{HOJE}</lastmod></url>')
-    for d in ['mapas', 'maps', 'paises', 'countries']:
+    for d in ['mapas', 'maps', 'paises', 'countries', 'comparar', 'compare']:
         if os.path.exists(os.path.join(R, d + '.html')): sm.append(f'<url><loc>{SITE}/{d}</loc><lastmod>{HOJE}</lastmod></url>')
         for root, _, fs in sorted(os.walk(os.path.join(R, d))):
             for f in sorted(fs):

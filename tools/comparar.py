@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Comparar dois países: página-ferramenta (/comparar, /compare), dados em cmp/<lg>.json,
+e páginas prontas dos pares mais buscados (/comparar/<a>-x-<b>, /compare/<a>-vs-<b>).
+Indicadores vêm de tools/mapas_<lg>.json; comércio entre os dois vem de d/tr_*.js e d/hs4_<lg>.js."""
+import json, os, re, html, sys
+sys.path.insert(0, os.path.dirname(__file__))
+import paises as P, mapas as M
+R = P.R; SITE = P.SITE; E = html.escape
+GR = [('pes', ['popt', 'vida', 'mediana', 'fec', 'urb']), ('eco', ['pibtot', 'pib', 'cresc', 'infl', 'desemp', 'gini', 'pobreza']),
+      ('est', ['trib', 'gsoc', 'divida', 'juros', 'democ']), ('soc', ['mort_inf', 'homic', 'internet', 'gasto_saude', 'gasto_educ']),
+      ('amb', ['co2_pc', 'kwh']), ('tur', ['tur', 'turpc'])]
+TITLE = {'tur'}
+PAIRS = [('BRA','ARG'),('BRA','PRT'),('BRA','USA'),('BRA','MEX'),('BRA','CHN'),('BRA','CHL'),('BRA','COL'),('BRA','IND'),('BRA','ESP'),('BRA','ITA'),('BRA','CAN'),('BRA','AUS'),('BRA','RUS'),('BRA','ZAF'),('BRA','URY'),('BRA','PRY'),('BRA','DEU'),('BRA','FRA'),('BRA','JPN'),('BRA','GBR'),
+  ('ARG','CHL'),('ARG','URY'),('USA','CHN'),('USA','CAN'),('USA','MEX'),('USA','RUS'),('USA','GBR'),('USA','JPN'),('USA','IND'),('CHN','IND'),('CHN','JPN'),('CHN','RUS'),('JPN','KOR'),('KOR','PRK'),('PRT','ESP'),('ESP','ITA'),('FRA','DEU'),('FRA','ITA'),('FRA','GBR'),('DEU','GBR'),
+  ('DEU','ITA'),('NOR','SWE'),('SWE','DNK'),('CHE','AUT'),('NLD','BEL'),('IRL','GBR'),('AUS','NZL'),('CAN','AUS'),('ARE','SAU'),('ISR','IRN'),('TUR','GRC'),('RUS','UKR'),('POL','DEU'),('IND','PAK'),('IDN','MYS'),('VNM','THA'),('EGY','MAR'),('NGA','ZAF'),('MEX','COL'),('PER','COL')]
+CFG = {
+ 'pt': dict(dir='comparar', sep='x', t='Comparar países', d='Compare dois países lado a lado: população, economia, impostos, gasto social, sociedade, energia, turismo e o comércio entre eles, com fonte e ano.',
+   pt='{a} x {b}: comparação lado a lado', pd='{a} e {b} lado a lado: população, PIB, renda, inflação, impostos, gasto social, expectativa de vida, turismo e o comércio entre os dois, com fonte e ano.',
+   ga='País A', gb='País B', ph='Digite um país', troca='Trocar', ind='Indicador', com='Comércio entre os dois', vende='{a} vende para {b}', compra='{a} compra de {b}', prod='Principais produtos', semcom='Sem dado de comércio entre os dois.', ano='Bens, {y}. Fonte: CEPII BACI sobre dados da ONU.',
+   escolha='Escolha dois países para comparar.', pop='Comparações populares', link='Copiar link desta comparação', ok='Link copiado', nota='O maior valor de cada linha aparece destacado; isso não quer dizer melhor ou pior. Cada número vem da fonte do mapa correspondente (clique no nome do indicador).', sem='—',
+   G={'pes':'Pessoas','eco':'Economia','est':'Estado','soc':'Sociedade','amb':'Energia e clima','tur':'Turismo'}, pais='Ver a página de {n}', mapa='/mapa', hs='hs4_pt', bi='bi', mi='mi'),
+ 'en': dict(dir='compare', sep='vs', t='Compare countries', d='Compare two countries side by side: population, economy, taxes, social spending, society, energy, tourism and the trade between them, with source and year.',
+   pt='{a} vs {b}: side-by-side comparison', pd='{a} and {b} side by side: population, GDP, income, inflation, taxes, social spending, life expectancy, tourism and the trade between them, with source and year.',
+   ga='Country A', gb='Country B', ph='Type a country', troca='Swap', ind='Indicator', com='Trade between them', vende='{a} sells to {b}', compra='{a} buys from {b}', prod='Main products', semcom='No trade data between the two.', ano='Goods, {y}. Source: CEPII BACI based on UN data.',
+   escolha='Choose two countries to compare.', pop='Popular comparisons', link='Copy link to this comparison', ok='Link copied', nota='The higher value in each row is highlighted; that does not mean better or worse. Every number comes from the source of the corresponding map (click the indicator name).', sem='—',
+   G={'pes':'People','eco':'Economy','est':'Government','soc':'Society','amb':'Energy and climate','tur':'Tourism'}, pais='See the {n} page', mapa='/map', hs='hs4_en', bi='bn', mi='m'),
+}
+def chunk(name):
+    s = open(os.path.join(R, 'd', name + '.js'), encoding='utf-8').read(); return json.loads(s[s.index(',') + 1:s.rindex(')')])
+def isos_tr():
+    s = open(os.path.join(R, 'r.js'), encoding='utf-8').read(); return re.search(r"const ISOS='([^']+)'", s).group(1).split()
+def money(lg, v):  # v em milhões de US$
+    if v >= 1000: x = f'{v / 1000:,.1f}'; u = CFG[lg]['bi']
+    else: x = f'{v:,.0f}'; u = CFG[lg]['mi']
+    if lg == 'pt': x = x.replace(',', 'X').replace('.', ',').replace('X', '.')
+    return f'US$ {x} {u}'
+def data(lg):
+    G = M.index(lg); CS = M.cslugs()[lg]; byk = {m['k']: (m, gsl, s) for g, gsl, ms in G for m, s in ms}
+    D = json.load(open(os.path.join(R, 'tools', f'paises_{lg}.json'), encoding='utf-8'))
+    names = {iso: (v.get('tur') or {}).get('name') for iso, v in D.items()}
+    ind = []; val = {}
+    for gk, ks in GR:
+        for k in ks:
+            if k not in byk: continue
+            m, gsl, s = byk[k]; lab = (m['title'] if k in TITLE else m['label'])
+            ind.append([k, lab, gk, m.get('unit') or '', str(m.get('dy') or ''), M.url(lg, gsl, s)])
+            n = len(m['rows'])
+            for i, r in enumerate(m['rows']):
+                val.setdefault(r[0], {})[k] = [r[2], r[3], i + 1, n]
+    cs = sorted([[iso, names[iso], CS[iso]] for iso in CS if names.get(iso)], key=lambda x: P.unicodedata.normalize('NFKD', x[1]).encode('ascii', 'ignore').decode().lower())
+    return {'c': cs, 'i': ind, 'v': val, 'tr': isos_tr()}
+def trade(lg, a, b, TR, HS):
+    I = TR['tr']
+    if a not in I: return None
+    d = chunk('tr_' + str(I.index(a) // 5)).get(a)
+    if not d: return None
+    for p in d.get('p') or []:
+        if p[0] == b:
+            x, m = p[1], p[2]
+            return dict(y=d.get('y'), x=x[0], m=m[0], xp=[(HS.get(h, h), v) for h, v in (x[2] or [])[:5]], mp=[(HS.get(h, h), v) for h, v in (m[2] or [])[:5]])
+    return dict(y=d.get('y'), x=0, m=0, xp=[], mp=[])
+def table(lg, DT, a, b):
+    c = CFG[lg]; nm = {x[0]: x[1] for x in DT['c']}; out = ''; g0 = None
+    for k, lab, gk, unit, yr, url in DT['i']:
+        va = DT['v'].get(a, {}).get(k); vb = DT['v'].get(b, {}).get(k)
+        if not va and not vb: continue
+        if gk != g0: out += f'<tr class="gh"><th colspan="3">{E(c["G"][gk])}</th></tr>'; g0 = gk
+        mx = max(abs(va[0]) if va else 0, abs(vb[0]) if vb else 0) or 1
+        def cell(v, o):
+            if not v: return f'<td class="v">{c["sem"]}</td>'
+            hi = ' hi' if o and v[0] > o[0] else ''
+            w = max(2, round(abs(v[0]) / mx * 100))
+            return f'<td class="v{hi}"><b>{E(v[1])}</b><i style="width:{w}%"></i><small>{v[2]}º / {v[3]}</small></td>'
+        out += f'<tr><td class="k"><a href="{url}">{E(lab)}</a><small>{E(unit)}{" · " + E(yr) if yr else ""}</small></td>{cell(va, vb)}{cell(vb, va)}</tr>'
+    return f'<table class="cmp"><thead><tr><th>{E(c["ind"])}</th><th>{E(nm.get(a, a))}</th><th>{E(nm.get(b, b))}</th></tr></thead><tbody>{out}</tbody></table>'
+def tradehtml(lg, DT, a, b, T):
+    c = CFG[lg]; nm = {x[0]: x[1] for x in DT['c']}
+    if not T or (not T['x'] and not T['m']): return f'<h2>{E(c["com"])}</h2><p class="note">{E(c["semcom"])}</p>'
+    def lst(L): return '<ol>' + ''.join(f'<li>{E(n)} <span class="note">{E(money(lg, v))}</span></li>' for n, v in L) + '</ol>'
+    return (f'<h2>{E(c["com"])}</h2><div class="tg"><div class="box"><h3>{E(c["vende"].format(a=nm[a], b=nm[b]))}</h3><p class="big">{E(money(lg, T["x"]))}</p><small>{E(c["prod"])}</small>{lst(T["xp"])}</div>'
+            f'<div class="box"><h3>{E(c["compra"].format(a=nm[a], b=nm[b]))}</h3><p class="big">{E(money(lg, T["m"]))}</p><small>{E(c["prod"])}</small>{lst(T["mp"])}</div></div><p class="note">{E(c["ano"].format(y=T["y"]))}</p>')
+CSS2 = """.pick{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin:18px 0}.pick label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.pick input{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,240,210,.3);background:#0f0d0a;color:var(--ink)}.pick input:focus{outline:none;border-color:var(--gold)}
+.pick button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}.sw{position:relative}.dd{position:absolute;left:0;right:0;top:100%;z-index:5;background:#1c1914;border:1px solid var(--line);border-radius:10px;display:none;max-height:260px;overflow:auto}
+.dd a{display:block;padding:8px 12px;color:var(--ink);text-decoration:none}.dd a:hover{background:rgba(227,195,90,.1)}
+table.cmp{width:100%;border-collapse:collapse;table-layout:fixed}table.cmp th,table.cmp td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}table.cmp thead th{font-size:15px;color:var(--gold)}table.cmp th:first-child{width:38%}
+table.cmp tr.gh th{padding-top:20px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}td.k a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--mute)}td.k small,td.v small{display:block;color:var(--mute);font-size:12px}
+td.v b{display:block;font-variant-numeric:tabular-nums}td.v i{display:block;height:5px;border-radius:3px;background:rgba(255,240,210,.25);margin:4px 0 2px}td.v.hi b{color:var(--gold)}td.v.hi i{background:var(--gold)}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.big{font-size:24px;font-weight:700;margin:2px 0 8px;color:var(--gold)}.tg ol{padding-left:20px;margin:6px 0 0;font-size:14.5px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.acts a,.acts button{font:inherit;font-size:14px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;cursor:pointer}
+@media(max-width:640px){.pick{grid-template-columns:1fr}table.cmp th:first-child{width:34%}td.v b{font-size:14px}}"""
+JS = r"""<script>
+const L=%(L)s, DT_URL='/cmp/%(lg)s.json';let DT=null,HS=null;const N=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let A=null,B=null;
+function money(v){let x,u;if(v>=1000){x=(v/1000).toFixed(1);u=L.bi}else{x=Math.round(v)+'';u=L.mi}x=Number(x).toLocaleString(L.loc,{maximumFractionDigits:1});return 'US$ '+x+' '+u}
+function bySlug(s){return DT.c.find(x=>x[2]===s)}
+function dd(inp,box,set){inp.addEventListener('input',()=>{const v=N(inp.value.trim());if(!v){box.style.display='none';return}const a=DT.c.filter(x=>N(x[1]).includes(v)).sort((x,y)=>(N(x[1]).startsWith(v)?0:1)-(N(y[1]).startsWith(v)?0:1)).slice(0,8);
+ box.innerHTML=a.map(x=>'<a href="#" data-i="'+x[0]+'">'+esc(x[1])+'</a>').join('');box.style.display=a.length?'block':'none';box.querySelectorAll('a').forEach(e=>e.onclick=ev=>{ev.preventDefault();set(DT.c.find(x=>x[0]===e.dataset.i));box.style.display='none'})});}
+function cell(v,o,mx){if(!v)return '<td class="v">—</td>';const hi=o&&v[0]>o[0]?' hi':'';const w=Math.max(2,Math.round(Math.abs(v[0])/mx*100));return '<td class="v'+hi+'"><b>'+esc(v[1])+'</b><i style="width:'+w+'%%"></i><small>'+v[2]+'º / '+v[3]+'</small></td>'}
+function render(){if(!A||!B){$('out').innerHTML='<p class="note">'+L.escolha+'</p>';return}
+ const url=L.dir+'?a='+A[2]+'&b='+B[2];history.replaceState(null,'',url);document.title=L.pt.replace('{a}',A[1]).replace('{b}',B[1])+' · '+L.nome;
+ let h='<table class="cmp"><thead><tr><th>'+L.ind+'</th><th>'+esc(A[1])+'</th><th>'+esc(B[1])+'</th></tr></thead><tbody>',g0=null;
+ for(const [k,lab,gk,unit,yr,u] of DT.i){const va=(DT.v[A[0]]||{})[k],vb=(DT.v[B[0]]||{})[k];if(!va&&!vb)continue;if(gk!==g0){h+='<tr class="gh"><th colspan="3">'+L.G[gk]+'</th></tr>';g0=gk}
+  const mx=Math.max(va?Math.abs(va[0]):0,vb?Math.abs(vb[0]):0)||1;h+='<tr><td class="k"><a href="'+u+'">'+esc(lab)+'</a><small>'+esc(unit)+(yr?' · '+esc(yr):'')+'</small></td>'+cell(va,vb,mx)+cell(vb,va,mx)+'</tr>'}
+ h+='</tbody></table><div class="acts"><a href="/'+L.cdir+'/'+A[2]+'">'+L.pais.replace('{n}',esc(A[1]))+'</a><a href="/'+L.cdir+'/'+B[2]+'">'+L.pais.replace('{n}',esc(B[1]))+'</a><button id="cp">'+L.link+'</button></div><div id="trd"></div><p class="note">'+L.nota+'</p>';
+ $('out').innerHTML=h;$('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href);$('cp').textContent=L.ok};trade()}
+function trade(){const i=DT.tr.indexOf(A[0]);if(i<0){$('trd').innerHTML='';return}const k='tr_'+Math.floor(i/5);
+ const go=()=>{const d=(window.__TR||{})[A[0]];let p=d&&(d.p||[]).find(x=>x[0]===B[0]);if(!d||!p||(!p[1][0]&&!p[2][0])){$('trd').innerHTML='<h2>'+L.com+'</h2><p class="note">'+L.semcom+'</p>';return}
+  const lst=a=>'<ol>'+(a||[]).slice(0,5).map(([h,v])=>'<li>'+esc((HS&&HS[h])||h)+' <span class="note">'+money(v)+'</span></li>').join('')+'</ol>';
+  $('trd').innerHTML='<h2>'+L.com+'</h2><div class="tg"><div class="box"><h3>'+esc(L.vende.replace('{a}',A[1]).replace('{b}',B[1]))+'</h3><p class="big">'+money(p[1][0])+'</p><small>'+L.prod+'</small>'+lst(p[1][2])+'</div><div class="box"><h3>'+esc(L.compra.replace('{a}',A[1]).replace('{b}',B[1]))+'</h3><p class="big">'+money(p[2][0])+'</p><small>'+L.prod+'</small>'+lst(p[2][2])+'</div></div><p class="note">'+L.ano.replace('{y}',d.y)+'</p>'};
+ const need=[];if(!(window.__TR||{})[A[0]])need.push('/d/'+k+'.js');if(!HS)need.push('/d/'+L.hs+'.js');if(!need.length){go();return}let n=need.length;need.forEach(s=>{const e=document.createElement('script');e.src=s;e.onload=()=>{if(--n===0)go()};document.head.appendChild(e)})}
+window.ATLAS_CHUNK=(n,d)=>{if(n.slice(0,3)==='tr_'){window.__TR=Object.assign(window.__TR||{},d)}else if(n.slice(0,3)==='hs4'){HS=d}};
+fetch(DT_URL).then(r=>r.json()).then(d=>{DT=d;const q=new URLSearchParams(location.search);A=bySlug(q.get('a')||L.da)||null;B=bySlug(q.get('b')||L.db)||null;
+ $('ia').value=A?A[1]:'';$('ib').value=B?B[1]:'';dd($('ia'),$('da'),x=>{A=x;$('ia').value=x[1];render()});dd($('ib'),$('db'),x=>{B=x;$('ib').value=x[1];render()});
+ $('sw').onclick=()=>{[A,B]=[B,A];$('ia').value=A?A[1]:'';$('ib').value=B?B[1]:'';render()};if(L.static&&A&&B){trade();return}render()});
+document.addEventListener('click',e=>{if(!e.target.closest('.sw')){$('da').style.display='none';$('db').style.display='none'}});
+</script>"""
+def page(lg, DT, a=None, b=None, TRD=None, HS=None):
+    c = CFG[lg]; pc = P.CFG[lg]; o = 'en' if lg == 'pt' else 'pt'; nm = {x[0]: x[1] for x in DT['c']}; sl = {x[0]: x[2] for x in DT['c']}
+    slo = {x[0]: x[2] for x in DATA[o]['c']}
+    if a:
+        path = f"/{c['dir']}/{sl[a]}-{c['sep']}-{sl[b]}"; opath = f"/{CFG[o]['dir']}/{slo[a]}-{CFG[o]['sep']}-{slo[b]}"
+        title = c['pt'].format(a=nm[a], b=nm[b]); desc = c['pd'].format(a=nm[a], b=nm[b])
+    else:
+        path = '/' + c['dir']; opath = '/' + CFG[o]['dir']; title = c['t']; desc = c['d']
+    L = dict(c); L.update(nome=pc['nome'], cdir=pc['dir'], loc='pt-BR' if lg == 'pt' else 'en-US', static=bool(a), da=sl.get(a, ''), db=sl.get(b, ''), dir='/' + c['dir'])
+    L['pt'] = c['pt']
+    b0 = f'<p class="crumb"><a href="{pc["home"]}">{E(pc["nome"])}</a> › ' + (f'<a href="/{c["dir"]}">{E(c["t"])}</a> › {E(nm[a])} {c["sep"]} {E(nm[b])}' if a else E(c['t'])) + '</p>'
+    b0 += f'<h1>{E(title if a else c["t"])}</h1><p class="lead">{E(desc)}</p>'
+    b0 += f'<div class="pick"><div class="sw"><label for="ia">{E(c["ga"])}</label><input id="ia" placeholder="{E(c["ph"])}" autocomplete="off"><div class="dd" id="da"></div></div><button id="sw" aria-label="{E(c["troca"])}">⇄</button><div class="sw"><label for="ib">{E(c["gb"])}</label><input id="ib" placeholder="{E(c["ph"])}" autocomplete="off"><div class="dd" id="db"></div></div></div>'
+    if a:
+        T = trade(lg, a, b, DT, HS)
+        b0 += f'<div id="out">{table(lg, DT, a, b)}<div class="acts"><a href="/{pc["dir"]}/{sl[a]}">{E(c["pais"].format(n=nm[a]))}</a><a href="/{pc["dir"]}/{sl[b]}">{E(c["pais"].format(n=nm[b]))}</a></div><div id="trd">{tradehtml(lg, DT, a, b, T)}</div><p class="note">{E(c["nota"])}</p></div>'
+    else:
+        b0 += '<div id="out"></div>'
+    b0 += f'<h2>{E(c["pop"])}</h2><ul class="cols">' + ''.join(f'<li><a href="/{c["dir"]}/{sl[x]}-{c["sep"]}-{sl[y]}">{E(nm[x])} {c["sep"]} {E(nm[y])}</a></li>' for x, y in PAIRS if x in sl and y in sl) + '</ul>'
+    js = JS % {'L': json.dumps(L, ensure_ascii=False), 'lg': lg}
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": SITE + path, "inLanguage": pc['lang']}
+    h = P.shell(lg, path, opath, title, desc, b0, ld).replace('</style>', CSS2 + '</style>', 1).replace('</body>', js + '</body>', 1)
+    return path, h
+DATA = {}
+def build():
+    for lg in CFG: DATA[lg] = data(lg)
+    os.makedirs(os.path.join(R, 'cmp'), exist_ok=True); n = 0
+    for lg in CFG:
+        c = CFG[lg]; DT = DATA[lg]
+        json.dump(DT, open(os.path.join(R, 'cmp', lg + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        HS = chunk(c['hs'])
+        path, h = page(lg, DT); open(os.path.join(R, c['dir'] + '.html'), 'w', encoding='utf-8').write(h)
+        os.makedirs(os.path.join(R, c['dir']), exist_ok=True)
+        for a, b in PAIRS:
+            if a not in {x[0] for x in DT['c']} or b not in {x[0] for x in DT['c']}: continue
+            path, h = page(lg, DT, a, b, None, HS); open(os.path.join(R, path.lstrip('/') + '.html'), 'w', encoding='utf-8').write(h); n += 1
+    return n
+if __name__ == '__main__':
+    print('pares', build())

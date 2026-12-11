@@ -15,14 +15,14 @@ CFG = {
    t='{n} em números', d='{n}: população, PIB, inflação, impostos, comércio exterior e turismo, com a fonte e o ano de cada dado.',
    ess='Dados essenciais', nb='Números básicos', est='O Estado em números', com='Comércio exterior', parc='Maiores parceiros comerciais', exp='O que mais vende', imp='O que mais compra',
    tur='Turismo', arr='Chegadas de turistas internacionais', dest='Destinos conhecidos', mapa='Ver {n} no mapa interativo', fontes='Cada número vem da fonte indicada no mapa correspondente; veja <a href="/fontes">Fontes e metodologia</a>.',
-   ind='Indicador', val='Valor', ano='Ano', rk='Posição nos mapas do Atlas', pos='Posição', resumo='Em resumo', pags={'mapas':'Mapas','paises':'Países','sobre':'Sobre','fontes':'Fontes'}, rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.',
+   ind='Indicador', val='Valor', ano='Ano', cmpt='Comparar {n} com', cdir2='comparar', csep='x', rk='Posição nos mapas do Atlas', pos='Posição', resumo='Em resumo', pags={'mapas':'Mapas','paises':'Países','comparar':'Comparar','sobre':'Sobre'}, rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.',
    abrir='Abrir o mapa', lead='{n} tem {pop} habitantes ({popy})', pib=', PIB de {v} ({y})', ppc=' e renda média de {v} por pessoa em poder de compra ({y})', and_=' e ',
    other='countries', otherl='English', vende='vende', compra='compra'),
  'en': dict(lang='en', dir='countries', nome='Atlas of the World', home='/en', murl='/map', idx='Countries', idxt='Every country in numbers', idxd='A profile of every country with population, economy, taxes, trade and tourism, always with source and year.',
    t='{n} in numbers', d='{n}: population, GDP, inflation, taxes, trade and tourism, with the source and year of every figure.',
    ess='Key facts', nb='Basic numbers', est='Government in numbers', com='Foreign trade', parc='Largest trading partners', exp='Top exports', imp='Top imports',
    tur='Tourism', arr='International tourist arrivals', dest='Well-known destinations', mapa='See {n} on the interactive map', fontes='Every number comes from the source shown on the corresponding map; see <a href="/sources">Sources and methodology</a>.',
-   ind='Indicator', val='Value', ano='Year', rk='Rank in the Atlas maps', pos='Rank', resumo='In short', pags={'maps':'Maps','countries':'Countries','about':'About','sources':'Sources'}, rod='Independent, non-commercial project. Data from official and academic sources, cited on every map.',
+   ind='Indicator', val='Value', ano='Year', cmpt='Compare {n} with', cdir2='compare', csep='vs', rk='Rank in the Atlas maps', pos='Rank', resumo='In short', pags={'maps':'Maps','countries':'Countries','compare':'Compare','about':'About'}, rod='Independent, non-commercial project. Data from official and academic sources, cited on every map.',
    abrir='Open the map', lead='{n} has a population of {pop} ({popy})', pib=', a GDP of {v} ({y})', ppc=' and an average income of {v} per person in purchasing power ({y})', and_=' and ',
    other='paises', otherl='Português', vende='sells', compra='buys'),
 }
@@ -101,6 +101,22 @@ def build(lg, D, other, slugs):
         b = f'<p class="crumb"><a href="{c["home"]}">{E(c["nome"])}</a> › <a href="/{c["dir"]}">{E(c["idx"])}</a> › {E(nm)}</p><h1>{E(c["t"].format(n=nm))}</h1>'
         if lead: b += f'<p class="lead">{E(lead)}</p>'
         b += f'<p><a class="cta" href="{maplink}">{E(c["mapa"].format(n=nm))}</a></p>'
+        sug = []
+        try:
+            import comparar as CM
+            for a2, b2 in CM.PAIRS:
+                if iso in (a2, b2):
+                    o2 = b2 if a2 == iso else a2
+                    if o2 in slugs[lg] and o2 not in [x[0] for x in sug]: sug.append((o2, f"/{c['cdir2']}/{slugs[lg][a2]}-{c['csep']}-{slugs[lg][b2]}"))
+            names2 = {i2: ((D[i2].get('tur') or {}).get('name') or '').strip() for i2 in D}
+            inv = {v2: k2 for k2, v2 in names2.items() if v2}
+            for pn, _ in parse_rel((v.get('rel') or {}).get('rel') or ''):
+                o2 = inv.get(pn)
+                if o2 and o2 != iso and o2 not in [x[0] for x in sug]: sug.append((o2, f"/{c['cdir2']}?a={s}&b={slugs[lg][o2]}"))
+            sug = sug[:8]
+            if sug: b += f'<p class="note" style="margin-top:14px">{E(c["cmpt"].format(n=nm))}: ' + ' · '.join(f'<a href="{u2}">{E(names2.get(o2) or o2)}</a>' for o2, u2 in sug) + f' · <a href="/{c["cdir2"]}?a={s}">…</a></p>'
+        except Exception as e2:
+            pass
         ess = [x for x in tr.get('ess') or [] if ok(x[1])]
         b += '<div class="grid">'
         if ess: b += f'<div class="box"><h2 style="margin-top:4px">{E(c["ess"])}</h2><table>' + ''.join(f'<tr><td>{E(x[0])}</td><td class="n">{E(x[1])}</td></tr>' for x in ess) + '</table></div>'
