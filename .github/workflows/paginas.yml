@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/paginas.py', 'tools/paises.py', 'tools/modos.json', 'tools/paises_pt.json', 'tools/paises_en.json', 'tools/mapas.py', 'tools/mapas_pt.json', 'tools/mapas_en.json', 'tools/inicio.py']
+    paths: ['tools/paginas.py', 'tools/paises.py', 'tools/modos.json', 'tools/paises_pt.json', 'tools/paises_en.json', 'tools/mapas.py', 'tools/mapas_pt.json', 'tools/mapas_en.json', 'tools/inicio.py', 'tools/comparar.py']
 permissions:
   contents: write
 jobs:
@@ -20,6 +20,7 @@ jobs:
         run: |
           python3 tools/mapas.py
           python3 tools/paises.py
+          python3 tools/comparar.py
           python3 tools/paginas.py
           python3 tools/inicio.py
       - name: Commit se mudou
@@ -27,6 +28,6 @@ jobs:
           if [ -z "$(git status --porcelain)" ]; then echo "sem mudança"; exit 0; fi
           git config user.name "atlas-bot"
           git config user.email "atlas-bot@users.noreply.github.com"
-          git add -A sobre.html fontes.html privacidade.html about.html sources.html privacy.html sitemap.xml robots.txt paises.html countries.html paises countries mapas.html maps.html mapas maps pt.html en.html index.html
+          git add -A sobre.html fontes.html privacidade.html about.html sources.html privacy.html sitemap.xml robots.txt paises.html countries.html paises countries mapas.html maps.html mapas maps pt.html en.html index.html comparar.html compare.html comparar compare cmp
           git commit -m "Páginas fixas: regeneradas"
           git push
