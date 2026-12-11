@@ -11,8 +11,8 @@
     it:['Trascina per spostare · doppio tocco per tornare','Riduci','Apri','Apri la mappa completa']}[LANG]||[];
   const LIMPO=/[?&](limpo|embed)=1/.test(location.search);
   const small=()=>innerWidth<761;
-  const st=document.createElement('style');
-  st.textContent=`.wh{display:flex;align-items:center;gap:6px;margin:-6px -6px 6px;padding:2px 2px 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  const sty=document.createElement('style');
+  sty.textContent=`.wh{display:flex;align-items:center;gap:6px;margin:-6px -6px 6px;padding:2px 2px 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .wh i{flex:1;height:14px;background:radial-gradient(circle,rgba(227,195,90,.55) 1.2px,transparent 1.6px) 0 50%/7px 7px repeat-x;opacity:.8}
 .wh button{font:inherit;font-size:15px;line-height:1;width:26px;height:22px;border-radius:7px;border:1px solid rgba(255,240,210,.18);background:rgba(0,0,0,.25);color:var(--gold2,#e3c35a);cursor:pointer;padding:0}
 .wdrag .wh{cursor:grabbing}.wdrag{transition:none!important}
@@ -26,7 +26,7 @@ html.limpo #legend{display:block!important;bottom:14px!important;top:auto!import
 #limpoBar{position:fixed;top:12px;left:12px;z-index:7;display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:12px;background:rgba(22,19,15,.88);border:1px solid rgba(255,240,210,.14);backdrop-filter:blur(6px);font-size:13px}
 #limpoBar b{font-family:Cinzel,serif;letter-spacing:.06em;color:var(--gold2,#e3c35a);font-size:13px}
 #limpoBar a{color:var(--ink,#f3ead7);text-decoration:none;border:1px solid rgba(227,195,90,.5);border-radius:8px;padding:4px 8px;white-space:nowrap}`;
-  document.head.appendChild(st);
+  document.head.appendChild(sty);
   if(LIMPO) html.classList.add('limpo');
 
   // 1) o cartão do lugar e a coluna da esquerda começam abaixo do menu de cima (que muda de altura)
@@ -93,5 +93,32 @@ html.limpo #legend{display:block!important;bottom:14px!important;top:auto!import
       const h=l.getAttribute('href'); if(!h||h[0]==='#'||l.target==='_blank') return;
       if(window.top!==window){ e.preventDefault(); window.top.location.href=l.href; } },true);
   }
+
+  // 4) mapas de comércio: com a ficha de um país aberta, clicar em outro país mostra o comércio entre os dois
+  function tradePair(){
+    if(typeof select!=='function' || typeof selectTp!=='function' || typeof GROUPS==='undefined') return;
+    const TM={has:k=>{ const g=GROUPS.find(x=>x[1].includes('rel')); return !!g&&g[1].includes(k); }};
+    const s1=select;
+    select=function(id,fromMap){
+      try{
+        if(fromMap && st.mode!=='rel' && TM.has(st.mode) && R[id]){
+          const b=R[id].iso;
+          const a= st.tp&&st.tp.k==='rel'? st.tp.o.a : (st.sel&&R[st.sel]&&!st.tp? R[st.sel].iso : null);
+          if(a && b && a!==b && $('region') && $('region').classList.contains('open')){ selectTp('rel',{a,b}); return; }
+        }
+      }catch(e){ console.warn('tradePair',e); }
+      return s1.apply(this,arguments);
+    };
+    // lista "Maiores fluxos" da legenda: abre o comércio entre os dois países em vez de trocar de país
+    document.addEventListener('click',e=>{
+      const r=e.target.closest&&e.target.closest('#legend .fxr'); if(!r || st.mode!=='fluxo') return;
+      let a=null, b=null;
+      if(st.sel&&R[st.sel]){ a=R[st.sel].iso; b=r.dataset.iso; }
+      else if(typeof EGF!=='undefined'){ const rows=[...document.querySelectorAll('#legend .fxr')], i=rows.indexOf(r);
+        const w=EGF.slice().sort((p,q)=>q.v-p.v)[i]; if(w && w.o===r.dataset.iso){ a=w.o; b=w.d; } }
+      if(a&&b&&a!==b){ e.stopPropagation(); e.preventDefault(); selectTp('rel',{a,b}); }
+    },true);
+  }
+  const init0=init; init=function(){ init0(); tradePair(); };
   if(document.readyState==='complete') init(); else addEventListener('load',init);
 })();
