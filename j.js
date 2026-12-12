@@ -101,9 +101,11 @@ html.limpo #legend{display:block!important;bottom:14px!important;top:auto!import
     const s1=select;
     select=function(id,fromMap){
       try{
-        if(fromMap && st.mode!=='rel' && TM.has(st.mode) && R[id]){
+        // só em Fluxos de comércio: com a ficha de UM país aberta, tocar noutro país abre o que os dois trocam.
+        // Com um par já aberto, o toque começa de novo pelo país tocado (não prende no primeiro país).
+        if(fromMap && st.mode==='fluxo' && R[id]){
           const b=R[id].iso;
-          const a= st.tp&&st.tp.k==='rel'? st.tp.o.a : (st.sel&&R[st.sel]&&!st.tp? R[st.sel].iso : null);
+          const a= st.sel&&R[st.sel]&&!st.tp? R[st.sel].iso : null;
           if(a && b && a!==b && $('region') && $('region').classList.contains('open')){ selectTp('rel',{a,b}); return; }
         }
       }catch(e){ console.warn('tradePair',e); }
@@ -119,6 +121,14 @@ html.limpo #legend{display:block!important;bottom:14px!important;top:auto!import
       if(a&&b&&a!==b){ e.stopPropagation(); e.preventDefault(); selectTp('rel',{a,b}); }
     },true);
   }
-  const init0=init; init=function(){ init0(); tradePair(); };
+  // ao trocar de aba com um par A ↔ B aberto (vindo de Fluxos), a ficha volta para o país A, no indicador novo
+  function pairOnMode(){
+    if(typeof setMode!=='function') return; const s0=setMode;
+    setMode=function(k){ const tp=st.tp, r=s0.apply(this,arguments);
+      try{ if(tp && tp.k==='rel' && tp.o && tp.o.a && k!=='rel' && k!=='fluxo' && typeof CREG!=='undefined' && CREG[tp.o.a]){
+        const reg=CREG[tp.o.a].find(x=>x.id!=='crimea')||CREG[tp.o.a][0]; if(typeof CL!=='undefined') CL.nextC=true; select(reg.id); } }catch(e){ console.warn('pairOnMode',e); }
+      return r; };
+  }
+  const init0=init; init=function(){ init0(); tradePair(); pairOnMode(); };
   if(document.readyState==='complete') init(); else addEventListener('load',init);
 })();
