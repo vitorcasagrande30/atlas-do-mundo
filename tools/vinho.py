@@ -11,9 +11,8 @@ def get(u, tries=4):
         try: return json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120))
         except Exception as e: print('tentativa', t, e); time.sleep(10 * (t + 1))
     raise SystemExit('sem resposta do Wikidata')
-Q = """SELECT ?i ?co ?img ?iso ?sl WHERE { VALUES ?cls {wd:Q2140699 wd:Q156362 wd:Q22715}
- ?i wdt:P31 ?cls. ?i wikibase:sitelinks ?sl. FILTER(?sl>=5) ?i wdt:P625 ?co. ?i wdt:P18 ?img. ?i wdt:P17 ?c. ?c wdt:P298 ?iso }"""
-rows = get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(Q))['results']['bindings']
+Q = """SELECT ?i ?co ?img ?iso ?sl WHERE { VALUES ?cls {wd:Q2140699 wd:Q156362 wd:Q22715} ?i wdt:P31 ?cls. ?i wikibase:sitelinks ?sl. FILTER(?sl>=5) ?i wdt:P625 ?co. OPTIONAL{?i wdt:P18 ?img} OPTIONAL{?i wdt:P17 ?c. ?c wdt:P298 ?iso} }"""
+rows = [b for b in get('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(Q))['results']['bindings'] if 'img' in b and 'iso' in b]
 files = {}
 have = set()
 for f in sorted(glob.glob(os.path.join(R, 'd', 'lug*.js'))):
@@ -30,7 +29,7 @@ for b in rows:
     if not (-180 <= lng <= 180 and -90 <= lat <= 90): continue
     img = urllib.parse.unquote(b['img']['value'].rsplit('/', 1)[1]).replace('_', ' ')
     cand[q] = [round(lng, 3), round(lat, 3), q, 9, b['iso']['value'], img]
-print('candidatos novos:', len(cand))
+print('candidatos novos:', len(cand), flush=True)
 ids = sorted(cand)
 for k in range(0, len(ids), 50):
     qs = '|'.join('Q%d' % i for i in ids[k:k + 50])
