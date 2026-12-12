@@ -137,9 +137,27 @@ html.limpo #legend{display:block!important;bottom:14px!important;top:auto!import
           else L=EGF.filter(f=>(f.o===a&&f.d===b)||(f.o===b&&f.d===a));
           return L.filter(f=>EG_LL[f.o]&&EG_LL[f.d]); } }catch(e){ console.warn('pairArcs',e); }
       return v0.apply(this,arguments); };
+    // legenda: com o par aberto, em vez da lista do mundo mostra só A → B, B → A, o saldo e um botão para voltar a todos os fluxos
+    const LGI=Math.max(0,['pt','en','es','fr','de','it'].indexOf((document.documentElement.lang||'pt').slice(0,2)));
+    const PT={h:['Comércio entre os dois','Trade between the two','Comercio entre los dos','Commerce entre les deux','Handel zwischen beiden','Commercio tra i due'],
+      bal:['Saldo','Balance','Saldo','Solde','Saldo','Saldo'], all:['Ver todos os fluxos do mundo','Show all world flows','Ver todos los flujos del mundo','Voir tous les flux du monde','Alle Ströme der Welt zeigen','Vedi tutti i flussi del mondo'],
+      n:['Só bens. Detalhe por produto na ficha à direita.','Goods only. Product detail in the panel on the right.','Solo bienes. Detalle por producto en la ficha de la derecha.','Biens seulement. Détail par produit dans la fiche à droite.','Nur Waren. Details je Produkt im Feld rechts.','Solo beni. Dettaglio per prodotto nella scheda a destra.']};
+    const lg0=legend; legend=function(){ const r=lg0.apply(this,arguments);
+      try{ const el=document.getElementById('legend'); if(!el) return r;
+        if(st.mode!=='fluxo' || !st.tp || st.tp.k!=='rel' || !st.tp.o){ const o=el.querySelector('.fxt .pxall'); if(o){ o.closest('.fxt').remove(); lg0.apply(this,arguments); } return r; }
+        const {a,b}=st.tp.o, pv=window.ATLAS_PAIRV&&ATLAS_PAIRV(a,b), nm=i=>(DATA.names&&DATA.names[i])||i, fx=el.querySelector('.fxt'); if(!fx) return r;
+        const U=v=>{ try{ return egUsd(v); }catch(e){ return (v).toFixed(1); } };
+        let h=`<h4>${PT.h[LGI]}</h4>`;
+        if(pv){ const x=pv[0]/1000, m=pv[1]/1000, bl=x-m;
+          h+=`<div class="bkr"><span>${nm(a)} → ${nm(b)}</span><b>${U(x)}</b></div><div class="bkr"><span>${nm(b)} → ${nm(a)}</span><b>${U(m)}</b></div>`
+            +`<div class="bkr"><span>${PT.bal[LGI]} (${nm(a)})</span><b style="color:${bl>=0?'#8fcf7a':'#e0653f'}">${bl>0?'+':bl<0?'−':''}${U(Math.abs(bl))}</b></div>`; }
+        else h+=`<div class="bkr"><span>${nm(a)} ↔ ${nm(b)}</span><b>…</b></div>`;
+        h+=`<button class="lnk pxall" style="margin-top:8px">✕ ${PT.all[LGI]}</button><div class="sub2">${PT.n[LGI]}</div>`;
+        fx.innerHTML=h; const bt=fx.querySelector('.pxall'); if(bt) bt.onclick=()=>{ st.tp=null; select(null); try{ render(); legend(); }catch(e){} };
+      }catch(e){ console.warn('pairLegend',e); } return r; };
     // quando os dados do par chegam (ou muda o ano na ficha), redesenha os arcos
     let last=''; const p0=panel; panel=function(){ const r=p0.apply(this,arguments);
-      try{ if(st.mode==='fluxo' && st.tp && st.tp.k==='rel'){ const {a,b}=st.tp.o, pv=window.ATLAS_PAIRV&&ATLAS_PAIRV(a,b), k=a+b+(st.relY||'')+JSON.stringify(pv); if(k!==last){ last=k; render(); try{ legend(); }catch(e){} } } }catch(e){}
+      try{ let k=''; if(st.mode==='fluxo' && st.tp && st.tp.k==='rel'){ const {a,b}=st.tp.o, pv=window.ATLAS_PAIRV&&ATLAS_PAIRV(a,b); k=a+b+(st.relY||'')+JSON.stringify(pv); } if(k!==last){ last=k; render(); try{ legend(); }catch(e){} } }catch(e){}
       return r; };
   }
   // Produtos (quem exporta / importa / produz): ranking de países do produto escolhido na legenda, acima dos maiores fluxos
