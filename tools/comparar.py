@@ -24,6 +24,26 @@ CFG = {
    ga='Country A', gb='Country B', ph='Type a country', troca='Swap', ind='Indicator', com='Trade between them', vende='{a} sells to {b}', compra='{a} buys from {b}', prod='Main products', esc='Choose what to compare', filtro='Filter indicators', ini='Back to the default selection', limpa='Clear', fecha='Done', todos='select all', nada='No indicator selected. Use "Choose what to compare".', semcom='No trade data between the two.', ano='Goods, {y}. Source: CEPII BACI based on UN data.',
    escolha='Choose two countries to compare.', pop='Popular comparisons', link='Copy link to this comparison', ok='Link copied', nota='The higher value in each row is highlighted; that does not mean better or worse. Every number comes from the source of the corresponding map (click the indicator name). Defense: military spending from SIPRI and active personnel from IISS, both via the World Bank; nuclear warheads are a Federation of American Scientists estimate (2026); aircraft, fighters, naval fleet, submarines, aircraft carriers and tanks are Global Firepower estimates (2026), without per-country sourcing.', sem='—',
    G={'pes':'People','eco':'Economy','est':'Government','soc':'Society','amb':'Energy and climate','tur':'Tourism'}, pais='See the {n} page', mapa='/map', hs='hs4_en', bi='bn', mi='m'),
+ 'es': dict(dir='es/comparar', sep='vs', t='Comparar países', d='Compare dos países lado a lado: población, economía, impuestos, gasto social, sociedad, energía, turismo y el comercio entre ellos, con fuente y año.',
+   pt='{a} vs {b}: comparación lado a lado', pd='{a} y {b} lado a lado: población, PIB, ingreso, inflación, impuestos, gasto social, esperanza de vida, gasto militar, turismo y el comercio entre ambos, con fuente y año.',
+   ga='País A', gb='País B', ph='Escriba un país', troca='Intercambiar', ind='Indicador', com='Comercio entre ambos', vende='{a} vende a {b}', compra='{b} vende a {a}', prod='Productos principales', esc='Elegir qué comparar', filtro='Filtrar indicadores', ini='Volver a la selección inicial', limpa='Limpiar', fecha='Listo', todos='marcar todos', nada='Ningún indicador elegido. Use "Elegir qué comparar".', semcom='Sin datos de comercio entre ambos.', ano='Bienes, {y}. Fuente: CEPII BACI sobre datos de la ONU.',
+   escolha='Elija dos países para comparar.', pop='Comparaciones populares', link='Copiar el enlace de esta comparación', ok='Enlace copiado', nota='El valor más alto de cada fila aparece destacado; eso no significa mejor ni peor. Cada cifra viene de la fuente del mapa correspondiente (haga clic en el nombre del indicador). Defensa: gasto militar del SIPRI y militares en activo del IISS, ambos vía Banco Mundial; ojivas nucleares, estimación de la Federation of American Scientists (2026); aeronaves, cazas, flota naval, submarinos, portaaviones y tanques, estimaciones de Global Firepower (2026), sin fuente detallada por país.', sem='—',
+   pais='Ver la página de {n}', hs='hs4_es', bi='mil mill.', mi='mill.', loc='es-ES'),
+ 'fr': dict(dir='fr/comparer', sep='vs', t='Comparer des pays', d="Comparez deux pays côte à côte : population, économie, impôts, dépenses sociales, société, énergie, tourisme et le commerce entre eux, avec source et année.",
+   pt='{a} vs {b} : comparaison côte à côte', pd="{a} et {b} côte à côte : population, PIB, revenu, inflation, impôts, dépenses sociales, espérance de vie, dépenses militaires, tourisme et le commerce entre les deux, avec source et année.",
+   ga='Pays A', gb='Pays B', ph='Tapez un pays', troca='Inverser', ind='Indicateur', com='Commerce entre les deux', vende='{a} vend à {b}', compra='{b} vend à {a}', prod='Principaux produits', esc='Choisir quoi comparer', filtro='Filtrer les indicateurs', ini='Revenir à la sélection initiale', limpa='Effacer', fecha='OK', todos='tout cocher', nada='Aucun indicateur choisi. Utilisez « Choisir quoi comparer ».', semcom='Pas de données de commerce entre les deux.', ano="Biens, {y}. Source : CEPII BACI d'après des données de l'ONU.",
+   escolha='Choisissez deux pays à comparer.', pop='Comparaisons populaires', link='Copier le lien de cette comparaison', ok='Lien copié', nota="La valeur la plus élevée de chaque ligne est mise en évidence ; cela ne veut pas dire meilleure ou pire. Chaque chiffre vient de la source de la carte correspondante (cliquez sur le nom de l'indicateur). Défense : dépenses militaires du SIPRI et militaires d'active de l'IISS, via la Banque mondiale ; ogives nucléaires, estimation de la Federation of American Scientists (2026) ; aéronefs, chasseurs, flotte navale, sous-marins, porte-avions et chars, estimations de Global Firepower (2026), sans source détaillée par pays.", sem='—',
+   pais='Voir la page de {n}', hs='hs4_fr', bi='Md', mi='M', loc='fr-FR'),
+ 'de': dict(dir='de/vergleichen', sep='vs', t='Länder vergleichen', d='Zwei Länder nebeneinander vergleichen: Bevölkerung, Wirtschaft, Steuern, Sozialausgaben, Gesellschaft, Energie, Tourismus und der Handel zwischen ihnen, mit Quelle und Jahr.',
+   pt='{a} vs {b}: Vergleich nebeneinander', pd='{a} und {b} nebeneinander: Bevölkerung, BIP, Einkommen, Inflation, Steuern, Sozialausgaben, Lebenserwartung, Militärausgaben, Tourismus und der Handel zwischen beiden, mit Quelle und Jahr.',
+   ga='Land A', gb='Land B', ph='Land eingeben', troca='Tauschen', ind='Indikator', com='Handel zwischen beiden', vende='{a} verkauft an {b}', compra='{b} verkauft an {a}', prod='Wichtigste Produkte', esc='Auswählen, was verglichen wird', filtro='Indikatoren filtern', ini='Zur Startauswahl', limpa='Leeren', fecha='Fertig', todos='alle markieren', nada='Kein Indikator ausgewählt. „Auswählen, was verglichen wird“ benutzen.', semcom='Keine Handelsdaten zwischen beiden.', ano='Waren, {y}. Quelle: CEPII BACI auf Basis von UN-Daten.',
+   escolha='Zwei Länder zum Vergleichen wählen.', pop='Beliebte Vergleiche', link='Link zu diesem Vergleich kopieren', ok='Link kopiert', nota='Der höhere Wert jeder Zeile ist hervorgehoben; das heißt nicht besser oder schlechter. Jede Zahl stammt aus der Quelle der jeweiligen Karte (auf den Namen des Indikators klicken). Verteidigung: Militärausgaben vom SIPRI und aktive Soldaten vom IISS, beide über die Weltbank; Atomsprengköpfe: Schätzung der Federation of American Scientists (2026); Flugzeuge, Kampfflugzeuge, Flotte, U-Boote, Flugzeugträger und Panzer: Schätzungen von Global Firepower (2026), ohne Quellenangabe je Land.', sem='—',
+   pais='Seite von {n} ansehen', hs='hs4_de', bi='Mrd.', mi='Mio.', loc='de-DE'),
+ 'it': dict(dir='it/confronta', sep='vs', t='Confronta paesi', d="Confronta due paesi fianco a fianco: popolazione, economia, tasse, spesa sociale, società, energia, turismo e il commercio tra loro, con fonte e anno.",
+   pt='{a} vs {b}: confronto fianco a fianco', pd="{a} e {b} fianco a fianco: popolazione, PIL, reddito, inflazione, tasse, spesa sociale, speranza di vita, spesa militare, turismo e il commercio tra i due, con fonte e anno.",
+   ga='Paese A', gb='Paese B', ph='Scrivi un paese', troca='Scambia', ind='Indicatore', com='Commercio tra i due', vende='{a} vende a {b}', compra='{b} vende a {a}', prod='Prodotti principali', esc='Scegli cosa confrontare', filtro='Filtra gli indicatori', ini='Torna alla selezione iniziale', limpa='Svuota', fecha='Fatto', todos='seleziona tutti', nada='Nessun indicatore scelto. Usa «Scegli cosa confrontare».', semcom='Nessun dato di commercio tra i due.', ano="Beni, {y}. Fonte: CEPII BACI su dati ONU.",
+   escolha='Scegli due paesi da confrontare.', pop='Confronti popolari', link='Copia il link di questo confronto', ok='Link copiato', nota="Il valore più alto di ogni riga è evidenziato; non significa migliore o peggiore. Ogni cifra viene dalla fonte della mappa corrispondente (clicca sul nome dell'indicatore). Difesa: spesa militare dal SIPRI e militari in servizio dall'IISS, entrambi tramite Banca Mondiale; testate nucleari: stima della Federation of American Scientists (2026); aerei, caccia, flotta navale, sottomarini, portaerei e carri armati: stime di Global Firepower (2026), senza fonte dettagliata per paese.", sem='—',
+   pais='Vedi la pagina di {n}', hs='hs4_it', bi='mld', mi='mln', loc='it-IT'),
 }
 def chunk(name):
     s = open(os.path.join(R, 'd', name + '.js'), encoding='utf-8').read(); return json.loads(s[s.index(',') + 1:s.rindex(')')])
@@ -32,8 +52,11 @@ def isos_tr():
 def money(lg, v):  # v em milhões de US$
     if v >= 1000: x = f'{v / 1000:,.1f}'; u = CFG[lg]['bi']
     else: x = f'{v:,.0f}'; u = CFG[lg]['mi']
-    if lg == 'pt': x = x.replace(',', 'X').replace('.', ',').replace('X', '.')
-    return f'US$ {x} {u}'
+    return f'US$ {loc(lg, x)} {u}'
+def loc(lg, x):
+    if lg in ('pt', 'es', 'de', 'it'): return x.replace(',', 'X').replace('.', ',').replace('X', '.')
+    if lg == 'fr': return x.replace(',', '\u202f').replace('.', ',')
+    return x
 SKIP = {'paises', 'rel', 'pxexp', 'pximp', 'pxprod', 'pop', 'vacina'}
 XK = ['gmil', 'tropas', 'aero', 'caca', 'navio', 'sub', 'porta', 'tanque', 'nuc']
 DEF = [k for g, ks in GR for k in ks] + ['militar'] + XK
@@ -49,10 +72,14 @@ DEFX = {
             nuc=('Nuclear warheads (estimate)', 'warheads', 'https://fas.org/initiative/status-world-nuclear-forces/'),
             aero=('Military aircraft (estimate)', 'aircraft', 'https://www.globalfirepower.com/aircraft-total.php'), caca=('Fighter aircraft (estimate)', 'aircraft', 'https://www.globalfirepower.com/aircraft-total-fighters.php'),
             navio=('Naval fleet (estimate)', 'vessels', 'https://www.globalfirepower.com/navy-ships.php'), sub=('Submarines (estimate)', 'submarines', 'https://www.globalfirepower.com/navy-submarines.php'),
-            porta=('Aircraft carriers (estimate)', 'ships', 'https://www.globalfirepower.com/navy-aircraft-carriers.php'), tanque=('Tanks (estimate)', 'tanks', 'https://www.globalfirepower.com/armor-tanks-total.php'), mil='thousand')}
+            porta=('Aircraft carriers (estimate)', 'ships', 'https://www.globalfirepower.com/navy-aircraft-carriers.php'), tanque=('Tanks (estimate)', 'tanks', 'https://www.globalfirepower.com/armor-tanks-total.php'), mil='thousand'),
+ 'es': dict(g='Defensa', gmil=('Gasto militar en dólares', 'US$ por año', 'https://data.worldbank.org/indicator/MS.MIL.XPND.CD'), tropas=('Militares en activo', 'miles de personas', 'https://data.worldbank.org/indicator/MS.MIL.TOTL.P1'), nuc=('Ojivas nucleares (estimación)', 'ojivas', 'https://fas.org/initiative/status-world-nuclear-forces/'), aero=('Aeronaves militares (estimación)', 'aeronaves', 'https://www.globalfirepower.com/aircraft-total.php'), caca=('Cazas (estimación)', 'aviones', 'https://www.globalfirepower.com/aircraft-total-fighters.php'), navio=('Flota naval (estimación)', 'embarcaciones', 'https://www.globalfirepower.com/navy-ships.php'), sub=('Submarinos (estimación)', 'submarinos', 'https://www.globalfirepower.com/navy-submarines.php'), porta=('Portaaviones (estimación)', 'buques', 'https://www.globalfirepower.com/navy-aircraft-carriers.php'), tanque=('Tanques (estimación)', 'tanques', 'https://www.globalfirepower.com/armor-tanks-total.php'), mil='mil'),
+ 'fr': dict(g='Défense', gmil=('Dépenses militaires en dollars', 'US$ par an', 'https://data.worldbank.org/indicator/MS.MIL.XPND.CD'), tropas=("Militaires d'active", 'milliers de personnes', 'https://data.worldbank.org/indicator/MS.MIL.TOTL.P1'), nuc=('Ogives nucléaires (estimation)', 'ogives', 'https://fas.org/initiative/status-world-nuclear-forces/'), aero=('Aéronefs militaires (estimation)', 'aéronefs', 'https://www.globalfirepower.com/aircraft-total.php'), caca=('Avions de chasse (estimation)', 'avions', 'https://www.globalfirepower.com/aircraft-total-fighters.php'), navio=('Flotte navale (estimation)', 'navires', 'https://www.globalfirepower.com/navy-ships.php'), sub=('Sous-marins (estimation)', 'sous-marins', 'https://www.globalfirepower.com/navy-submarines.php'), porta=('Porte-avions (estimation)', 'navires', 'https://www.globalfirepower.com/navy-aircraft-carriers.php'), tanque=('Chars (estimation)', 'chars', 'https://www.globalfirepower.com/armor-tanks-total.php'), mil='k'),
+ 'de': dict(g='Verteidigung', gmil=('Militärausgaben in Dollar', 'US$ pro Jahr', 'https://data.worldbank.org/indicator/MS.MIL.XPND.CD'), tropas=('Aktive Soldaten', 'Tausend Personen', 'https://data.worldbank.org/indicator/MS.MIL.TOTL.P1'), nuc=('Atomsprengköpfe (Schätzung)', 'Sprengköpfe', 'https://fas.org/initiative/status-world-nuclear-forces/'), aero=('Militärflugzeuge (Schätzung)', 'Flugzeuge', 'https://www.globalfirepower.com/aircraft-total.php'), caca=('Kampfflugzeuge (Schätzung)', 'Flugzeuge', 'https://www.globalfirepower.com/aircraft-total-fighters.php'), navio=('Marineflotte (Schätzung)', 'Schiffe', 'https://www.globalfirepower.com/navy-ships.php'), sub=('U-Boote (Schätzung)', 'U-Boote', 'https://www.globalfirepower.com/navy-submarines.php'), porta=('Flugzeugträger (Schätzung)', 'Schiffe', 'https://www.globalfirepower.com/navy-aircraft-carriers.php'), tanque=('Panzer (Schätzung)', 'Panzer', 'https://www.globalfirepower.com/armor-tanks-total.php'), mil='Tsd.'),
+ 'it': dict(g='Difesa', gmil=('Spesa militare in dollari', 'US$ all’anno', 'https://data.worldbank.org/indicator/MS.MIL.XPND.CD'), tropas=('Militari in servizio', 'migliaia di persone', 'https://data.worldbank.org/indicator/MS.MIL.TOTL.P1'), nuc=('Testate nucleari (stima)', 'testate', 'https://fas.org/initiative/status-world-nuclear-forces/'), aero=('Aerei militari (stima)', 'aerei', 'https://www.globalfirepower.com/aircraft-total.php'), caca=('Caccia (stima)', 'aerei', 'https://www.globalfirepower.com/aircraft-total-fighters.php'), navio=('Flotta navale (stima)', 'navi', 'https://www.globalfirepower.com/navy-ships.php'), sub=('Sottomarini (stima)', 'sottomarini', 'https://www.globalfirepower.com/navy-submarines.php'), porta=('Portaerei (stima)', 'navi', 'https://www.globalfirepower.com/navy-aircraft-carriers.php'), tanque=('Carri armati (stima)', 'carri', 'https://www.globalfirepower.com/armor-tanks-total.php'), mil='mila'),
+}
 def num(lg, v):
-    x = f'{v:,.0f}'
-    return x.replace(',', '.') if lg == 'pt' else x
+    return loc(lg, f'{v:,.0f}')
 def defesa(lg, mil, ind, val, CS):
     X = DEFX[lg]; F = json.load(open(os.path.join(R, 'tools', 'defesa.json'), encoding='utf-8'))
     if mil: ind.append(mil[0]); [val.setdefault(i, {}).__setitem__('militar', v) for i, v in mil[1].items()]
@@ -81,7 +108,7 @@ def data(lg):
             if k == 'militar': mil = (row, vv); continue
             ind.append(row)
             for i, v in vv.items(): val.setdefault(i, {})[k] = v
-        if g in ('Política', 'Politics'): defesa(lg, mil, ind, val, CS); mil = False
+        if mil: defesa(lg, mil, ind, val, CS); mil = False
     cs = sorted([[iso, names[iso], CS[iso]] for iso in CS if names.get(iso)], key=lambda x: P.unicodedata.normalize('NFKD', x[1]).encode('ascii', 'ignore').decode().lower())
     return {'c': cs, 'i': ind, 'v': val, 'tr': isos_tr()}
 def trade(lg, a, b, TR, HS):
@@ -166,14 +193,14 @@ fetch(DT_URL).then(r=>r.json()).then(d=>{DT=d;const q=new URLSearchParams(locati
 document.addEventListener('click',e=>{if(!e.target.closest('.sw')){$('da').style.display='none';$('db').style.display='none'}});
 </script>"""
 def page(lg, DT, a=None, b=None, TRD=None, HS=None):
-    c = CFG[lg]; pc = P.CFG[lg]; o = 'en' if lg == 'pt' else 'pt'; nm = {x[0]: x[1] for x in DT['c']}; sl = {x[0]: x[2] for x in DT['c']}
-    slo = {x[0]: x[2] for x in DATA[o]['c']}
+    c = CFG[lg]; pc = P.CFG[lg]; nm = {x[0]: x[1] for x in DT['c']}; sl = {x[0]: x[2] for x in DT['c']}
+    SLO = {o: {x[0]: x[2] for x in DATA[o]['c']} for o in DATA if o != lg}
     if a:
-        path = f"/{c['dir']}/{sl[a]}-{c['sep']}-{sl[b]}"; opath = f"/{CFG[o]['dir']}/{slo[a]}-{CFG[o]['sep']}-{slo[b]}"
+        path = f"/{c['dir']}/{sl[a]}-{c['sep']}-{sl[b]}"; opath = {o: f"/{CFG[o]['dir']}/{SLO[o][a]}-{CFG[o]['sep']}-{SLO[o][b]}" for o in SLO if a in SLO[o] and b in SLO[o]}
         title = c['pt'].format(a=nm[a], b=nm[b]); desc = c['pd'].format(a=nm[a], b=nm[b])
     else:
-        path = '/' + c['dir']; opath = '/' + CFG[o]['dir']; title = c['t']; desc = c['d']
-    L = dict(c); L.update(nome=pc['nome'], cdir=pc['dir'], loc='pt-BR' if lg == 'pt' else 'en-US', static=bool(a), da=sl.get(a, ''), db=sl.get(b, ''), dir='/' + c['dir'])
+        path = '/' + c['dir']; opath = {o: '/' + CFG[o]['dir'] for o in SLO}; title = c['t']; desc = c['d']
+    L = dict(c); L.update(nome=pc['nome'], cdir=pc['dir'], loc=c.get('loc') or ('pt-BR' if lg == 'pt' else 'en-US'), static=bool(a), da=sl.get(a, ''), db=sl.get(b, ''), dir='/' + c['dir'])
     L['pt'] = c['pt']
     b0 = f'<p class="crumb"><a href="{pc["home"]}">{E(pc["nome"])}</a> › ' + (f'<a href="/{c["dir"]}">{E(c["t"])}</a> › {E(nm[a])} {c["sep"]} {E(nm[b])}' if a else E(c['t'])) + '</p>'
     b0 += f'<h1>{E(title if a else c["t"])}</h1><p class="lead">{E(desc)}</p>'
@@ -191,12 +218,13 @@ def page(lg, DT, a=None, b=None, TRD=None, HS=None):
     return path, h
 DATA = {}
 def build():
-    for lg in CFG: DATA[lg] = data(lg)
+    for lg in P.LANGS(): DATA[lg] = data(lg)
     os.makedirs(os.path.join(R, 'cmp'), exist_ok=True); n = 0
-    for lg in CFG:
+    for lg in DATA:
         c = CFG[lg]; DT = DATA[lg]
         json.dump(DT, open(os.path.join(R, 'cmp', lg + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         HS = chunk(c['hs'])
+        os.makedirs(os.path.dirname(os.path.join(R, c['dir'])) or R, exist_ok=True)
         path, h = page(lg, DT); open(os.path.join(R, c['dir'] + '.html'), 'w', encoding='utf-8').write(h)
         os.makedirs(os.path.join(R, c['dir']), exist_ok=True)
         for a, b in PAIRS:

@@ -8,6 +8,7 @@ R = P.R; SITE = P.SITE; E = html.escape
 FEAT = ['trib', 'pib', 'tur', 'milio', 'vida', 'internet']
 TOPC = ['BRA', 'PRT', 'USA', 'ARG', 'CHN', 'ESP', 'ITA', 'FRA', 'DEU', 'JPN', 'MEX', 'GBR', 'CAN', 'IND', 'ARE', 'CHE']
 NEWS = [
+ ('2026-12-11', 'O site inteiro agora também em espanhol, francês, alemão e italiano: página inicial, mapas, países e Comparar.', 'The whole site now also in Spanish, French, German and Italian: home page, maps, countries and Compare.', 'es', 'es'),
  ('2026-12-11', 'Comparar: escolha o que comparar entre 80 indicadores; novo grupo Defesa (gasto militar, militares na ativa, ogivas nucleares).', 'Compare: choose what to compare among 80 indicators; new Defense group (military spending, active personnel, nuclear warheads).', 'comparar', 'compare'),
  ('2026-12-11', 'Comparar países: dois países lado a lado, com o comércio entre eles.', 'Compare countries: two countries side by side, with the trade between them.', 'comparar', 'compare'),
  ('2026-12-11', 'Gasto social público agora em 77 países, inclusive o Brasil (proteção social do FMI onde a OCDE não tem dado).', 'Public social spending now covers 77 countries, including Brazil (IMF social protection data where the OECD has none).', 'mapas/estado/gasto-social-publico', 'maps/state/public-social-spending'),
@@ -22,12 +23,38 @@ T = {
    busca='Busque um país ou um assunto (ex.: Brasil, imposto, turismo)', abrir='Abrir o mapa', dest='Em destaque', lid='{n} lidera com {v}', temas='Temas', nm='{n} mapas', nm1='1 mapa', paises='Países', todos='Todos os {n} países →', todosm='Todos os mapas →',
    conf='Por que confiar', c1=('Fonte oficial em cada número', 'Banco Mundial, FMI, ONU, OCDE, bancos centrais e institutos de estatística, citados no próprio mapa.'), c2=('O ano sempre à vista', 'Cada valor mostra o ano do dado; projeções e estimativas são marcadas como tal.'), c3=('Sem cookies, sem cadastro', 'Gratuito, independente e sem fins comerciais.'),
    fontes='Fontes e metodologia →', novid='Novidades', kpais='país', kmapa='mapa', title='Atlas do Mundo · O mundo em dados, com fonte e ano', desc='Mapas interativos e rankings de países sobre economia, impostos, comércio, população, clima, energia e turismo, com a fonte e o ano de cada número.',
-   pags=[('mapas', 'Mapas'), ('paises', 'Países'), ('comparar', 'Comparar'), ('sobre', 'Sobre')], olang='English', ohome='/en', rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.', lgs='Outras línguas do mapa'),
+   pags=[('mapas', 'Mapas'), ('paises', 'Países'), ('comparar', 'Comparar'), ('sobre', 'Sobre')], olang='English', ohome='/en', rod='Projeto independente e sem fins comerciais. Dados de fontes oficiais e acadêmicas, citadas em cada mapa.', lgs='Outras línguas',
+   fp=('sobre', 'fontes', 'privacidade', 'Sobre', 'Fontes', 'Privacidade')),
  'en': dict(lang='en', nome='Atlas of the World', mapa='/map', h1='The world in data, with source and year', sub='Over a hundred interactive maps on economy, government, trade, population, climate, energy and tourism. Tap a country, compare, move through time and see where every number comes from.',
    busca='Search a country or a topic (e.g. Japan, tax, tourism)', abrir='Open the map', dest='Featured', lid='{n} leads with {v}', temas='Topics', nm='{n} maps', nm1='1 map', paises='Countries', todos='All {n} countries →', todosm='All maps →',
    conf='Why trust it', c1=('An official source for every number', 'World Bank, IMF, UN, OECD, central banks and statistics offices, cited on the map itself.'), c2=('The year always in sight', 'Every value shows the year of the data; projections and estimates are labelled as such.'), c3=('No cookies, no sign-up', 'Free, independent and non-commercial.'),
    fontes='Sources and methodology →', novid="What's new", kpais='country', kmapa='map', title='Atlas of the World · The world in data, with source and year', desc='Interactive maps and country rankings on economy, taxes, trade, population, climate, energy and tourism, with the source and year of every number.',
-   pags=[('maps', 'Maps'), ('countries', 'Countries'), ('compare', 'Compare'), ('about', 'About')], olang='Português', ohome='/pt', rod='Independent, non-commercial project. Data from official and academic sources, cited on every map.', lgs='Map in other languages'),
+   pags=[('maps', 'Maps'), ('countries', 'Countries'), ('compare', 'Compare'), ('about', 'About')], olang='Português', ohome='/pt', rod='Independent, non-commercial project. Data from official and academic sources, cited on every map.', lgs='Other languages',
+   fp=('about', 'sources', 'privacy', 'About', 'Sources', 'Privacy')),
+ 'es': dict(lang='es', nome='Atlas del Mundo', mapa='/mapa-es', h1='El mundo en datos, con fuente y año', sub='Más de cien mapas interactivos sobre economía, Estado, comercio, población, clima, energía y turismo. Toque un país, compare, recorra el tiempo y vea de dónde viene cada cifra.',
+   busca='Busque un país o un tema (ej.: México, impuestos, turismo)', abrir='Abrir el mapa', dest='Destacados', lid='{n} lidera con {v}', temas='Temas', nm='{n} mapas', nm1='1 mapa', paises='Países', todos='Los {n} países →', todosm='Todos los mapas →',
+   conf='Por qué confiar', c1=('Fuente oficial en cada cifra', 'Banco Mundial, FMI, ONU, OCDE, bancos centrales e institutos de estadística, citados en el propio mapa.'), c2=('El año siempre a la vista', 'Cada valor muestra el año del dato; proyecciones y estimaciones se marcan como tales.'), c3=('Sin cookies, sin registro', 'Gratuito, independiente y sin fines comerciales.'),
+   fontes='Fuentes y metodología →', novid='Novedades', kpais='país', kmapa='mapa', title='Atlas del Mundo · El mundo en datos, con fuente y año', desc='Mapas interactivos y rankings de países sobre economía, impuestos, comercio, población, clima, energía y turismo, con la fuente y el año de cada cifra.',
+   pags=[('es/mapas', 'Mapas'), ('es/paises', 'Países'), ('es/comparar', 'Comparar'), ('es/acerca', 'Acerca de')], rod='Proyecto independiente y sin fines comerciales. Datos de fuentes oficiales y académicas, citadas en cada mapa.', lgs='Otros idiomas',
+   fp=('es/acerca', 'es/fuentes', 'es/privacidad', 'Acerca de', 'Fuentes', 'Privacidad')),
+ 'fr': dict(lang='fr', nome='Atlas du Monde', mapa='/carte', h1="Le monde en données, avec source et année", sub="Plus de cent cartes interactives sur l'économie, l'État, le commerce, la population, le climat, l'énergie et le tourisme. Touchez un pays, comparez, voyagez dans le temps et voyez d'où vient chaque chiffre.",
+   busca='Cherchez un pays ou un sujet (ex. : Canada, impôts, tourisme)', abrir='Ouvrir la carte', dest='À la une', lid='{n} en tête avec {v}', temas='Thèmes', nm='{n} cartes', nm1='1 carte', paises='Pays', todos='Les {n} pays →', todosm='Toutes les cartes →',
+   conf='Pourquoi nous faire confiance', c1=('Une source officielle pour chaque chiffre', 'Banque mondiale, FMI, ONU, OCDE, banques centrales et instituts de statistique, cités sur la carte elle-même.'), c2=("L'année toujours visible", "Chaque valeur indique l'année de la donnée ; projections et estimations sont signalées comme telles."), c3=('Sans cookies, sans inscription', 'Gratuit, indépendant et sans but commercial.'),
+   fontes='Sources et méthodologie →', novid='Nouveautés', kpais='pays', kmapa='carte', title='Atlas du Monde · Le monde en données, avec source et année', desc="Cartes interactives et classements de pays sur l'économie, les impôts, le commerce, la population, le climat, l'énergie et le tourisme, avec la source et l'année de chaque chiffre.",
+   pags=[('fr/cartes', 'Cartes'), ('fr/pays', 'Pays'), ('fr/comparer', 'Comparer'), ('fr/a-propos', 'À propos')], rod='Projet indépendant et sans but commercial. Données de sources officielles et académiques, citées sur chaque carte.', lgs='Autres langues',
+   fp=('fr/a-propos', 'fr/sources', 'fr/confidentialite', 'À propos', 'Sources', 'Confidentialité')),
+ 'de': dict(lang='de', nome='Atlas der Welt', mapa='/karte', h1='Die Welt in Daten, mit Quelle und Jahr', sub='Über hundert interaktive Karten zu Wirtschaft, Staat, Handel, Bevölkerung, Klima, Energie und Tourismus. Tippen Sie auf ein Land, vergleichen Sie, reisen Sie durch die Zeit und sehen Sie, woher jede Zahl stammt.',
+   busca='Land oder Thema suchen (z. B. Österreich, Steuern, Tourismus)', abrir='Karte öffnen', dest='Im Blickpunkt', lid='{n} führt mit {v}', temas='Themen', nm='{n} Karten', nm1='1 Karte', paises='Länder', todos='Alle {n} Länder →', todosm='Alle Karten →',
+   conf='Warum man ihm trauen kann', c1=('Eine amtliche Quelle für jede Zahl', 'Weltbank, IWF, UNO, OECD, Zentralbanken und Statistikämter, auf der Karte selbst genannt.'), c2=('Das Jahr immer im Blick', 'Jeder Wert zeigt das Jahr der Daten; Projektionen und Schätzungen sind als solche gekennzeichnet.'), c3=('Ohne Cookies, ohne Anmeldung', 'Kostenlos, unabhängig und nicht kommerziell.'),
+   fontes='Quellen und Methodik →', novid='Neu', kpais='Land', kmapa='Karte', title='Atlas der Welt · Die Welt in Daten, mit Quelle und Jahr', desc='Interaktive Karten und Länder-Ranglisten zu Wirtschaft, Steuern, Handel, Bevölkerung, Klima, Energie und Tourismus, mit Quelle und Jahr jeder Zahl.',
+   pags=[('de/karten', 'Karten'), ('de/laender', 'Länder'), ('de/vergleichen', 'Vergleichen'), ('de/ueber', 'Über')], rod='Unabhängiges, nicht kommerzielles Projekt. Daten aus amtlichen und wissenschaftlichen Quellen, auf jeder Karte angegeben.', lgs='Andere Sprachen',
+   fp=('de/ueber', 'de/quellen', 'de/datenschutz', 'Über', 'Quellen', 'Datenschutz')),
+ 'it': dict(lang='it', nome='Atlante del Mondo', mapa='/mappa', h1='Il mondo in dati, con fonte e anno', sub="Oltre cento mappe interattive su economia, Stato, commercio, popolazione, clima, energia e turismo. Tocca un paese, confronta, viaggia nel tempo e scopri da dove viene ogni cifra.",
+   busca='Cerca un paese o un tema (es.: Svizzera, tasse, turismo)', abrir='Apri la mappa', dest='In evidenza', lid='{n} in testa con {v}', temas='Temi', nm='{n} mappe', nm1='1 mappa', paises='Paesi', todos='Tutti i {n} paesi →', todosm='Tutte le mappe →',
+   conf='Perché fidarsi', c1=('Una fonte ufficiale per ogni cifra', 'Banca Mondiale, FMI, ONU, OCSE, banche centrali e istituti di statistica, citati sulla mappa stessa.'), c2=("L'anno sempre in vista", "Ogni valore mostra l'anno del dato; proiezioni e stime sono indicate come tali."), c3=('Niente cookie, niente registrazione', 'Gratuito, indipendente e senza scopo di lucro.'),
+   fontes='Fonti e metodologia →', novid='Novità', kpais='paese', kmapa='mappa', title='Atlante del Mondo · Il mondo in dati, con fonte e anno', desc="Mappe interattive e classifiche dei paesi su economia, tasse, commercio, popolazione, clima, energia e turismo, con la fonte e l'anno di ogni cifra.",
+   pags=[('it/mappe', 'Mappe'), ('it/paesi', 'Paesi'), ('it/confronta', 'Confronta'), ('it/chi-siamo', 'Chi siamo')], rod='Progetto indipendente e senza scopo di lucro. Dati da fonti ufficiali e accademiche, citate in ogni mappa.', lgs='Altre lingue',
+   fp=('it/chi-siamo', 'it/fonti', 'it/privacy', 'Chi siamo', 'Fonti', 'Privacy')),
 }
 CSS = """:root{--bg:#14120e;--ink:#efe6d2;--mute:#a89d86;--gold:#e3c35a;--line:rgba(255,240,210,.14)}*{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}a{color:var(--gold)}
@@ -50,6 +77,7 @@ ul.news{list-style:none;padding:0;margin:0}ul.news li{display:flex;gap:16px;padd
 footer{margin-top:56px;padding:22px 0 44px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}footer a{color:var(--mute)}
 nav a.btn{white-space:nowrap}@media(max-width:640px){nav a:not(.btn){display:none}.logo{font-size:15px;letter-spacing:.1em}nav a.btn{margin-left:8px;padding:6px 10px;font-size:13.5px}.hero .wrap{padding-top:56px;padding-bottom:48px}}"""
 FONTS = P.FONTS
+LANGS = P.LANGS()
 def norm(s): return unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
 def build(lg, fname, redirect_lang=False):
     t = T[lg]; c = P.CFG[lg]; mc = M.CFG[lg]; G = M.index(lg); CS = M.cslugs()[lg]
@@ -62,42 +90,44 @@ def build(lg, fname, redirect_lang=False):
     head_js = f"if(location.hash.length>1)location.replace('{t['mapa']}'+location.hash);"
     if redirect_lang:
         head_js = """(function(){var S=["en","pt","es","fr","de","it"],c=null;try{c=localStorage.getItem('atlas_lang')}catch(e){}if(S.indexOf(c)<0){c=null;var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var i=0;i<n.length&&!c;i++){var q=String(n[i]).toLowerCase().split('-')[0];if(S.indexOf(q)>=0)c=q;}}
-var h=location.hash.length>1?location.hash:'';if(c&&c!=='en'){location.replace((c==='pt'?(h?'/mapa':'/pt'):'/'+c)+h);return}if(h)location.replace('/map'+h);})();"""
+var h=location.hash.length>1?location.hash:'';var MP={pt:'/mapa',es:'/mapa-es',fr:'/carte',de:'/karte',it:'/mappa'};if(c&&c!=='en'){location.replace((h?MP[c]:'/'+c)+h);return}if(h)location.replace('/map'+h);})();"""
     o = 'en' if lg == 'pt' else 'pt'; canon = '/' if fname == 'index.html' else '/' + lg
-    nav = ''.join(f'<a href="/{u}">{E(n)}</a>' for u, n in t['pags']) + f'<a href="{t["ohome"]}" hreflang="{T[o]["lang"]}">{t["olang"]}</a><a class="btn" href="{t["mapa"]}">{E(t["abrir"])}</a>'
+    nav = ''.join(f'<a href="/{u}">{E(n)}</a>' for u, n in t['pags']) + f'<a class="btn" href="{t["mapa"]}">{E(t["abrir"])}</a>'
     feat = ''
     for k in FEAT:
         if k not in byk: continue
         m, gsl, s = byk[k]; rows = m.get('rows') or []
         hook = t['lid'].format(l=m['label'], n=rows[0][1], v=rows[0][3]) if rows else m['label']
-        feat += f'<a class="card" href="{M.url(lg, gsl, s)}"><img src="/img/{lg}-{k}.webp" alt="{E(m["title"] or m["label"])}" loading="lazy" width="800" height="420"><div class="t"><b>{E(m["title"] or m["label"])}</b><span>{E(hook)}</span></div></a>'
+        il = lg if os.path.exists(os.path.join(R, 'img', f'{lg}-{k}.webp')) else 'en'
+        feat += f'<a class="card" href="{M.url(lg, gsl, s)}"><img src="/img/{il}-{k}.webp" alt="{E(m["title"] or m["label"])}" loading="lazy" width="800" height="420"><div class="t"><b>{E(m["title"] or m["label"])}</b><span>{E(hook)}</span></div></a>'
     tiles = ''.join(f'<a class="tile" href="/{mc["dir"]}/{gsl}"><b>{E(g)}</b><small>{E(t["nm1"] if len(ms) == 1 else t["nm"].format(n=len(ms)))}</small></a>' for g, gsl, ms in G if ms)
     chips = ''.join(f'<a href="/{c["dir"]}/{CS[i]}">{E(names[i])}</a>' for i in TOPC if i in CS and names.get(i))
-    news = ''.join(f'<li><time datetime="{d}">{d[8:10]}/{d[5:7]}/{d[:4]}</time><span>' + (f'<a href="/{(lp if lg == "pt" else le)}">{E(tp if lg == "pt" else te)}</a>' if lp else E(tp if lg == 'pt' else te)) + '</span></li>' for d, tp, te, lp, le in NEWS)
-    lgs = ' · '.join(f'<a href="/{x}">{n}</a>' for x, n in [('es', 'Español'), ('fr', 'Français'), ('de', 'Deutsch'), ('it', 'Italiano')])
+    news = ''.join(f'<li><time datetime="{d}">{d[8:10]}/{d[5:7]}/{d[:4]}</time><span>' + (f'<a href="/{(lp if lg == "pt" else le)}">{E(tp if lg == "pt" else te)}</a>' if lp else E(tp if lg == 'pt' else te)) + '</span></li>' for d, tp, te, lp, le in NEWS) if lg in ('pt', 'en') else ''
+    lgs = ' · '.join(f'<a href="/{x}" hreflang="{T[x]["lang"]}">{n}</a>' for x, n in [('pt', 'Português'), ('en', 'English'), ('es', 'Español'), ('fr', 'Français'), ('de', 'Deutsch'), ('it', 'Italiano')] if x != lg and x in T)
+    hero = lg if os.path.exists(os.path.join(R, 'img', f'hero-{lg}.webp')) else 'en'
     cf = f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{P.TOK}"}}\'></script>' if P.TOK else ''
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": t['nome'], "url": SITE + canon, "inLanguage": t['lang'], "description": t['desc'],
           "potentialAction": {"@type": "SearchAction", "target": SITE + t['mapa'] + "?q={search_term_string}", "query-input": "required name=search_term_string"}}
-    alts = f'<link rel="alternate" hreflang="pt-BR" href="{SITE}/pt"><link rel="alternate" hreflang="en" href="{SITE}/en"><link rel="alternate" hreflang="x-default" href="{SITE}/">'
+    alts = ''.join(f'<link rel="alternate" hreflang="{T[x]["lang"]}" href="{SITE}/{x}">' for x in LANGS) + f'<link rel="alternate" hreflang="x-default" href="{SITE}/">'
     page = f"""<!DOCTYPE html>
 <html lang="{t['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <script>{head_js}</script>
 <title>{E(t['title'])}</title><meta name="description" content="{E(t['desc'])}"><link rel="canonical" href="{SITE}{canon}">{alts}
 <meta property="og:title" content="{E(t['title'])}"><meta property="og:description" content="{E(t['desc'])}"><meta property="og:image" content="{SITE}/og.png"><meta property="og:url" content="{SITE}{canon}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" as="image" href="/img/hero-{lg}.webp">{FONTS}<style>{CSS}</style>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" as="image" href="/img/hero-{hero}.webp">{FONTS}<style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head>
 <body><header class="top"><div class="wrap"><a class="logo" href="/{lg}">{E(t['nome'])}</a><nav>{nav}</nav></div></header>
-<div class="hero"><img class="bg" src="/img/hero-{lg}.webp" alt="" width="1600" height="840"><div class="wrap"><h1>{E(t['h1'])}</h1><p class="sub">{E(t['sub'])}</p>
+<div class="hero"><img class="bg" src="/img/hero-{hero}.webp" alt="" width="1600" height="840"><div class="wrap"><h1>{E(t['h1'])}</h1><p class="sub">{E(t['sub'])}</p>
 <div class="search"><input id="q" type="search" autocomplete="off" placeholder="{E(t['busca'])}" aria-label="{E(t['busca'])}"><div class="res" id="res"></div></div>
 <a class="cta" href="{t['mapa']}">{E(t['abrir'])} →</a></div></div>
 <main class="wrap">
 <section><h2>{E(t['dest'])}</h2><div class="cards">{feat}</div><a class="more" href="/{mc['dir']}">{E(t['todosm'])}</a></section>
 <section><h2>{E(t['temas'])}</h2><div class="tiles">{tiles}</div></section>
 <section><h2>{E(t['paises'])}</h2><div class="chips">{chips}</div><a class="more" href="/{c['dir']}">{E(t['todos'].format(n=len(CS)))}</a></section>
-<section><h2>{E(t['conf'])}</h2><div class="trust">{''.join(f'<div><b>{E(a)}</b><p>{E(b)}</p></div>' for a, b in (t['c1'], t['c2'], t['c3']))}</div><a class="more" href="/{'fontes' if lg == 'pt' else 'sources'}">{E(t['fontes'])}</a></section>
-<section><h2>{E(t['novid'])}</h2><ul class="news">{news}</ul></section>
+<section><h2>{E(t['conf'])}</h2><div class="trust">{''.join(f'<div><b>{E(a)}</b><p>{E(b)}</p></div>' for a, b in (t['c1'], t['c2'], t['c3']))}</div><a class="more" href="/{t['fp'][1]}">{E(t['fontes'])}</a></section>
+{f'<section><h2>{E(t["novid"])}</h2><ul class="news">{news}</ul></section>' if news else ''}
 </main>
-<footer><div class="wrap"><p>{E(t['rod'])}</p><p><a href="/{'sobre' if lg == 'pt' else 'about'}">{'Sobre' if lg == 'pt' else 'About'}</a> · <a href="/{'fontes' if lg == 'pt' else 'sources'}">{'Fontes' if lg == 'pt' else 'Sources'}</a> · <a href="/{'privacidade' if lg == 'pt' else 'privacy'}">{'Privacidade' if lg == 'pt' else 'Privacy'}</a> · {P.contato(lg)}</p><p>{E(t['lgs'])}: {lgs}</p></div></footer>
+<footer><div class="wrap"><p>{E(t['rod'])}</p><p><a href="/{t['fp'][0]}">{t['fp'][3]}</a> · <a href="/{t['fp'][1]}">{t['fp'][4]}</a> · <a href="/{t['fp'][2]}">{t['fp'][5]}</a> · {P.contato(lg)}</p><p>{E(t['lgs'])}: {lgs}</p></div></footer>
 <script>const IX={json.dumps(idx, ensure_ascii=False)};const N=s=>s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
 const q=document.getElementById('q'),r=document.getElementById('res');let sel=-1;
 function show(){{const v=N(q.value.trim());if(!v){{r.style.display='none';return}}const a=IX.filter(x=>x[3].includes(v)).sort((x,y)=>(x[3].startsWith(v)?0:1)-(y[3].startsWith(v)?0:1)||x[0].length-y[0].length).slice(0,8);sel=-1;
@@ -107,4 +137,5 @@ document.addEventListener('click',e=>{{if(!e.target.closest('.search'))r.style.d
 </body></html>"""
     open(os.path.join(R, fname), 'w', encoding='utf-8').write(page)
 if __name__ == '__main__':
-    build('pt', 'pt.html'); build('en', 'en.html'); build('en', 'index.html', True); print('ok')
+    for lg in LANGS: build(lg, lg + '.html')
+    build('en', 'index.html', True); print('ok', LANGS)

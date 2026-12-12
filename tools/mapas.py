@@ -14,10 +14,26 @@ CFG = {
    tema='{g}: maps and rankings', temad='{g} maps in Atlas of the World, with source, year and country ranking.', mapa='{t}: map and country ranking', mapad='{t}. {d} Ranking of {n} countries, source: {s}',
    full='Open full screen', fonte='Source', ano='Data from', selo={'obs':'Observed','ofi':'Official projection','est':'Published estimate','calc':'Atlas calculation'},
    rk='Country ranking', top='Highest: {a} ({av}). Lowest: {z} ({zv}).', pais='Country', val='Value', mais='Other {g} maps', sem='This map shows categories, with no numeric ranking.', nmaps='{n} maps'),
+ 'es': dict(dir='es/mapas', cdir='es/paises', home='/es', idx='Mapas', idxt='Todos los mapas del Atlas', idxd='Más de cien mapas interactivos sobre economía, Estado, comercio, población, sociedad, clima, energía y turismo, cada uno con fuente, año y ranking de países.',
+   tema='{g}: mapas y rankings', temad='Mapas de {g} en el Atlas del Mundo, con la fuente, el año y el ranking de países.', mapa='{t}: mapa y ranking de países', mapad='{t}. {d} Ranking de {n} países, fuente: {s}',
+   full='Abrir en pantalla completa', fonte='Fuente', ano='Dato de', selo={'obs':'Observado','ofi':'Proyección oficial','est':'Estimación publicada','calc':'Cálculo del Atlas'},
+   rk='Ranking de países', top='Valor más alto: {a} ({av}). Más bajo: {z} ({zv}).', pais='País', val='Valor', mais='Otros mapas de {g}', sem='Este mapa muestra categorías, sin ranking numérico.', nmaps='{n} mapas'),
+ 'fr': dict(dir='fr/cartes', cdir='fr/pays', home='/fr', idx='Cartes', idxt="Toutes les cartes de l'Atlas", idxd="Plus de cent cartes interactives sur l'économie, l'État, le commerce, la population, la société, le climat, l'énergie et le tourisme, chacune avec source, année et classement des pays.",
+   tema='{g} : cartes et classements', temad="Cartes « {g} » de l'Atlas du Monde, avec la source, l'année et le classement des pays.", mapa='{t} : carte et classement des pays', mapad='{t}. {d} Classement de {n} pays, source : {s}',
+   full='Ouvrir en plein écran', fonte='Source', ano='Donnée de', selo={'obs':'Observé','ofi':'Projection officielle','est':'Estimation publiée','calc':"Calcul de l'Atlas"},
+   rk='Classement des pays', top='Valeur la plus haute : {a} ({av}). La plus basse : {z} ({zv}).', pais='Pays', val='Valeur', mais='Autres cartes « {g} »', sem='Cette carte montre des catégories, sans classement numérique.', nmaps='{n} cartes'),
+ 'de': dict(dir='de/karten', cdir='de/laender', home='/de', idx='Karten', idxt='Alle Karten des Atlas', idxd='Über hundert interaktive Karten zu Wirtschaft, Staat, Handel, Bevölkerung, Gesellschaft, Klima, Energie und Tourismus, jeweils mit Quelle, Jahr und Länder-Rangliste.',
+   tema='{g}: Karten und Ranglisten', temad='Karten zu „{g}“ im Atlas der Welt, mit Quelle, Jahr und Länder-Rangliste.', mapa='{t}: Karte und Länder-Rangliste', mapad='{t}. {d} Rangliste von {n} Ländern, Quelle: {s}',
+   full='Im Vollbild öffnen', fonte='Quelle', ano='Daten von', selo={'obs':'Beobachtet','ofi':'Amtliche Projektion','est':'Veröffentlichte Schätzung','calc':'Berechnung des Atlas'},
+   rk='Länder-Rangliste', top='Höchster Wert: {a} ({av}). Niedrigster: {z} ({zv}).', pais='Land', val='Wert', mais='Weitere Karten zu „{g}“', sem='Diese Karte zeigt Kategorien, ohne Rangliste.', nmaps='{n} Karten'),
+ 'it': dict(dir='it/mappe', cdir='it/paesi', home='/it', idx='Mappe', idxt="Tutte le mappe dell'Atlante", idxd="Oltre cento mappe interattive su economia, Stato, commercio, popolazione, società, clima, energia e turismo, ognuna con fonte, anno e classifica dei paesi.",
+   tema='{g}: mappe e classifiche', temad="Mappe «{g}» dell'Atlante del Mondo, con fonte, anno e classifica dei paesi.", mapa='{t}: mappa e classifica dei paesi', mapad='{t}. {d} Classifica di {n} paesi, fonte: {s}',
+   full='Apri a schermo intero', fonte='Fonte', ano='Dato del', selo={'obs':'Osservato','ofi':'Proiezione ufficiale','est':'Stima pubblicata','calc':"Calcolo dell'Atlante"},
+   rk='Classifica dei paesi', top='Valore più alto: {a} ({av}). Più basso: {z} ({zv}).', pais='Paese', val='Valore', mais='Altre mappe «{g}»', sem='Questa mappa mostra categorie, senza classifica numerica.', nmaps='{n} mappe'),
 }
 def load(lg): return json.load(open(os.path.join(R, 'tools', f'mapas_{lg}.json'), encoding='utf-8'))
 def cslugs():
-    D = {lg: json.load(open(os.path.join(R, 'tools', f'paises_{lg}.json'), encoding='utf-8')) for lg in P.CFG}; out = {}
+    D = {lg: json.load(open(os.path.join(R, 'tools', f'paises_{lg}.json'), encoding='utf-8')) for lg in P.LANGS()}; out = {}
     for lg in D:
         seen = set(); out[lg] = {}
         for iso, v in D[lg].items():
@@ -49,15 +65,15 @@ def ranks(lg):
             for i, r in enumerate(rows): out.setdefault(r[0], []).append((m['title'] or m['label'], url(lg, gsl, s), r[3], i + 1, len(rows)))
     return out
 def build(lg):
-    c = CFG[lg]; o = 'en' if lg == 'pt' else 'pt'; CS = cslugs(); G = index(lg); GO = index(o)
-    ok = {(k): (gsl, s) for g, gsl, ms in GO for m, s in ms for k in [m['k']]}
-    gko = {gi: gsl for gi, (g, gsl, ms) in enumerate(GO)}
+    c = CFG[lg]; CS = cslugs(); G = index(lg); OL = [k for k in P.LANGS() if k != lg]
+    OK = {o: {m['k']: (gsl, s) for g, gsl, ms in index(o) for m, s in ms} for o in OL}
+    GKO = {o: {gi: gsl for gi, (g, gsl, ms) in enumerate(index(o))} for o in OL}
     n = 0; os.makedirs(os.path.join(R, c['dir']), exist_ok=True)
     for gi, (g, gsl, ms) in enumerate(G):
         if not ms: continue
         os.makedirs(os.path.join(R, c['dir'], gsl), exist_ok=True)
         for m, s in ms:
-            path = url(lg, gsl, s); oo = ok.get(m['k']); opath = url(o, *oo) if oo else '/' + CFG[o]['dir']
+            path = url(lg, gsl, s); opath = {o: (url(o, *OK[o][m['k']]) if m['k'] in OK[o] else '/' + CFG[o]['dir']) for o in OL}
             title = c['mapa'].format(t=m['label'] or m['title']); rows = m.get('rows') or []
             iso2 = lambda iso: CS[lg].get(iso)
             hashv = f"{P.CFG[lg]['murl']}#{m['k']}-foto-mundo-z20-10e-20n"
@@ -88,13 +104,13 @@ def build(lg):
             rows = m.get('rows') or []; t5 = ', '.join(r[1] for r in rows[:5]) if rows and m.get('type') != 'cat' else ''
             tb += f'<div class="box"><h3 style="margin-top:2px"><a href="{url(lg, gsl, s)}">{E(m["label"])}</a></h3><p class="note" style="margin:4px 0">{E((m.get("desc") or "")[:180])}</p>' + (f'<p style="font-size:14px;margin:4px 0">1–5: {E(t5)}</p>' if t5 else '') + '</div>'
         tb += '</div>'
-        og = gko.get(gi); opg = f"/{CFG[o]['dir']}/{og}" if og else '/' + CFG[o]['dir']
+        opg = {o: (f"/{CFG[o]['dir']}/{GKO[o][gi]}" if GKO[o].get(gi) else '/' + CFG[o]['dir']) for o in OL}
         open(os.path.join(R, c['dir'], gsl + '.html'), 'w', encoding='utf-8').write(P.shell(lg, f"/{c['dir']}/{gsl}", opg, c['tema'].format(g=g), c['temad'].format(g=g), tb))
     ib = f'<p class="crumb"><a href="{c["home"]}">{E(P.CFG[lg]["nome"])}</a> › {E(c["idx"])}</p><h1>{E(c["idxt"])}</h1><p class="lead">{E(c["idxd"])}</p>'
     for g, gsl, ms in G:
         if not ms: continue
         ib += f'<h2><a href="/{c["dir"]}/{gsl}" style="text-decoration:none">{E(g)}</a> <span class="note">· {E(c["nmaps"].format(n=len(ms)))}</span></h2><ul class="cols">' + ''.join(f'<li><a href="{url(lg, gsl, s)}">{E(m["label"])}</a></li>' for m, s in ms) + '</ul>'
-    open(os.path.join(R, c['dir'] + '.html'), 'w', encoding='utf-8').write(P.shell(lg, '/' + c['dir'], '/' + CFG[o]['dir'], c['idxt'], c['idxd'], ib))
+    open(os.path.join(R, c['dir'] + '.html'), 'w', encoding='utf-8').write(P.shell(lg, '/' + c['dir'], {o: '/' + CFG[o]['dir'] for o in OL}, c['idxt'], c['idxd'], ib))
     return n
 if __name__ == '__main__':
-    print('pt', build('pt'), 'en', build('en'))
+    for lg in P.LANGS(): print(lg, build(lg))
