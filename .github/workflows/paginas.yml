@@ -3,15 +3,18 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/paginas.py', 'tools/paises.py', 'tools/modos.json', 'tools/paises_pt.json', 'tools/paises_en.json', 'tools/mapas.py', 'tools/mapas_pt.json', 'tools/mapas_en.json', 'tools/inicio.py', 'tools/comparar.py']
+    paths: ['tools/paginas.py', 'tools/paises.py', 'tools/modos.json', 'tools/paises_pt.json', 'tools/paises_en.json', 'tools/mapas.py', 'tools/mapas_pt.json', 'tools/mapas_en.json', 'tools/paises_es.json', 'tools/paises_fr.json', 'tools/paises_de.json', 'tools/paises_it.json', 'tools/mapas_es.json', 'tools/mapas_fr.json', 'tools/mapas_de.json', 'tools/mapas_it.json', 'tools/inicio.py', 'tools/comparar.py']
 permissions:
   contents: write
+concurrency:
+  group: paginas
+  cancel-in-progress: false
 jobs:
   gera:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Gera Sobre, Fontes, Privacidade, sitemap e robots
@@ -30,4 +33,4 @@ jobs:
           git config user.email "atlas-bot@users.noreply.github.com"
           git add -A sobre.html fontes.html privacidade.html about.html sources.html privacy.html sitemap.xml robots.txt paises.html countries.html paises countries mapas.html maps.html mapas maps pt.html en.html es.html fr.html de.html it.html index.html comparar.html compare.html comparar compare es fr de it cmp
           git commit -m "Páginas fixas: regeneradas"
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1

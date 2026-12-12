@@ -1,0 +1,80 @@
+name: Páginas fixas - reextrair do mapa
+# H5: toda semana (depois das expectativas de terça) reextrai do próprio mapa as fichas de país e os mapas
+# nas 6 línguas e regenera as páginas fixas. Uma língua que falhar na conferência mantém os dados anteriores.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 15 * * 2'   # terça, 12:41 em Brasília
+permissions:
+  contents: write
+concurrency:
+  group: paginas
+  cancel-in-progress: false
+jobs:
+  extrai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        lg: [pt, en, es, fr, de, it]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Navegador
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Extrai ${{ matrix.lg }}
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          python3 tools/extrai.py ${{ matrix.lg }} 8765 || echo "::warning::${{ matrix.lg }}: parte reprovada na conferência, ficou a versão anterior"
+          mkdir -p out && cp tools/paises_${{ matrix.lg }}.json tools/mapas_${{ matrix.lg }}.json out/
+          if [ "${{ matrix.lg }}" = pt ] || [ "${{ matrix.lg }}" = en ]; then python3 -c "import json;m=json.load(open('tools/modos.json'));json.dump({'${{ matrix.lg }}':m['${{ matrix.lg }}']},open('out/modos_${{ matrix.lg }}.json','w'),ensure_ascii=False)"; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: x-${{ matrix.lg }}
+          path: out/
+          retention-days: 3
+
+  gera:
+    needs: extrai
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: x-*
+          merge-multiple: true
+          path: out
+      - name: Junta e gera páginas
+        env:
+          ATLAS_CONTATO: ${{ vars.CONTATO_EMAIL }}
+        run: |
+          for f in out/paises_*.json out/mapas_*.json; do [ -f "$f" ] && cp "$f" tools/; done
+          python3 - <<'PY'
+          import json,glob,os
+          m=json.load(open('tools/modos.json',encoding='utf-8'))
+          for f in glob.glob('out/modos_*.json'): m.update(json.load(open(f,encoding='utf-8')))
+          json.dump(m,open('tools/modos.json','w'),ensure_ascii=False)
+          PY
+          python3 tools/mapas.py
+          python3 tools/paises.py
+          python3 tools/comparar.py
+          python3 tools/paginas.py
+          python3 tools/inicio.py
+      - name: Commit se mudou
+        run: |
+          git config user.name "atlas-bot"
+          git config user.email "atlas-bot@users.noreply.github.com"
+          git add -A tools/paises_*.json tools/mapas_*.json tools/modos.json sobre.html fontes.html privacidade.html about.html sources.html privacy.html sitemap.xml robots.txt paises.html countries.html paises countries mapas.html maps.html mapas maps pt.html en.html es.html fr.html de.html it.html index.html comparar.html compare.html comparar compare es fr de it cmp
+          if git diff --cached --quiet; then echo "sem mudança"; exit 0; fi
+          git commit -m "Páginas fixas: dados reextraídos do mapa"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1
