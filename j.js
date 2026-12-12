@@ -129,6 +129,19 @@ html.limpo #legend{display:block!important;bottom:14px!important;top:auto!import
         const reg=CREG[tp.o.a].find(x=>x.id!=='crimea')||CREG[tp.o.a][0]; if(typeof CL!=='undefined') CL.nextC=true; select(reg.id); } }catch(e){ console.warn('pairOnMode',e); }
       return r; };
   }
-  const init0=init; init=function(){ init0(); tradePair(); pairOnMode(); };
+  // Fluxos de comércio com um par A ↔ B aberto: o mapa mostra só os dois arcos entre eles (valores do ano escolhido na ficha)
+  function pairArcs(){
+    if(typeof egFlowVis!=='function') return; const v0=egFlowVis;
+    egFlowVis=function(){ try{ if(st.mode==='fluxo' && st.tp && st.tp.k==='rel' && st.tp.o){ const {a,b}=st.tp.o, pv=window.ATLAS_PAIRV&&ATLAS_PAIRV(a,b); let L;
+          if(pv){ L=[]; if(pv[0]>0) L.push({o:a,d:b,v:pv[0]/1000}); if(pv[1]>0) L.push({o:b,d:a,v:pv[1]/1000}); }
+          else L=EGF.filter(f=>(f.o===a&&f.d===b)||(f.o===b&&f.d===a));
+          return L.filter(f=>EG_LL[f.o]&&EG_LL[f.d]); } }catch(e){ console.warn('pairArcs',e); }
+      return v0.apply(this,arguments); };
+    // quando os dados do par chegam (ou muda o ano na ficha), redesenha os arcos
+    let last=''; const p0=panel; panel=function(){ const r=p0.apply(this,arguments);
+      try{ if(st.mode==='fluxo' && st.tp && st.tp.k==='rel'){ const {a,b}=st.tp.o, pv=window.ATLAS_PAIRV&&ATLAS_PAIRV(a,b), k=a+b+(st.relY||'')+JSON.stringify(pv); if(k!==last){ last=k; render(); try{ legend(); }catch(e){} } } }catch(e){}
+      return r; };
+  }
+  const init0=init; init=function(){ init0(); tradePair(); pairOnMode(); pairArcs(); };
   if(document.readyState==='complete') init(); else addEventListener('load',init);
 })();

@@ -64,6 +64,7 @@
     h+=`<button class="relo" data-i="${b}">${T('open')} ${esc(NM(b))} →</button><button class="relo" data-i="${a}">${T('open')} ${esc(NM(a))} →</button><div class="sub2" style="margin-top:8px">${T('src')} ${AGT('src')} ${SVT.src[LI]}</div>`;
     el.innerHTML=h; A.closeTp(el); el.querySelectorAll('[data-ry]').forEach(x=>x.onclick=()=>{ st.relY=+x.dataset.ry; panel(); }); el.querySelectorAll('.relo').forEach(x=>x.onclick=()=>{ const r=CREG[x.dataset.i]; if(r&&r[0]){ st.tp=null; CL.nextC=true; select(r[0].id); } }); };
   window.ATLAS_RELOPEN=(a,b)=>selectTp('rel',{a,b});
+  window.ATLAS_PAIRV=(a,b)=>{ const P=pair(a,b); return P? [P.x&&P.x[0]||0, P.m&&P.m[0]||0] : null; };   // milhões de US$: a→b, b→a
   // ficha do país: lista de parceiros clicável
   const p0=panel; panel=function(){ const r=p0.apply(this,arguments); try{ const q=st.sel&&R[st.sel]; if(!q||st.tp||st.city||st.esel) return r; if(clMulti(q.iso)&&!st.selC&&q.sub) return r; const el=document.getElementById('region'); if(el.querySelector('.relb')) return r; const iso=q.iso, d=TRD[iso];
       if(!d){ if(CH(iso)) need(CH(iso),()=>{ if(st.sel&&R[st.sel]&&R[st.sel].iso===iso&&!st.tp) panel(); }); return r; }
