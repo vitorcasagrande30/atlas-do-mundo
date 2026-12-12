@@ -142,6 +142,26 @@ html.limpo #legend{display:block!important;bottom:14px!important;top:auto!import
       try{ if(st.mode==='fluxo' && st.tp && st.tp.k==='rel'){ const {a,b}=st.tp.o, pv=window.ATLAS_PAIRV&&ATLAS_PAIRV(a,b), k=a+b+(st.relY||'')+JSON.stringify(pv); if(k!==last){ last=k; render(); try{ legend(); }catch(e){} } } }catch(e){}
       return r; };
   }
-  const init0=init; init=function(){ init0(); tradePair(); pairOnMode(); pairArcs(); };
+  // Produtos (quem exporta / importa / produz): ranking de países do produto escolhido na legenda, acima dos maiores fluxos
+  function pxRank(){
+    if(typeof legend!=='function' || typeof PXSIDE==='undefined' || typeof rankList!=='function') return; const l0=legend;
+    const LGI=Math.max(0,['pt','en','es','fr','de','it'].indexOf((document.documentElement.lang||'pt').slice(0,2)));
+    const TT={pxexp:['Maiores exportadores','Largest exporters','Mayores exportadores','Plus grands exportateurs','Größte Exporteure','Maggiori esportatori'],
+      pximp:['Maiores importadores','Largest importers','Mayores importadores','Plus grands importateurs','Größte Importeure','Maggiori importatori'],
+      pxprod:['Maiores produtores','Largest producers','Mayores productores','Plus grands producteurs','Größte Produzenten','Maggiori produttori']};
+    const MORE=['Ver os 25','Show top 25','Ver los 25','Voir les 25','Top 25 zeigen','Vedi i 25'];
+    let n=10;
+    legend=function(){ const r=l0.apply(this,arguments);
+      try{ if(!PXSIDE[st.mode] || !TT[st.mode]) return r; const el=document.getElementById('legend'); if(!el || el.querySelector('.pxrk')) return r;
+        const L=rankList(st.mode,'c',st.scen,st.year).filter(x=>x.v!=null&&isFinite(x.v)&&x.v>0); if(!L.length) return r;
+        const tot=L.reduce((a,x)=>a+x.v,0), m=MODE(st.mode), fm=v=>{ try{ return m.fmt(v); }catch(e){ return String(v); } };
+        const h=`<div class="fxt pxrk"><h4>${TT[st.mode][LGI]}</h4>${L.slice(0,n).map((x,i)=>`<div class="bkr pxrr" data-id="${x.id}" style="cursor:pointer"><span>${i+1}. ${x.name}</span><b>${fm(x.v)}</b><em>${(100*x.v/tot).toFixed(tot&&x.v/tot<0.1?1:0).replace('.',LGI===1?'.':',')}%</em></div>`).join('')}${L.length>n&&n<25? `<button class="lnk pxmore">${MORE[LGI]}</button>` : ''}</div>`;
+        const at=el.querySelector('.fxt:not(.pxrk)'); if(at) at.insertAdjacentHTML('beforebegin',h); else { const sr=el.querySelector('.src'); if(sr) sr.insertAdjacentHTML('beforebegin',h); else el.insertAdjacentHTML('beforeend',h); }
+        el.querySelectorAll('.pxrr').forEach(b=>b.onclick=()=>{ const id=b.dataset.id; if(id&&R[id]){ if(typeof CL!=='undefined') CL.nextC=true; select(id); } });
+        const mb=el.querySelector('.pxmore'); if(mb) mb.onclick=()=>{ n=25; const o=el.querySelector('.pxrk'); if(o) o.remove(); legend(); };
+      }catch(e){ console.warn('pxRank',e); }
+      return r; };
+  }
+  const init0=init; init=function(){ init0(); tradePair(); pairOnMode(); pairArcs(); pxRank(); try{ legend(); }catch(e){} };
   if(document.readyState==='complete') init(); else addEventListener('load',init);
 })();
