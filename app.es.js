@@ -86,10 +86,10 @@ function loadChunk(name){ if(CHUNK_P[name]) return CHUNK_P[name];
   return CHUNK_P[name] = new Promise((res, rej)=>{
     const done = () => { try{ applyChunk(name, CHUNK_DATA[name]); CHUNK_OK[name]=1; delete CHUNK_DATA[name]; res(); }catch(e){ delete CHUNK_P[name]; rej(e); } };
     if(CHUNK_DATA[name]){ done(); return; }
-    const s=document.createElement('script'); s.src=CHUNK_BASE+name+'.js'+(window.ATLAS_B? '?v='+window.ATLAS_B : '');
-    s.onload=()=>{ if(CHUNK_DATA[name]) done(); else { delete CHUNK_P[name]; rej(new Error('archivo vacío: '+name)); } };
-    s.onerror=()=>{ delete CHUNK_P[name]; s.remove(); rej(new Error('sin red: '+name)); };
-    document.head.appendChild(s); }); }
+    const add=fin=>{ const s=document.createElement('script'); s.src=CHUNK_BASE+name+'.js'+(window.ATLAS_B? '?v='+window.ATLAS_B : '');
+    s.onload=()=>{ fin(); if(CHUNK_DATA[name]) done(); else { delete CHUNK_P[name]; rej(new Error('arquivo vazio: '+name)); } if(name==='flagmap0') setTimeout(()=>window.ATLAS_OPEN&&ATLAS_OPEN(),300); };
+    s.onerror=()=>{ fin(); delete CHUNK_P[name]; s.remove(); rej(new Error('sem rede: '+name)); if(name==='flagmap0' && window.ATLAS_OPEN) ATLAS_OPEN(); };
+    document.head.appendChild(s); }; if(window.ATLAS_WAIT) ATLAS_WAIT(name, add); else add(()=>{}); }); }
 function loadChunks(names){ const need=names.filter(n=>!CHUNK_OK[n]); return need.length? Promise.all(need.map(loadChunk)) : null; }
 // ---- v0.41
 // contorno da seleção: o país inteiro quando o indicador aberto só existe para o país

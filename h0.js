@@ -8,3 +8,14 @@
 })();
 /* link direto para um mapa: guarda o endereço e só o aplica quando o Atlas terminou de montar (antes, abrir ou atualizar a página num link de População travava o site) */
 (function(){ var h=location.hash; if(/^#[a-z0-9.]+-(\d{4}|foto)-.+-z\d+/.test(h)){ window.ATLAS_LINK=h; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} } })();
+/* G1: na abertura pela aba Países, as bandeiras do mapa (flagmap0) chegam primeiro; os pacotes de fundo (alta resolução, séries históricas) esperam a primeira tela e depois vêm um por vez */
+(function(){ var L=window.ATLAS_LINK||'', h=location.hash||'', LOW={flags:3,flagmap:2,passado:4,hist:5,base:6,passado2:7}, q=[], open=false, busy=false;
+  var paises = !(L && !/^#paises-/.test(L)) && !(h.length>1 && !/^#paises/.test(h));
+  function next(){ if(busy || !q.length) return; q.sort(function(a,b){ return a[0]-b[0]; }); var it=q.shift(); busy=true; it[1](function(){ busy=false; next(); }); }
+  function flush(){ var a=q; q=[]; a.forEach(function(it){ it[1](function(){}); }); }
+  window.ATLAS_OPEN=function(){ if(open) return; open=true; next(); };
+  window.ATLAS_WAIT=function(name, go){ if(!paises || !LOW[name] || (open && !q.length && !busy)) { go(function(){}); return; } q.push([LOW[name], go]); if(open) next(); };
+  var hurry=function(){ open=true; flush(); ['pointerdown','keydown','wheel'].forEach(function(e){ removeEventListener(e,hurry,true); }); };
+  ['pointerdown','keydown','wheel'].forEach(function(e){ addEventListener(e,hurry,true); });
+  setTimeout(function(){ window.ATLAS_OPEN(); }, 20000);
+})();
