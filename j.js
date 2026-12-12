@@ -149,16 +149,18 @@ html.limpo #legend{display:block!important;bottom:14px!important;top:auto!import
     const TT={pxexp:['Maiores exportadores','Largest exporters','Mayores exportadores','Plus grands exportateurs','Größte Exporteure','Maggiori esportatori'],
       pximp:['Maiores importadores','Largest importers','Mayores importadores','Plus grands importateurs','Größte Importeure','Maggiori importatori'],
       pxprod:['Maiores produtores','Largest producers','Mayores productores','Plus grands producteurs','Größte Produzenten','Maggiori produttori']};
-    const MORE=['Ver os 25','Show top 25','Ver los 25','Voir les 25','Top 25 zeigen','Vedi i 25'];
-    let n=10;
+    const MORE=['Ranking completo →','Full ranking →','Ranking completo →','Classement complet →','Vollständige Rangliste →','Classifica completa →'];
+    const n=10;
+    // com o painel Ranking aberto, a lista curta da legenda some (não repete); ao fechar, volta
+    if(typeof rank==='function'){ const rk0=rank; let was=st.rank; rank=function(){ const r=rk0.apply(this,arguments); try{ if(!!st.rank!==!!was){ was=st.rank; if(PXSIDE[st.mode]) legend(); } }catch(e){} return r; }; }
     legend=function(){ const r=l0.apply(this,arguments);
-      try{ if(!PXSIDE[st.mode] || !TT[st.mode]) return r; const el=document.getElementById('legend'); if(!el || el.querySelector('.pxrk')) return r;
+      try{ if(!PXSIDE[st.mode] || !TT[st.mode]) return r; const el=document.getElementById('legend'); if(!el) return r; const old=el.querySelector('.pxrk'); if(st.rank){ if(old) old.remove(); return r; } if(old) return r;
         const L=rankList(st.mode,'c',st.scen,st.year).filter(x=>x.v!=null&&isFinite(x.v)&&x.v>0); if(!L.length) return r;
         const tot=L.reduce((a,x)=>a+x.v,0), m=MODE(st.mode), fm=v=>{ try{ return m.fmt(v); }catch(e){ return String(v); } };
-        const h=`<div class="fxt pxrk"><h4>${TT[st.mode][LGI]}</h4>${L.slice(0,n).map((x,i)=>`<div class="bkr pxrr" data-id="${x.id}" style="cursor:pointer"><span>${i+1}. ${x.name}</span><b>${fm(x.v)}</b><em>${(100*x.v/tot).toFixed(tot&&x.v/tot<0.1?1:0).replace('.',LGI===1?'.':',')}%</em></div>`).join('')}${L.length>n&&n<25? `<button class="lnk pxmore">${MORE[LGI]}</button>` : ''}</div>`;
+        const h=`<div class="fxt pxrk"><h4>${TT[st.mode][LGI]}</h4>${L.slice(0,n).map((x,i)=>`<div class="bkr pxrr" data-id="${x.id}" style="cursor:pointer"><span>${i+1}. ${x.name}</span><b>${fm(x.v)}</b><em>${(100*x.v/tot).toFixed(tot&&x.v/tot<0.1?1:0).replace('.',LGI===1?'.':',')}%</em></div>`).join('')}${L.length>n? `<button class="lnk pxmore">${MORE[LGI]}</button>` : ''}</div>`;
         const at=el.querySelector('.fxt:not(.pxrk)'); if(at) at.insertAdjacentHTML('beforebegin',h); else { const sr=el.querySelector('.src'); if(sr) sr.insertAdjacentHTML('beforebegin',h); else el.insertAdjacentHTML('beforeend',h); }
         el.querySelectorAll('.pxrr').forEach(b=>b.onclick=()=>{ const id=b.dataset.id; if(id&&R[id]){ if(typeof CL!=='undefined') CL.nextC=true; select(id); } });
-        const mb=el.querySelector('.pxmore'); if(mb) mb.onclick=()=>{ n=25; const o=el.querySelector('.pxrk'); if(o) o.remove(); legend(); };
+        const mb=el.querySelector('.pxmore'); if(mb) mb.onclick=()=>{ st.rank=true; try{ rank(); }catch(e){} legend(); };
       }catch(e){ console.warn('pxRank',e); }
       return r; };
   }
