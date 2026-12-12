@@ -1,0 +1,36 @@
+{
+ "name": "deckb",
+ "version": "1.0.0",
+ "dependencies": {
+  "@deck.gl/core": "9.1.9",
+  "@deck.gl/layers": "9.1.9",
+  "@deck.gl/geo-layers": "9.1.9",
+  "@deck.gl/extensions": "9.1.9",
+  "@deck.gl/mesh-layers": "9.1.9",
+  "@luma.gl/core": "9.1.9",
+  "@luma.gl/engine": "9.1.9",
+  "@luma.gl/webgl": "9.1.9",
+  "@luma.gl/shadertools": "9.1.9",
+  "@luma.gl/constants": "9.1.9",
+  "@luma.gl/gltf": "9.1.9"
+ },
+ "overrides": {
+  "@luma.gl/core": "9.1.9",
+  "@luma.gl/engine": "9.1.9",
+  "@luma.gl/webgl": "9.1.9",
+  "@luma.gl/shadertools": "9.1.9",
+  "@luma.gl/constants": "9.1.9",
+  "@luma.gl/gltf": "9.1.9",
+  "@deck.gl/core": "9.1.9",
+  "@deck.gl/layers": "9.1.9",
+  "@deck.gl/mesh-layers": "9.1.9",
+  "@deck.gl/extensions": "9.1.9"
+ },
+ "devDependencies": {
+  "esbuild": "^0.24"
+ },
+ "scripts": {
+  "build": "esbuild entry.js --bundle --minify --format=iife --global-name=deck --target=es2020 --outfile=../../deck.js"
+ },
+ "description": "deck.js do Atlas: s\u00f3 as partes do deck.gl 9.1.9 que o site usa (G1, 12/12/2026). npm i && npm run build"
+}
