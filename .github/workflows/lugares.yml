@@ -15,9 +15,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Vinho (Wikidata)
-        run: python3 tools/vinho.py
+        continue-on-error: true
+        run: python3 -u tools/vinho.py
       - name: Nomes que faltam (Wikidata)
-        run: python3 tools/nomes_lugares.py
+        run: python3 -u tools/nomes_lugares.py
       - name: Commit se mudou
         run: |
           git config user.name "atlas-bot"
