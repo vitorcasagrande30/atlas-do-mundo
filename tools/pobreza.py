@@ -11,13 +11,14 @@ Rodar: python3 tools/pobreza.py (precisa de internet; roda na rotina do GitHub).
 import json, math, os, time, urllib.request
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {'User-Agent': 'AtlasDoMundo/1.0 (https://atlasoftheworld.org)'}
-def get(u, tries=6, kind=list):
+def get(u, tries=15, kind=list):
+    # a API do Banco Mundial (PIP) às vezes devolve timeout em série; espera mais antes de desistir
     for t in range(tries):
         try:
             j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180))
             if isinstance(j, kind): return j
-            print('resposta inesperada', str(j)[:200], flush=True); time.sleep(8 * (t + 1)); continue
-        except Exception as e: print('tentativa', t, u[:90], e, flush=True); time.sleep(8 * (t + 1))
+            print('resposta inesperada', str(j)[:200], flush=True); time.sleep(min(90, 15 * (t + 1))); continue
+        except Exception as e: print('tentativa', t, u[:90], e, flush=True); time.sleep(min(90, 15 * (t + 1)))
     raise SystemExit('sem resposta: ' + u)
 L = sorted(set([round(0.6 * (150 / 0.6) ** (i / 49), 3) for i in range(50)] + [3.0, 4.2, 8.3]))
 # dado oficial mais novo que o Banco Mundial ainda não tem: [valor %, ano, fonte, nota]
@@ -47,7 +48,7 @@ for i, x in enumerate(L):
         if i == 0:
             if cur is None or pr > cur[0]: d[y] = [pr, o['welfare_type'], [], lv]
         if d.get(y) and d[y][3] == lv and len(d[y][2]) == i: d[y][2].append(round(o['headcount'] * 100, 2))
-    print('linha', x, 'ok', len(cdf), flush=True); time.sleep(0.3)
+    print('linha', x, 'ok', len(cdf), flush=True); time.sleep(4)
 for k in list(cdf):
     for y in list(cdf[k]):
         if len(cdf[k][y][2]) != len(L): del cdf[k][y]
