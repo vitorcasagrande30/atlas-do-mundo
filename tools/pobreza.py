@@ -79,10 +79,12 @@ for k, v in nat.items():
     if k in cdf:
         both = sorted(y for y in hist.get(k, {}) if y in cdf[k])[-4:]   # anos com número nacional e pesquisa do PIP
         xs = [x for x in (inv(cdf[k][y][2], hist[k][y]) for y in both) if x]
-        if not xs:
-            yy = min(cdf[k], key=lambda a: abs(a - v[1]))
-            if abs(yy - v[1]) <= 3:
-                x = inv(cdf[k][yy][2], v[0]); xs = [x] if x else []; both = [yy]
+        if not xs:   # sem ano igual: par (ano nacional, pesquisa do PIP) mais próximo, até 3 anos de distância
+            pares = [(abs(py - hy), hy, py) for hy in hist.get(k, {v[1]: v[0]}) for py in cdf[k]]
+            pares = sorted(p for p in pares if p[0] <= 3)
+            if pares:
+                _, hy, py = pares[0]; val = hist.get(k, {}).get(hy, v[0])
+                x = inv(cdf[k][py][2], val); xs = [x] if x else []; both = [py]
         if xs:
             xs.sort(); row['x'] = round(xs[len(xs) // 2] if len(xs) % 2 else (xs[len(xs) // 2 - 1] + xs[len(xs) // 2]) / 2, 2); row['cy'] = [both[0], both[-1]]
     out['n'][k] = row
