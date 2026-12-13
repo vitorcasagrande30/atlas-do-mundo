@@ -1,0 +1,85 @@
+"""Pobreza em três réguas -> d/pob.js
+- PIP do Banco Mundial (pip.worldbank.org, dólar PPC de 2021): parcela da população abaixo de cada linha de uma grade
+  de 0,60 a 150 US$/dia (inclui 3,00, 4,20 e 8,30), pela pesquisa domiciliar mais recente de cada país (e de cada ano,
+  para casar com o ano do número nacional).
+- Régua do país: Banco Mundial SI.POV.NAHC (linha nacional de pobreza), mais o dado oficial mais novo de alguns
+  institutos (lista NAC abaixo, com fonte).
+- Régua em dólar: a linha de US$/dia em que a distribuição do PIP dá o mesmo número que a régua nacional, no ano mais
+  próximo (até 3 anos de diferença). É Cálculo do Atlas: mostra quão exigente é cada régua e permite aplicar a régua de
+  um país a outro.
+Rodar: python3 tools/pobreza.py (precisa de internet; roda na rotina do GitHub)."""
+import json, math, os, time, urllib.request
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UA = {'User-Agent': 'AtlasDoMundo/1.0 (https://atlasoftheworld.org)'}
+def get(u, tries=6, kind=list):
+    for t in range(tries):
+        try:
+            j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180))
+            if isinstance(j, kind): return j
+            print('resposta inesperada', str(j)[:200], flush=True); time.sleep(8 * (t + 1)); continue
+        except Exception as e: print('tentativa', t, u[:90], e, flush=True); time.sleep(8 * (t + 1))
+    raise SystemExit('sem resposta: ' + u)
+L = sorted(set([round(0.6 * (150 / 0.6) ** (i / 49), 3) for i in range(50)] + [3.0, 4.2, 8.3]))
+# dado oficial mais novo que o Banco Mundial ainda não tem: [valor %, ano, fonte, nota]
+NAC = {
+ 'BRA': [23.1, 2024, 'IBGE, Síntese de Indicadores Sociais 2025', 'renda abaixo de R$ 694 por mês por pessoa (linha do Banco Mundial que o IBGE adota; o Brasil não tem linha oficial própria)'],
+ 'ARG': [32.3, 2026, 'INDEC, EPH, 1º semestre de 2026', 'renda abaixo da cesta básica total (alimentos e serviços), por adulto equivalente; só 31 cidades'],
+ 'USA': [10.2, 2025, 'US Census Bureau, Poverty in the United States: 2025', 'renda abaixo da linha oficial do governo (Official Poverty Measure), por família'],
+}
+# série nacional usada só para calibrar a régua em dólar (mesmo ano da pesquisa do PIP)
+HIST = {'BRA': {2023: 27.3, 2024: 23.1}, 'USA': {2022: 11.5, 2023: 11.1, 2024: 10.6, 2025: 10.2}}
+cdf = {}   # iso -> {ano: (nível, bem-estar, [h...])}
+for i, x in enumerate(L):
+    rows = get(f'https://api.worldbank.org/pip/v1/pip?country=all&year=all&povline={x}&format=json')
+    for o in rows:
+        if o.get('estimation_type') != 'survey' or o.get('headcount') is None: continue
+        k, y, lv = o['country_code'], o['reporting_year'], o['reporting_level']
+        pr = {'national': 2, 'urban': 1}.get(lv, 0)
+        d = cdf.setdefault(k, {})
+        cur = d.get(y)
+        if i == 0:
+            if cur is None or pr > cur[0]: d[y] = [pr, o['welfare_type'], [], lv]
+        if d.get(y) and d[y][3] == lv and len(d[y][2]) == i: d[y][2].append(round(o['headcount'] * 100, 2))
+    print('linha', x, 'ok', len(cdf), flush=True); time.sleep(0.3)
+for k in list(cdf):
+    for y in list(cdf[k]):
+        if len(cdf[k][y][2]) != len(L): del cdf[k][y]
+    if not cdf[k]: del cdf[k]
+w = get('https://api.worldbank.org/v2/country/all/indicator/SI.POV.NAHC?format=json&per_page=20000&date=2005:2026')
+nat = {}; hist = {}
+for o in (w[1] if len(w) > 1 else []):
+    if o.get('value') is None or len(o.get('countryiso3code') or '') != 3: continue
+    k, y = o['countryiso3code'], int(o['date'])
+    hist.setdefault(k, {})[y] = o['value']
+    if k not in nat or y > nat[k][1]: nat[k] = [round(o['value'], 1), y, 'Banco Mundial, linha nacional de pobreza (SI.POV.NAHC)', '']
+for k, v in HIST.items(): hist.setdefault(k, {}).update(v)
+for k, v in NAC.items():
+    if k not in nat or v[1] >= nat[k][1]: nat[k] = list(v)
+def inv(h, target):   # linha (US$/dia) em que a parcela abaixo = target, interpolando em log
+    if target <= h[0] or target >= h[-1]: return None
+    for j in range(1, len(L)):
+        if h[j] >= target:
+            a, b = h[j - 1], h[j]
+            t = 0 if b == a else (target - a) / (b - a)
+            return round(math.exp(math.log(L[j - 1]) + t * (math.log(L[j]) - math.log(L[j - 1]))), 2)
+out = {'L': L, 'c': {}, 'n': {}}
+for k, d in cdf.items():
+    y = max(d); pr, wt, h, lv = d[y]
+    out['c'][k] = {'y': y, 'w': wt[0], 'cv': lv[0], 'h': [round(v, 1) for v in h]}
+for k, v in nat.items():
+    row = {'v': v[0], 'y': v[1], 's': v[2], 'd': v[3]}
+    if k in cdf:
+        both = sorted(y for y in hist.get(k, {}) if y in cdf[k])[-4:]   # anos com número nacional e pesquisa do PIP
+        xs = [x for x in (inv(cdf[k][y][2], hist[k][y]) for y in both) if x]
+        if not xs:
+            yy = min(cdf[k], key=lambda a: abs(a - v[1]))
+            if abs(yy - v[1]) <= 3:
+                x = inv(cdf[k][yy][2], v[0]); xs = [x] if x else []; both = [yy]
+        if xs:
+            xs.sort(); row['x'] = round(xs[len(xs) // 2] if len(xs) % 2 else (xs[len(xs) // 2 - 1] + xs[len(xs) // 2]) / 2, 2); row['cy'] = [both[0], both[-1]]
+    out['n'][k] = row
+s = 'ATLAS_CHUNK("pob",' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ');'
+open(os.path.join(R, 'd', 'pob.js'), 'w', encoding='utf-8').write(s)
+print('países PIP', len(out['c']), 'réguas nacionais', len(out['n']), 'com régua em dólar', sum(1 for v in out['n'].values() if 'x' in v), 'bytes', len(s))
+for k in ('BRA', 'ARG', 'USA', 'MEX', 'IND'):
+    print(k, out['n'].get(k), out['c'].get(k, {}).get('y'))
