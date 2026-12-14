@@ -21,7 +21,7 @@ def get(u, data=None, tries=4, raw=False, hdr=None):
 B = {
  # Alemanha
  'VOLKSWAGEN':['DE','DE'],'VW':['DE','DE'],'AUDI':['DE','DE'],'PORSCHE':['DE','DE'],'BMW':['DE','DE'],'BMW I':['DE','DE'],'MERCEDES-BENZ':['DE','DE'],'MERCEDES':['DE','DE'],
- 'OPEL':['DE','NL'],'SMART':['DE','CN'],'MINI':['GB','DE'],'ROLLS-ROYCE':['GB','DE'],'BENTLEY':['GB','DE'],'LAMBORGHINI':['IT','DE'],'MAYBACH':['DE','DE'],
+ 'OPEL':['DE','NL'],'VAUXHALL':['GB','NL'],'SHINERAY':['CN','CN'],'EBRO':['ES','ES'],'SMART':['DE','CN'],'MINI':['GB','DE'],'ROLLS-ROYCE':['GB','DE'],'BENTLEY':['GB','DE'],'LAMBORGHINI':['IT','DE'],'MAYBACH':['DE','DE'],
  'SKODA':['CZ','DE'],'SEAT':['ES','DE'],'CUPRA':['ES','DE'],'BUGATTI':['FR','HR'],
  # França / Stellantis / Renault
  'PEUGEOT':['FR','NL'],'CITROEN':['FR','NL'],'DS':['FR','NL'],'RENAULT':['FR','FR'],'DACIA':['RO','FR'],'ALPINE':['FR','FR'],
@@ -235,7 +235,9 @@ try:
 except Exception as e: print('cache ilegível:', e)
 def cached(iso, y):
     o = OLD.get(iso); u = (o or {}).get('u', '')
-    return o['y'][str(y)] if o and str(y) in o['y'] and str(y) < u[:4] else None   # só anos já fechados
+    v = o['y'][str(y)] if o and str(y) in o['y'] and str(y) < u[:4] else None   # só anos já fechados
+    if v and sum(k.isdigit() for k in v) > len(v) / 2: return None   # cache com códigos em vez de nomes: recalcula
+    return v
 
 # ---------- JSON-stat 2 genérico ----------
 def jsonstat(js):
@@ -302,9 +304,9 @@ def che():
                 parts = raw.rstrip('\r\n').split('\t')
                 if H is None:
                     H = [h.strip().lower() for h in parts]
-                    im = next(i for i, h in enumerate(H) if 'marke' in h)
+                    im = H.index('marke') if 'marke' in H else next(i for i, h in enumerate(H) if 'marke' in h and 'code' not in h)
                     ia = next((i for i, h in enumerate(H) if 'fahrzeugart' in h and 'code' not in h), next((i for i, h in enumerate(H) if 'fahrzeugart' in h), None))
-                    idt = next((i for i, h in enumerate(H) if re.search(r'erst.*(inverkehr|zulass)|inverkehrsetzung|datum', h)), None)
+                    idt = H.index('neuzulassungen_bis') if 'neuzulassungen_bis' in H else None
                     print('  CHE', y, 'colunas:', H[:40]); continue
                 if len(parts) <= im: continue
                 fa = parts[ia].strip() if ia is not None and len(parts) > ia else ''
