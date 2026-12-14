@@ -253,41 +253,42 @@ def jsonstat(js):
 
 # ---------- Irlanda: CSO (PxStat, CC BY 4.0) ----------
 def irl():
-    cand = ['TEM20', 'TEM24', 'TEM28', 'TEA20', 'TEA24', 'TEA28', 'TEM12', 'TEA17']
-    try:
-        col = json.loads(get('https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadCollection'))
-        items = col.get('link', {}).get('item', [])
-        extra = [it['extension']['matrix'] for it in items if re.search(r'licensed for the first time', it.get('label', ''), re.I)]
-        cand = list(dict.fromkeys(extra + cand))
-    except Exception as e: print('  coleção CSO:', e)
-    best = None; found = []
-    for code in cand:
-        try: js = json.loads(get(f'https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/{code}/JSON-stat/2.0/en', tries=2))
-        except Exception as e: print('  ', code, e); continue
+    # CSO: TEA18 (2015–2019) e TEA29 (2017–ano passado) anuais com a estatística "New Private Cars";
+    # TEM24 (mensal, só carros novos, 2022 em diante) para o ano corrente. Só o total das outras dimensões.
+    MES = {m: i + 1 for i, m in enumerate(['january','february','march','april','may','june','july','august','september','october','november','december'])}
+    def ler(code):
+        js = json.loads(get(f'https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/{code}/JSON-stat/2.0/en', tries=4))
         labs = [js['dimension'][d].get('label', d) for d in js['id']]
-        mk = [l for l in labs if re.fullmatch(r'(car )?make', l.strip(), re.I)]
-        title = js.get('label', '')
-        print('  ', code, title[:70], labs)
-        if mk and not re.search(r'motor ?cycle|goods|used', title, re.I): found.append((('new' in title.lower()) * 2 + any(re.search(r'month', l, re.I) for l in labs), code, js, mk[0]))
-    if found: found.sort(key=lambda x: -x[0]); best = found[0][1:]
-    if not best: raise RuntimeError('nenhuma tabela do CSO com dimensão "Make"')
-    code, js, mkl = best
-    out = collections.defaultdict(collections.Counter); last = ''
-    for d, v in jsonstat(js):
-        if not v: continue
-        m = d[mkl]
-        if re.search(r'all makes|total|other', m, re.I): continue
-        if any(re.search(r'used|import', str(x), re.I) for k, x in d.items() if k != mkl): continue   # só novos
-        if any(re.search(r'^all\b|total|^state$|^ireland$', str(x), re.I) is None and re.search(r'fuel|emission|county|engine|licens|authority|region|body', k, re.I) for k, x in d.items()): continue  # pega só o total das outras dimensões
-        if any(re.search(r'statistic', k, re.I) and re.search(r'%|percent|change', str(x), re.I) for k, x in d.items()): continue
-        per = next((str(x) for k, x in d.items() if re.search(r'year|month|quarter', k, re.I)), '')
-        y = per[:4]
-        if not y.isdigit(): continue
-        out[y][m] += v
-        mm = re.match(r'(\d{4})\s*M?(\d\d)', per) or re.match(r'(\d{4})\s+(\w+)', per)
-        if mm and mm.group(2).isdigit(): last = max(last, f'{mm.group(1)}-{mm.group(2)}')
-    novo = 'new' in (js.get('label', '').lower())
-    put('IRL', out, f'CSO (Irlanda), {code}, CC BY 4.0', 'Carros novos licenciados pela primeira vez.' if novo else 'Carros licenciados pela primeira vez na Irlanda (inclui importados usados, muitos do Reino Unido e do Japão).', last or max(out))
+        mk = next(l for l in labs if re.search(r'make', l, re.I))
+        res = collections.defaultdict(collections.Counter); ult = ''
+        for d, v in jsonstat(js):
+            if not v: continue
+            m = d[mk]
+            if re.search(r'all makes|all other|total', m, re.I): continue
+            st = next((str(x) for k, x in d.items() if re.search(r'statistic', k, re.I)), '')
+            if st and not re.search(r'^new', st, re.I): continue
+            if any(re.search(r'engine|emission|licens|authority', k, re.I) and not re.match(r'all\b', str(x), re.I) for k, x in d.items()): continue
+            per = next((str(x) for k, x in d.items() if re.search(r'year|month', k, re.I)), '')
+            y = per[:4]
+            if not y.isdigit(): continue
+            res[y][m.upper()] += v
+            mm = re.match(r'(\d{4})\s*M?(\d\d)$', per) or re.match(r'(\d{4})\s+([A-Za-z]+)', per)
+            if mm:
+                mo = int(mm.group(2)) if mm.group(2).isdigit() else MES.get(mm.group(2).lower())
+                if mo: ult = max(ult, f'{mm.group(1)}-{mo:02d}')
+        print('  IRL', code, 'anos', sorted(res), 'até', ult)
+        return res, ult
+    out = {}; last = ''; fontes = []
+    for code in ['TEA18', 'TEA29', 'TEM24']:
+        try: r, u = ler(code)
+        except Exception as e: print('  IRL', code, e); continue
+        fontes.append(code)
+        for y, c in r.items():
+            if code == 'TEM24' and y in out: continue   # ano fechado: fica a tabela anual
+            out[y] = c
+        if code == 'TEM24': last = u
+    if not out: raise RuntimeError('CSO sem dados')
+    put('IRL', out, f'CSO (Irlanda), {", ".join(fontes)}, CC BY 4.0', 'Carros novos licenciados pela primeira vez (sem importados usados).', last or max(out))
 
 # ---------- Suíça: ASTRA, registro de veículos (dado aberto), um arquivo por ano ----------
 def che():
