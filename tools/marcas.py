@@ -242,12 +242,12 @@ def jsonstat(js):
     import itertools
     dims = js['id']; size = js['size']; val = js['value']
     cat = {d: js['dimension'][d]['category'] for d in dims}
-    inv = {d: {i: k for k, i in (cat[d]['index'].items() if isinstance(cat[d]['index'], dict) else enumerate(cat[d]['index']))} for d in dims}
+    inv = {d: ({i: k for k, i in cat[d]['index'].items()} if isinstance(cat[d]['index'], dict) else dict(enumerate(cat[d]['index']))) for d in dims}
     lab = {d: js['dimension'][d].get('label', d) for d in dims}
     for flat, pos in enumerate(itertools.product(*[range(n) for n in size])):
         v = val[flat] if isinstance(val, list) else val.get(str(flat))
         if v is None: continue
-        yield {lab[d]: cat[d]['label'].get(inv[d][p], inv[d][p]) for d, p in zip(dims, pos)}, v
+        yield {lab[d]: (cat[d].get('label') or {}).get(inv[d][p], inv[d][p]) for d, p in zip(dims, pos)}, v
 
 # ---------- Irlanda: CSO (PxStat, CC BY 4.0) ----------
 def irl():
@@ -258,14 +258,16 @@ def irl():
         extra = [it['extension']['matrix'] for it in items if re.search(r'licensed for the first time', it.get('label', ''), re.I)]
         cand = list(dict.fromkeys(extra + cand))
     except Exception as e: print('  coleção CSO:', e)
-    best = None
+    best = None; found = []
     for code in cand:
         try: js = json.loads(get(f'https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/{code}/JSON-stat/2.0/en', tries=2))
         except Exception as e: print('  ', code, e); continue
         labs = [js['dimension'][d].get('label', d) for d in js['id']]
         mk = [l for l in labs if re.fullmatch(r'(car )?make', l.strip(), re.I)]
-        print('  ', code, js.get('label', '')[:60], labs)
-        if mk: best = (code, js, mk[0]); break
+        title = js.get('label', '')
+        print('  ', code, title[:70], labs)
+        if mk and not re.search(r'motor ?cycle|goods|used', title, re.I): found.append((('new' in title.lower()) * 2 + any(re.search(r'month', l, re.I) for l in labs), code, js, mk[0]))
+    if found: found.sort(key=lambda x: -x[0]); best = found[0][1:]
     if not best: raise RuntimeError('nenhuma tabela do CSO com dimensão "Make"')
     code, js, mkl = best
     out = collections.defaultdict(collections.Counter); last = ''
@@ -274,14 +276,16 @@ def irl():
         m = d[mkl]
         if re.search(r'all makes|total|other', m, re.I): continue
         if any(re.search(r'used|import', str(x), re.I) for k, x in d.items() if k != mkl): continue   # só novos
-        if any(re.search(r'^all\b|total', str(x), re.I) is None and re.search(r'fuel|emission|county|engine', k, re.I) for k, x in d.items()): continue  # pega só o total das outras dimensões
+        if any(re.search(r'^all\b|total|^state$|^ireland$', str(x), re.I) is None and re.search(r'fuel|emission|county|engine|licens|authority|region|body', k, re.I) for k, x in d.items()): continue  # pega só o total das outras dimensões
+        if any(re.search(r'statistic', k, re.I) and re.search(r'%|percent|change', str(x), re.I) for k, x in d.items()): continue
         per = next((str(x) for k, x in d.items() if re.search(r'year|month|quarter', k, re.I)), '')
         y = per[:4]
         if not y.isdigit(): continue
         out[y][m] += v
         mm = re.match(r'(\d{4})\s*M?(\d\d)', per) or re.match(r'(\d{4})\s+(\w+)', per)
         if mm and mm.group(2).isdigit(): last = max(last, f'{mm.group(1)}-{mm.group(2)}')
-    put('IRL', out, f'CSO (Irlanda), {code}, CC BY 4.0', 'Carros novos licenciados pela primeira vez (sem importados usados).', last or max(out))
+    novo = 'new' in (js.get('label', '').lower())
+    put('IRL', out, f'CSO (Irlanda), {code}, CC BY 4.0', 'Carros novos licenciados pela primeira vez.' if novo else 'Carros licenciados pela primeira vez na Irlanda (inclui importados usados, muitos do Reino Unido e do Japão).', last or max(out))
 
 # ---------- Suíça: ASTRA, registro de veículos (dado aberto), um arquivo por ano ----------
 def che():
