@@ -101,7 +101,7 @@ def pxweb(api, make_words, year_words, month_words=()):
     return out, meta, mk, yr, mo
 
 def fin():
-    api = 'https://trafi2.stat.fi/PXWeb/api/v1/en/TraFi/TraFi__Ensirekisteroinnit/010_ensirek_tau_101.px'
+    api = 'https://trafi2.stat.fi/PXWeb/api/v1/en/TraFi/Ensirekisteroinnit/010_ensirek_tau_101.px'
     years, meta, mk, yr, mo = pxweb(api, ('make',), ('year',), ('month',))
     # meses do último ano
     upto = max(years)
@@ -338,7 +338,7 @@ def esp():
             print('  ESP', y, m, sum(out[str(y)].values()) - n0, flush=True)
     put('ESP', out, 'DGT (Espanha), microdados mensais de matrículas', 'Carros de passeio (turismos) novos matriculados.', last)
 
-COLETORES = [('FIN', fin), ('NLD', nld), ('GBR', gbr), ('DNK', dnk), ('DEU', deu), ('IRL', irl), ('CHE', che), ('ESP', esp)]
+COLETORES = [('FIN', fin), ('NLD', nld), ('GBR', gbr), ('DEU', deu), ('IRL', irl), ('CHE', che), ('ESP', esp)]   # Dinamarca: a Statistikbanken não divide por marca
 for iso, f in COLETORES:
     print('==', iso, flush=True)
     try: f()
