@@ -20,7 +20,7 @@ def get(u, tries=15, kind=list):
             print('resposta inesperada', str(j)[:200], flush=True); time.sleep(min(90, 15 * (t + 1))); continue
         except Exception as e: print('tentativa', t, u[:90], e, flush=True); time.sleep(min(90, 15 * (t + 1)))
     raise SystemExit('sem resposta: ' + u)
-L = sorted(set([round(0.6 * (150 / 0.6) ** (i / 49), 3) for i in range(50)] + [3.0, 4.2, 8.3]))
+L = sorted(set([round(0.6 * (150 / 0.6) ** (i / 49), 3) for i in range(50)] + [3.0, 4.2, 8.3, 25.0, 120.0]))   # 25 e 120: limites das classes do Atlas
 # dado oficial mais novo que o Banco Mundial ainda não tem: [valor %, ano, fonte, nota]
 NAC = {
  'BRA': [23.1, 2024, 'IBGE, Síntese de Indicadores Sociais 2025', 'renda abaixo de R$ 694 por mês por pessoa (linha do Banco Mundial que o IBGE adota; o Brasil não tem linha oficial própria)'],
@@ -36,23 +36,38 @@ NAC = {
 HIST = {'BRA': {2023: 27.3, 2024: 23.1}, 'USA': {2022: 11.5, 2023: 11.1, 2024: 10.6, 2025: 10.2},
         'CAN': {2020: 7.0, 2021: 8.1, 2022: 10.6, 2023: 11.1, 2024: 11.0}, 'JPN': {2021: 15.4, 2024: 15.0},
         'KOR': {2022: 14.9, 2023: 14.9, 2024: 15.3, 2025: 15.2}, 'ISR': {2022: 20.8, 2023: 20.6, 2024: 20.7}, 'GBR': {2024: 16.0}}
-cdf = {}   # iso -> {ano: (nível, bem-estar, [h...])}
+# série oficial do Banco Mundial na linha de US$ 8,30 (a mesma do mapa "pobreza" e da classe "pobres"):
+# serve para escolher renda ou consumo quando o PIP tem as duas pesquisas no mesmo ano (ex.: Filipinas)
+wdi83 = {}
+try:
+    w8 = get('https://api.worldbank.org/v2/country/all/indicator/SI.POV.UMIC?format=json&per_page=20000&date=1990:2026')
+    for o in (w8[1] if len(w8) > 1 else []):
+        if o.get('value') is not None and len(o.get('countryiso3code') or '') == 3: wdi83[(o['countryiso3code'], int(o['date']))] = o['value']
+    print('WDI US$ 8,30:', len(wdi83), flush=True)
+except SystemExit as e: print('WDI SI.POV.UMIC indisponível:', e)
+raw = {}   # iso -> ano -> (nível, bem-estar) -> [h...]
 for i, x in enumerate(L):
     rows = get(f'https://api.worldbank.org/pip/v1/pip?country=all&year=all&povline={x}&format=json')
     for o in rows:
         if o.get('estimation_type') != 'survey' or o.get('headcount') is None: continue
-        k, y, lv = o['country_code'], o['reporting_year'], o['reporting_level']
-        pr = {'national': 2, 'urban': 1}.get(lv, 0)
-        d = cdf.setdefault(k, {})
-        cur = d.get(y)
-        if i == 0:
-            if cur is None or pr > cur[0]: d[y] = [pr, o['welfare_type'], [], lv]
-        if d.get(y) and d[y][3] == lv and len(d[y][2]) == i: d[y][2].append(round(o['headcount'] * 100, 2))
-    print('linha', x, 'ok', len(cdf), flush=True); time.sleep(4)
-for k in list(cdf):
-    for y in list(cdf[k]):
-        if len(cdf[k][y][2]) != len(L): del cdf[k][y]
-    if not cdf[k]: del cdf[k]
+        key = (o['reporting_level'], o['welfare_type'])
+        lst = raw.setdefault(o['country_code'], {}).setdefault(o['reporting_year'], {}).setdefault(key, [])
+        if len(lst) == i: lst.append(round(o['headcount'] * 100, 2))
+    print('linha', x, 'ok', len(raw), flush=True); time.sleep(4)
+i83 = L.index(8.3); cdf = {}; trocas = []
+for k, ys in raw.items():
+    for y, opts in ys.items():
+        full = {kk: v for kk, v in opts.items() if len(v) == len(L)}
+        if not full: continue
+        lvbest = max({'national': 2, 'urban': 1}.get(lv, 0) for lv, _ in full)
+        cand = [(lv, wt) for (lv, wt) in full if {'national': 2, 'urban': 1}.get(lv, 0) == lvbest]
+        ref = wdi83.get((k, y))
+        if len(cand) > 1 and ref is not None:
+            cand.sort(key=lambda c: abs(full[c][i83] - ref)); trocas.append((k, y, cand[0][1], ref))
+        else: cand.sort(key=lambda c: c[1] != 'consumption')
+        lv, wt = cand[0]
+        cdf.setdefault(k, {})[y] = [lvbest, wt, full[(lv, wt)], lv]
+print('renda x consumo decididos pela série oficial:', trocas[:20], flush=True)
 w = get('https://api.worldbank.org/v2/country/all/indicator/SI.POV.NAHC?format=json&per_page=20000&date=2005:2026')
 nat = {}; hist = {}
 for o in (w[1] if len(w) > 1 else []):
@@ -73,7 +88,9 @@ def inv(h, target):   # linha (US$/dia) em que a parcela abaixo = target, interp
 out = {'L': L, 'c': {}, 'n': {}}
 for k, d in cdf.items():
     y = max(d); pr, wt, h, lv = d[y]
-    out['c'][k] = {'y': y, 'w': wt[0], 'cv': lv[0], 'h': [round(v, 1) for v in h]}
+    hh = [round(v, 1) for v in h]
+    a, b, c = h[L.index(8.3)], h[L.index(25.0)], h[L.index(120.0)]
+    out['c'][k] = {'y': y, 'w': wt[0], 'cv': lv[0], 'h': hh, 'k': [round(a, 1), round(b - a, 1), round(c - b, 1), round(100 - c, 1)]}   # classes: pobres, vulneráveis, média, alta
 for k, v in nat.items():
     row = {'v': v[0], 'y': v[1], 's': v[2], 'd': v[3]}
     if k in cdf:
@@ -91,5 +108,5 @@ for k, v in nat.items():
 s = 'ATLAS_CHUNK("pob",' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ');'
 open(os.path.join(R, 'd', 'pob.js'), 'w', encoding='utf-8').write(s)
 print('países PIP', len(out['c']), 'réguas nacionais', len(out['n']), 'com régua em dólar', sum(1 for v in out['n'].values() if 'x' in v), 'bytes', len(s))
-for k in ('BRA', 'ARG', 'USA', 'MEX', 'IND'):
-    print(k, out['n'].get(k), out['c'].get(k, {}).get('y'))
+for k in ('BRA', 'ARG', 'USA', 'MEX', 'IND', 'PHL'):
+    print(k, out['n'].get(k), out['c'].get(k, {}).get('y'), out['c'].get(k, {}).get('w'), out['c'].get(k, {}).get('k'))
