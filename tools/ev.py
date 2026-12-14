@@ -20,7 +20,12 @@ C_R12 = col('registrations', 'rolling', no=('share', 'change')) or col('registra
 C_SM = col('share', no=('rolling', '12', 'ytd', 'year', 'change'))
 print('usadas:', C_ISO, C_TYPE, C_DATE, C_DT, C_AGG, C_S12, C_R12, C_SM)
 print('tipos de área:', sorted({r[C_TYPE] for r in rows}) if C_TYPE else '-')
-print('drivetrains:', sorted({(r[C_DT], r.get(C_AGG, '')) for r in rows}))
+for h in H:
+    vals = {r[h] for r in rows[:200000]}
+    if len(vals) <= 25: print('  coluna', repr(h), sorted(vals)[:25])
+aus = [r for r in rows if (r[C_ISO] or '').upper() == 'AUS']
+lastd = max(r[C_DATE] for r in aus) if aus else ''
+for r in [r for r in aus if r[C_DATE] == lastd][:12]: print('  AUS', {k: v for k, v in r.items() if v not in ('', None)})
 if not (C_ISO and C_DATE and C_DT and C_S12): sys.exit('colunas não reconhecidas')
 def kind(r):
     d = r[C_DT].strip().lower()
