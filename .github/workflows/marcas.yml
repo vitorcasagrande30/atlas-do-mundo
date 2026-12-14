@@ -1,0 +1,29 @@
+name: Marcas de carros (registros oficiais por país)
+on:
+  schedule:
+    - cron: '37 12 15 * *'
+  workflow_dispatch:
+  push:
+    paths: ['tools/marcas.py']
+permissions:
+  contents: write
+concurrency: marcas
+jobs:
+  marcas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl
+      - name: Baixa e calcula
+        run: python3 -u tools/marcas.py
+      - name: Commit se mudou
+        run: |
+          git config user.name "atlas-bot"; git config user.email "actions@users.noreply.github.com"
+          git add d/marcas.js
+          if git diff --cached --quiet; then echo "sem mudança"; exit 0; fi
+          git commit -m "Marcas de carros: registros oficiais atualizados"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 10; done
