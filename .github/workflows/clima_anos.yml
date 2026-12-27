@@ -1,0 +1,33 @@
+name: Clima mês a mês, ano a ano (NASA POWER e CRU TS)
+on:
+  schedule:
+    - cron: '41 14 21 * *'
+  workflow_dispatch:
+    inputs:
+      vars:
+        description: 'variáveis (vazio = tavg prec sun; "todas" = inclui as do CRU)'
+        required: false
+permissions:
+  contents: write
+concurrency: clima-anos
+jobs:
+  anos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy scipy netCDF4 xarray zarr fsspec aiohttp
+      - name: Baixa e calcula
+        run: |
+          V="${{ github.event.inputs.vars }}"
+          if [ "$V" = "todas" ]; then python3 -u tools/clima_anos.py; else python3 -u tools/clima_anos.py ${V:-tavg prec sun}; fi
+      - name: Commit se mudou
+        run: |
+          git config user.name "atlas-bot"; git config user.email "actions@users.noreply.github.com"
+          git add d/clima/an_*.gz d/clima/an.json
+          if git diff --cached --quiet; then echo "sem mudança"; exit 0; fi
+          git commit -m "Clima: meses novos da NASA POWER"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 10; done
