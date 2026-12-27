@@ -76,7 +76,7 @@
     return g+'</svg>'; }
   const bindS=b=> b.querySelectorAll('.fn.go').forEach(x=>x.onclick=()=>{ const rs=CREG[x.dataset.iso]; if(!rs||!rs.length) return; const r=rs.find(q=>q.id!=='crimea')||rs[0]; try{ if(typeof CL!=='undefined') CL.nextC=true; select(r.id,true); }catch(e){} });
   const place=(el,b)=>{ const at=el.querySelector('.wsh, .big, .rv, .val'); if(at) at.insertAdjacentElement('afterend',b); else el.appendChild(b); };
-  { const c=document.createElement('style'); c.textContent='.fxc .fxs{width:100%;height:auto;display:block;margin:4px 0 2px}.fxc .fxs text{fill:var(--ink);font-size:8.6px}.fxc .fxs .fv{fill:var(--mute);font-size:7.6px}.fxc .fxs .fh{fill:var(--gold2);font-size:7.6px;letter-spacing:.3px;text-transform:uppercase}.fxc .fn.go{cursor:pointer}.fxc .fn.go:hover text{fill:var(--gold2)}.fxc .fxk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12.5px;margin:8px 0 4px}.fxc .fxk b{font-variant-numeric:tabular-nums;text-align:right}.fxc .fxk span{color:var(--ink2)}.fxc .fxt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.fxc .fxt div{background:rgba(255,255,255,.04);border-radius:8px;padding:6px 8px}.fxc .fxt small{display:block;color:var(--mute);font-size:11px}.fxc .fxt b{font-size:15px}.fxc .fxt i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}.fxc .fxl{width:100%;height:auto;display:block}.fxc .fxl text{fill:var(--mute);font-size:8px}.fxc .fxl .gl{stroke:rgba(255,255,255,.08)}'; document.head.appendChild(c); }
+  { const c=document.createElement('style'); c.textContent='.fxc .fxi{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}.fxc .fxd{margin:8px 0 4px;border-top:1px solid var(--line2);padding-top:6px}.fxc .fxd summary{cursor:pointer;font-size:12px;color:var(--gold2);letter-spacing:.04em;list-style:none}.fxc .fxd summary::-webkit-details-marker{display:none}.fxc .fxd summary:after{content:" ＋"}.fxc .fxd[open] summary:after{content:" －"}.fxc .fxs{width:100%;height:auto;display:block;margin:4px 0 2px}.fxc .fxs text{fill:var(--ink);font-size:8.6px}.fxc .fxs .fv{fill:var(--mute);font-size:7.6px}.fxc .fxs .fh{fill:var(--gold2);font-size:7.6px;letter-spacing:.3px;text-transform:uppercase}.fxc .fn.go{cursor:pointer}.fxc .fn.go:hover text{fill:var(--gold2)}.fxc .fxk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12.5px;margin:8px 0 4px}.fxc .fxk b{font-variant-numeric:tabular-nums;text-align:right}.fxc .fxk span{color:var(--ink2)}.fxc .fxt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.fxc .fxt div{background:rgba(255,255,255,.04);border-radius:8px;padding:6px 8px}.fxc .fxt small{display:block;color:var(--mute);font-size:11px}.fxc .fxt b{font-size:15px}.fxc .fxt i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}.fxc .fxl{width:100%;height:auto;display:block}.fxc .fxl text{fill:var(--mute);font-size:8px}.fxc .fxl .gl{stroke:rgba(255,255,255,.08)}'; document.head.appendChild(c); }
 
   // ---------- grupos
   const take=ks=>{ for(const g of GROUPS) g[1]=g[1].filter(k=>!ks.includes(k)); };
@@ -141,10 +141,11 @@
         if(!c){ b.innerHTML=`<h4>${T('rl')} · ${lab}</h4><p>${T('none')}</p><p class="evs">${T('rsrc')}</p>`; place(el,b); return r; }
         const row=(l,v)=> v? `<span>${l}</span><b>${nf(v,0)}</b>` : '';
         const si=d.s.in[iso]||[], so=d.s.out[iso]||[], n=d.y-d.y0+1, z=a=>Array.from({length:n},(_,i)=>a[i]||0);
-        b.innerHTML=`<h4>${T('rl')} · ${lab}</h4><div class="fxt"><div><small><i style="background:#5fd0c5"></i>${T('rin')}</small><b>${big(c.it||0)}</b></div><div><small><i style="background:#e9813a"></i>${T('rout')}</small><b>${big(c.ot||0)}</b></div></div>`
+        const out=st.refS==='out', dot=c=>`<i class="fxi" style="background:${c}"></i>`;
+        b.innerHTML=`<h4>${T('rl')} · ${lab}</h4>`
           +((c.it||c.ot)? sankey({l:c.in,lt:c.it,r:c.out,rt:c.ot,hl:T('from'),hr:T('to')}) : '')
-          +`<div class="fxk">${row(T('ia'),c.ia)}${row(T('oa'),c.oa)}${row(T('idp'),c.idp)}${row(T('un')+' ('+d.uy+')',c.un)}</div>`
-          +`<h4 style="margin-top:10px">${T('rin')} × ${T('rout').toLowerCase()} · ${d.y0}–${d.y}</h4>${line2(z(si),z(so),d.y0,'#5fd0c5','#e9813a',st.year)}`
+          +`<div class="fxk"><span>${dot(out?'#5fd0c5':'#e9813a')}${out? T('rin') : T('rout')}</span><b>${big(out? (c.it||0) : (c.ot||0))}</b>${row(T('ia'),c.ia)}${row(T('oa'),c.oa)}${row(T('idp'),c.idp)}${row(T('un')+' ('+d.uy+')',c.un)}</div>`
+          +`<details class="fxd"><summary>${T('rin')} × ${T('rout').toLowerCase()} · ${d.y0}–${d.y}</summary>${line2(z(si),z(so),d.y0,'#5fd0c5','#e9813a',st.year)}</details>`
           +`<p>${T('tap')}</p><p class="evs">${T('rsrc')}</p>`;
         place(el,b); bindS(b); return r; }
       if(k==='migr'){ const M=(typeof MIGD!=='undefined')&&MIGD[iso]; if(!M || !(M.imi||M.emi)) return r;
@@ -153,8 +154,9 @@
         place(el,b); bindS(b); return r; }
       if(k==='armas'){ const d=AR(), c=d&&d.c[iso]; if(!d) return r; const y=Math.max(1964,Math.min(d.yN,st.year)), x=a5(iso,y,'x')||0, m=a5(iso,y,'m')||0, w=d.c.WLD, wx=w&&w.x? a5('WLD',y,'x') : null;
         const A=(c&&c.x)||[], B=(c&&c.m)||[], n=d.yN-d.y0+1, z=a=>Array.from({length:n},(_,i)=>a[i]||0), sh=v=> wx? ` · ${nf(v/wx*100, v/wx<0.1? 1 : 0)}% ${T('wsh')}` : '';
-        b.innerHTML=`<h4>${T('al')} · ${T('avg')} ${y-4}–${y}</h4><div class="fxt"><div><small><i style="background:#e9813a"></i>${T('sold')}</small><b>${nf(x, x<10? 1 : 0)} TIV</b><small>${x? sh(x).slice(3) : ''}</small></div><div><small><i style="background:#5fd0c5"></i>${T('bought')}</small><b>${nf(m, m<10? 1 : 0)} TIV</b><small>${m? sh(m).slice(3) : ''}</small></div></div>`
-          +`<h4 style="margin-top:10px">${T('ah')} · ${d.y0}–${d.yN}</h4>${line2(z(A),z(B),d.y0,'#e9813a','#5fd0c5',st.year)}<p class="evs">${T('as')}</p>`;
+        const dot=c=>`<i class="fxi" style="background:${c}"></i>`, tv=v=>`${nf(v, v<10? 1 : 0)} TIV${v? sh(v) : ''}`;
+        b.innerHTML=`<h4>${T('al')} · ${T('avg')} ${y-4}–${y}</h4><div class="fxk"><span>${dot('#e9813a')}${T('sold')}</span><b>${tv(x)}</b><span>${dot('#5fd0c5')}${T('bought')}</span><b>${tv(m)}</b></div>`
+          +`<details class="fxd"${(x||m)?' open':''}><summary>${T('ah')} · ${d.y0}–${d.yN}</summary>${line2(z(A),z(B),d.y0,'#e9813a','#5fd0c5',st.year)}</details><p class="evs">${T('as')}</p>`;
         place(el,b); return r; }
     }catch(e){ console.warn('fx panel',e); } return r; };
   SIMV++; try{ drawModes(); }catch(e){}
