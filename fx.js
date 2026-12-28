@@ -45,6 +45,9 @@
    sell:['Quem vende','Who sells','Quién vende','Qui vend','Wer verkauft','Chi vende'],
    buy:['Quem compra','Who buys','Quién compra','Qui achète','Wer kauft','Chi compra'],
    ah:['Armas vendidas e compradas por ano','Arms sold and bought per year','Armas vendidas y compradas por año','Armes vendues et achetées par an','Verkaufte und gekaufte Waffen pro Jahr','Armi vendute e comprate per anno'],
+   afrom:['de quem compra','who it buys from','a quién compra','à qui il achète','von wem gekauft','da chi compra'],
+   ato:['para quem vende','who it sells to','a quién vende','à qui il vend','an wen verkauft','a chi vende'],
+   abs:['Quem vende a quem: SIPRI, registo de transferências (entregas por ano, 1950 a 2025). União Soviética contada como Rússia, Tchecoslováquia como Tchéquia e Iugoslávia como Sérvia. Entregas a grupos armados, à OTAN e à ONU ficam em “outros”.','Who sells to whom: SIPRI trade register (deliveries by year, 1950 to 2025). Soviet Union counted as Russia, Czechoslovakia as Czechia, Yugoslavia as Serbia. Deliveries to armed groups, NATO and the UN are under “others”.','Quién vende a quién: SIPRI, registro de transferencias (entregas por año, 1950 a 2025). Unión Soviética contada como Rusia, Checoslovaquia como Chequia y Yugoslavia como Serbia. Las entregas a grupos armados, a la OTAN y a la ONU van en “otros”.','Qui vend à qui : SIPRI, registre des transferts (livraisons par an, 1950 à 2025). Union soviétique comptée comme Russie, Tchécoslovaquie comme Tchéquie, Yougoslavie comme Serbie. Les livraisons aux groupes armés, à l’OTAN et à l’ONU sont dans « autres ».','Wer an wen verkauft: SIPRI-Transferregister (Lieferungen pro Jahr, 1950 bis 2025). Sowjetunion als Russland gezählt, Tschechoslowakei als Tschechien, Jugoslawien als Serbien. Lieferungen an bewaffnete Gruppen, NATO und UNO stehen unter „andere“.','Chi vende a chi: SIPRI, registro dei trasferimenti (consegne per anno, 1950-2025). Unione Sovietica contata come Russia, Cecoslovacchia come Cechia, Jugoslavia come Serbia. Le consegne a gruppi armati, NATO e ONU sono in “altri”.'],
    sold:['vendeu','sold','vendió','a vendu','verkauft','venduto'],
    bought:['comprou','bought','compró','a acheté','gekauft','comprato'],
    wsh:['do total mundial','of the world total','del total mundial','du total mondial','des Weltgesamtwerts','del totale mondiale'],
@@ -68,9 +71,9 @@
     let g=`<svg viewBox="0 0 ${W} ${H}" class="fxs">`;
     g+=`<text x="${xl+bw}" y="9" text-anchor="end" class="fh">${o.hl||''}</text><text x="${xr}" y="9" class="fh">${o.hr||''}</text>`;
     let acc=cyL; NL.forEach(n=>{ const h=n.v*sc; g+=rib(xl+bw,n.y,n.h,xc,acc,h,colL); acc+=h;
-      g+=`<rect x="${xl}" y="${n.y.toFixed(1)}" width="${bw}" height="${n.h.toFixed(1)}" rx="1.5" fill="${colL}"/><g class="fn${n.k!=='_'&&DATA.names[n.k]?' go':''}" data-iso="${n.k}"><text x="${xl-5}" y="${(n.y+n.h/2+1).toFixed(1)}" text-anchor="end">${cut(lab(n.k))}</text><text x="${xl-5}" y="${(n.y+n.h/2+9).toFixed(1)}" text-anchor="end" class="fv">${big(n.v)}</text><title>${lab(n.k)}: ${nf(n.v,0)}</title></g>`; });
+      g+=`<rect x="${xl}" y="${n.y.toFixed(1)}" width="${bw}" height="${n.h.toFixed(1)}" rx="1.5" fill="${colL}"/><g class="fn${n.k!=='_'&&DATA.names[n.k]?' go':''}" data-iso="${n.k}"><text x="${xl-5}" y="${(n.y+n.h/2+1).toFixed(1)}" text-anchor="end">${cut(lab(n.k))}</text><text x="${xl-5}" y="${(n.y+n.h/2+9).toFixed(1)}" text-anchor="end" class="fv">${(o.f||big)(n.v)}</text><title>${lab(n.k)}: ${nf(n.v,0)}</title></g>`; });
     acc=cyR; NR.forEach(n=>{ const h=n.v*sc; g+=rib(xc+bw,acc,h,xr,n.y,n.h,colR); acc+=h;
-      g+=`<rect x="${xr}" y="${n.y.toFixed(1)}" width="${bw}" height="${n.h.toFixed(1)}" rx="1.5" fill="${colR}"/><g class="fn${n.k!=='_'&&DATA.names[n.k]?' go':''}" data-iso="${n.k}"><text x="${xr+bw+5}" y="${(n.y+n.h/2+1).toFixed(1)}">${cut(lab(n.k))}</text><text x="${xr+bw+5}" y="${(n.y+n.h/2+9).toFixed(1)}" class="fv">${big(n.v)}</text><title>${lab(n.k)}: ${nf(n.v,0)}</title></g>`; });
+      g+=`<rect x="${xr}" y="${n.y.toFixed(1)}" width="${bw}" height="${n.h.toFixed(1)}" rx="1.5" fill="${colR}"/><g class="fn${n.k!=='_'&&DATA.names[n.k]?' go':''}" data-iso="${n.k}"><text x="${xr+bw+5}" y="${(n.y+n.h/2+1).toFixed(1)}">${cut(lab(n.k))}</text><text x="${xr+bw+5}" y="${(n.y+n.h/2+9).toFixed(1)}" class="fv">${(o.f||big)(n.v)}</text><title>${lab(n.k)}: ${nf(n.v,0)}</title></g>`; });
     if(hL>0) g+=`<rect x="${xc}" y="${cyL.toFixed(1)}" width="${bw/2}" height="${Math.max(1.6,hL).toFixed(1)}" fill="${colL}"/>`;
     if(hR>0) g+=`<rect x="${xc+bw/2}" y="${cyR.toFixed(1)}" width="${bw/2}" height="${Math.max(1.6,hR).toFixed(1)}" fill="${colR}"/>`;
     return g+'</svg>'; }
@@ -105,6 +108,10 @@
   // ---------- armas
   const AR=()=>window.ARMD||null; st.armS=st.armS||'x';
   const a5=(iso,y,s)=>{ const d=AR(), c=d&&d.c[iso]; if(!d) return null; if(!c||!c[s]) return DATA.names[iso]? 0 : null; const j=Math.min(d.yN,Math.round(y))-d.y0; let t=0; for(let i=Math.max(0,j-4);i<=j;i++) t+=c[s][i]||0; return t/5; };
+  const abil=(iso,y)=>{ const d=window.ARMB; if(!d) return null; const j=Math.min(d.yN,Math.round(y))-d.y0, lo=j-4, sum=s=>{ let t=0; for(const it of s.split(',')){ const q=it.indexOf(':'), i=+it.slice(0,q); if(i>=lo && i<=j) t+=+it.slice(q+1); } return t/5; };
+    const out=[], inn=[]; const me=d.p[iso]; if(me) for(const b in me){ const v=sum(me[b]); if(v>0) out.push([b,v]); }
+    for(const a in d.p){ const s=d.p[a][iso]; if(s){ const v=sum(s); if(v>0) inn.push([a,v]); } }
+    const srt=a=>a.sort((p,q)=>q[1]-p[1]), tt=a=>a.reduce((q,x)=>q+x[1],0); return {out:srt(out), inn:srt(inn), ot:tt(out), it:tt(inn)}; };
   if(!MODE('armas')){
     const fm=v=>nf(v, v<10? 1 : 0)+' TIV';
     const mm={k:'armas',label:T('al'),unit:T('au'),src:T('as'),desc:T('ad'),type:'num',log:true,dom:[1,13000],stops:['#232a3a','#4a3f6b','#8a4f7d','#c9605f','#e9a25a','#f6e8b0'],fmt:fm,tick:v=>nf(v)};
@@ -114,11 +121,11 @@
     NUM_MODES.push('armas'); HKEY.armas='armas';
     HSER.armas=(rid,y)=>{ const q=R[rid]; if(!q||!AR()) return null; const v=a5(q.iso, y==null? st.year : y, st.armS); return v==null? null : (v>0? Math.max(0.01,v) : 0); };
     TLR.armas=[1964,2025,2025]; DCM.armas=['obs','1960–2025'];
-    NEED.armas=['armas'];
+    NEED.armas=['armas','armasb'];
     window.EVX=Object.assign(window.EVX||{},{armas:(id,e)=>{ const v=a5(e.iso,2025,st.armS); return v==null? null : {v,y:2025}; }});
     GD[1].splice(GD[1].includes('militar')? 1 : 0, 0, 'armas');
   }
-  const a0=applyChunk; applyChunk=function(n,d){ if(n==='refug'){ window.REFD=d; if(st.mode==='refug') redo(); else SIMV++; return; } if(n==='armas'){ window.ARMD=d; if(st.mode==='armas') redo(); else SIMV++; return; } return a0.apply(this,arguments); };
+  const a0=applyChunk; applyChunk=function(n,d){ if(n==='refug'){ window.REFD=d; if(st.mode==='refug') redo(); else SIMV++; return; } if(n==='armasb'){ window.ARMB=d; if(st.mode==='armas') redo(); else SIMV++; return; } if(n==='armas'){ window.ARMD=d; if(st.mode==='armas') redo(); else SIMV++; return; } return a0.apply(this,arguments); };
 
   { const m0=setMode; setMode=function(k){ const was=st.mode, r=m0.apply(this,arguments); try{ if(k==='refug' && was!=='refug' && st.year===2025) setYear(2026); }catch(e){} return r; }; }
   // seletores na legenda
@@ -152,11 +159,12 @@
         b.innerHTML=`<h4>${T('mh')}</h4><div class="fxt"><div><small><i style="background:#5fd0c5"></i>${T('min')}</small><b>${big(M.imi||0)}</b></div><div><small><i style="background:#e9813a"></i>${T('mout')}</small><b>${big(M.emi||0)}</b></div></div>`
           +sankey({l:M.de||[],lt:M.imi||0,r:M.para||[],rt:M.emi||0,hl:T('from'),hr:T('to'),n:8})+`<p>${T('tap')}</p><p class="evs">${T('msrc')}</p>`;
         place(el,b); bindS(b); return r; }
-      if(k==='armas'){ const d=AR(), c=d&&d.c[iso]; if(!d) return r; const y=Math.max(1964,Math.min(d.yN,st.year)), x=a5(iso,y,'x')||0, m=a5(iso,y,'m')||0, w=d.c.WLD, wx=w&&w.x? a5('WLD',y,'x') : null;
+      if(k==='armas'){ const d=AR(), c=d&&d.c[iso]; if(!d) return r; const y=Math.max(1964,Math.min(d.yN,st.year)), q0=abil(iso,y), x=a5(iso,y,'x')||(q0? q0.ot : 0)||0, m=a5(iso,y,'m')||(q0? q0.it : 0)||0, w=d.c.WLD, wx=w&&w.x? a5('WLD',y,'x') : null;
         const A=(c&&c.x)||[], B=(c&&c.m)||[], n=d.yN-d.y0+1, z=a=>Array.from({length:n},(_,i)=>a[i]||0), sh=v=> wx? ` · ${nf(v/wx*100, v/wx<0.1? 1 : 0)}% ${T('wsh')}` : '';
         const dot=c=>`<i class="fxi" style="background:${c}"></i>`, tv=v=>`${nf(v, v<10? 1 : 0)} TIV${v? sh(v) : ''}`;
         b.innerHTML=`<h4>${T('al')} · ${T('avg')} ${y-4}–${y}</h4><div class="fxk"><span>${dot('#e9813a')}${T('sold')}</span><b>${tv(x)}</b><span>${dot('#5fd0c5')}${T('bought')}</span><b>${tv(m)}</b></div>`
-          +`<details class="fxd"${(x||m)?' open':''}><summary>${T('ah')} · ${d.y0}–${d.yN}</summary>${line2(z(A),z(B),d.y0,'#e9813a','#5fd0c5',st.year)}</details><p class="evs">${T('as')}</p>`;
+          +(()=>{ const q=abil(iso,y); if(!q || !(q.it||q.ot)) return ''; const f=v=>nf(v, v<10? 1 : 0); return sankey({l:q.inn,lt:Math.max(q.it,m),r:q.out,rt:Math.max(q.ot,x),hl:T('afrom'),hr:T('ato'),f}); })()
+          +`<details class="fxd"${window.ARMB? '' : ((x||m)?' open':'')}><summary>${T('ah')} · ${d.y0}–${d.yN}</summary>${line2(z(A),z(B),d.y0,'#e9813a','#5fd0c5',st.year)}</details><p class="evs">${T('as')} ${window.ARMB? T('abs') : ''}</p>`;
         place(el,b); return r; }
     }catch(e){ console.warn('fx panel',e); } return r; };
   SIMV++; try{ drawModes(); }catch(e){}
