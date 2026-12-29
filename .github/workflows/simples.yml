@@ -1,4 +1,4 @@
-name: Mapas simples (OMS, OIT)
+name: Mapas simples (OMS, OIT, ONU, WID e outros)
 on:
   schedule:
     - cron: '11 16 24 * *'
@@ -11,12 +11,14 @@ concurrency: simples
 jobs:
   simples:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Bibliotecas
+        run: pip install pycountry openpyxl xlrd msoffcrypto-tool
       - name: Baixa e calcula
         run: python3 -u tools/simples.py
       - name: Commit se mudou
@@ -24,5 +26,5 @@ jobs:
           git config user.name "atlas-bot"; git config user.email "actions@users.noreply.github.com"
           git add d/sx_*.js
           if git diff --cached --quiet; then echo "sem mudança"; exit 0; fi
-          git commit -m "Mapas simples: dados da OMS e da OIT atualizados"
+          git commit -m "Mapas simples: dados atualizados"
           for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 10; done
