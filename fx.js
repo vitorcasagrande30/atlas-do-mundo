@@ -57,6 +57,18 @@
    fsince:['não divulga desde','not disclosed since','no lo divulga desde','non divulguée depuis','nicht veröffentlicht seit','non lo divulga dal'],
    fbn:['bi','bn','mil M','Md','Mrd.','mld'], fmn:['mi','m','M','M','Mio.','mln'],
    fsrc:['Valor em dólares correntes: dado oficial de cada governo, reunido pelo SIPRI (1994 a 2022). Cada país usa a sua definição de “arma”, por isso os valores não se comparam entre países.','Value in current dollars: each government’s official figure, compiled by SIPRI (1994 to 2022). Each country uses its own definition of “arms”, so values are not comparable across countries.','Valor en dólares corrientes: dato oficial de cada gobierno, reunido por el SIPRI (1994 a 2022). Cada país usa su propia definición de «arma», por eso los valores no son comparables entre países.','Valeur en dollars courants : chiffre officiel de chaque gouvernement, réuni par le SIPRI (1994 à 2022). Chaque pays a sa propre définition d’« arme » ; les valeurs ne sont pas comparables entre pays.','Wert in laufenden Dollar: offizielle Angabe jeder Regierung, vom SIPRI zusammengestellt (1994 bis 2022). Jedes Land definiert „Waffen“ anders; die Werte sind zwischen Ländern nicht vergleichbar.','Valore in dollari correnti: dato ufficiale di ciascun governo, raccolto dal SIPRI (1994-2022). Ogni paese usa la propria definizione di “arma”; i valori non sono confrontabili tra paesi.'],
+   il:['Indústria de armas','Arms industry','Industria de armas','Industrie d’armement','Rüstungsindustrie','Industria delle armi'],
+   iti:['Receita das maiores fabricantes de armas','Revenue of the largest arms makers','Ingresos de los mayores fabricantes de armas','Chiffre d’affaires des plus grands fabricants d’armes','Umsatz der größten Rüstungshersteller','Ricavi dei maggiori produttori di armi'],
+   iu:['US$ bilhões por ano, empresas entre as 100 maiores','US$ billion per year, companies in the Top 100','miles de millones de US$ al año, empresas entre las 100 mayores','milliards de US$ par an, entreprises du Top 100','Mrd. US$ pro Jahr, Unternehmen der Top 100','miliardi di US$ l’anno, aziende tra le prime 100'],
+   idd:['Receita com armas e serviços militares das empresas que estão entre as 100 maiores do mundo, somada pelo país da sede. Mede o tamanho da indústria, não a exportação: a maior parte é vendida às forças armadas do próprio país. País sem cor não tem empresa entre as 100 maiores naquele ano. As empresas chinesas só entram na lista a partir de 2015.','Arms and military-services revenue of the companies ranked among the world’s 100 largest, added up by headquarters country. It measures the size of the industry, not exports: most of it is sold to the country’s own armed forces. A country with no colour has no company in the Top 100 that year. Chinese companies are only included from 2015.','Ingresos por armas y servicios militares de las empresas que están entre las 100 mayores del mundo, sumados por país de la sede. Mide el tamaño de la industria, no la exportación: la mayor parte se vende a las fuerzas armadas del propio país. Un país sin color no tiene empresas entre las 100 mayores ese año. Las empresas chinas solo entran en la lista desde 2015.','Chiffre d’affaires armement et services militaires des entreprises classées parmi les 100 premières mondiales, additionné par pays du siège. Il mesure la taille de l’industrie, pas l’exportation : l’essentiel est vendu aux forces armées du pays. Un pays sans couleur n’a aucune entreprise dans le Top 100 cette année-là. Les entreprises chinoises ne figurent dans la liste qu’à partir de 2015.','Umsatz mit Waffen und Militärdienstleistungen der Unternehmen unter den 100 größten der Welt, summiert nach Land des Firmensitzes. Gemessen wird die Größe der Industrie, nicht der Export: Das meiste geht an die eigenen Streitkräfte. Ein Land ohne Farbe hat in dem Jahr kein Unternehmen in den Top 100. Chinesische Unternehmen sind erst ab 2015 enthalten.','Ricavi da armi e servizi militari delle aziende tra le prime 100 al mondo, sommati per paese della sede. Misura la dimensione dell’industria, non l’export: la maggior parte è venduta alle forze armate del proprio paese. Un paese senza colore non ha aziende tra le prime 100 in quell’anno. Le aziende cinesi entrano nell’elenco solo dal 2015.'],
+   isr:['SIPRI, Arms Industry Database (Top 100, 2002 a 2025), dólares correntes. Airbus, MBDA e KNDS são classificadas pelo SIPRI como transeuropeias e não entram em nenhum país.','SIPRI Arms Industry Database (Top 100, 2002 to 2025), current dollars. Airbus, MBDA and KNDS are classed by SIPRI as trans-European and are not counted under any country.','SIPRI, Arms Industry Database (Top 100, 2002 a 2025), dólares corrientes. Airbus, MBDA y KNDS son clasificadas por el SIPRI como transeuropeas y no se cuentan en ningún país.','SIPRI, Arms Industry Database (Top 100, 2002 à 2025), dollars courants. Airbus, MBDA et KNDS sont classées par le SIPRI comme transeuropéennes et ne sont comptées dans aucun pays.','SIPRI Arms Industry Database (Top 100, 2002 bis 2025), laufende Dollar. Airbus, MBDA und KNDS führt SIPRI als transeuropäisch; sie zählen zu keinem Land.','SIPRI, Arms Industry Database (Top 100, 2002-2025), dollari correnti. Airbus, MBDA e KNDS sono classificate dal SIPRI come transeuropee e non sono contate in nessun paese.'],
+   irev:['Receita com armas','Arms revenue','Ingresos por armas','Chiffre d’affaires armement','Rüstungsumsatz','Ricavi da armi'],
+   ishr:['do Top 100','of the Top 100','del Top 100','du Top 100','der Top 100','della Top 100'],
+   inum:['Empresas entre as 100 maiores','Companies in the Top 100','Empresas entre las 100 mayores','Entreprises dans le Top 100','Unternehmen in den Top 100','Aziende tra le prime 100'],
+   inone:['Nenhuma empresa entre as 100 maiores do mundo em','No company among the world’s 100 largest in','Ninguna empresa entre las 100 mayores del mundo en','Aucune entreprise parmi les 100 premières mondiales en','Kein Unternehmen unter den 100 größten der Welt im Jahr','Nessuna azienda tra le prime 100 al mondo nel'],
+   ich:['Receita por ano','Revenue by year','Ingresos por año','Chiffre d’affaires par an','Umsatz pro Jahr','Ricavi per anno'],
+   icn:['A lista só inclui empresas chinesas a partir de 2015.','The list only includes Chinese companies from 2015.','La lista solo incluye empresas chinas desde 2015.','La liste n’inclut les entreprises chinoises qu’à partir de 2015.','Chinesische Unternehmen sind erst ab 2015 in der Liste.','L’elenco include le aziende cinesi solo dal 2015.'],
+   iind:['receita das fabricantes do país, não exportação','revenue of the country’s makers, not exports','ingresos de los fabricantes del país, no exportación','chiffre d’affaires des fabricants du pays, pas l’exportation','Umsatz der Hersteller des Landes, nicht Export','ricavi dei produttori del paese, non export'],
    sold:['vendeu','sold','vendió','a vendu','verkauft','venduto'],
    bought:['comprou','bought','compró','a acheté','gekauft','comprato'],
    wsh:['do total mundial','of the world total','del total mundial','du total mondial','des Weltgesamtwerts','del totale mondiale'],
@@ -129,6 +141,8 @@
     if(q && q[2]>=2019) return `<span>${T('fv')} (${q[2]})<small>${T(q[0]==='x'? 'fx' : q[0]==='l'? 'fl' : 'fa')}</small></span><b>${usd(q[1])}</b>`;
     if(xs<10) return '';   // quem quase não exporta armas não precisa da linha
     return `<span>${T('fv')}</span><b class="fno">${q? T('fsince')+' '+q[2] : T('fno')}</b>`; };
+  const usdB=v=>`US$ ${nf(v, v<100? 1 : 0)} ${T('fbn')}`, AI=()=>window.ARMI||null, ai=(iso,y)=>{ const d=AI(); if(!d) return null; const a=d.c[iso]; if(!a) return null; const v=a[Math.round(y)-d.y0]; return v==null? null : v/1000; };
+  const indRow=iso=>{ const d=AI(), v=d&&ai(iso,d.yN); return v==null? '' : `<span>${T('il')} (${d.yN})<small>${T('iind')}</small></span><b>${usdB(v)}</b>`; };
   if(!MODE('armas')){
     const fm=v=>nf(v, v<10? 1 : 0)+' TIV';
     const mm={k:'armas',label:T('al'),unit:T('au'),src:T('as'),desc:T('ad'),type:'num',log:true,dom:[1,13000],stops:['#232a3a','#4a3f6b','#8a4f7d','#c9605f','#e9a25a','#f6e8b0'],fmt:fm,tick:v=>nf(v)};
@@ -138,11 +152,20 @@
     NUM_MODES.push('armas'); HKEY.armas='armas';
     HSER.armas=(rid,y)=>{ const q=R[rid]; if(!q||!AR()) return null; const v=a5(q.iso, y==null? st.year : y, st.armS); return v==null? null : (v>0? Math.max(0.01,v) : 0); };
     TLR.armas=[1964,2025,2025]; DCM.armas=['obs','1960–2025'];
-    NEED.armas=['armas','armasb'];
+    NEED.armas=['armas','armasb','armind'];
     window.EVX=Object.assign(window.EVX||{},{armas:(id,e)=>{ const v=a5(e.iso,2025,st.armS); return v==null? null : {v,y:2025}; }});
     GD[1].splice(GD[1].includes('militar')? 1 : 0, 0, 'armas');
   }
-  const a0=applyChunk; applyChunk=function(n,d){ if(n==='refug'){ window.REFD=d; if(st.mode==='refug') redo(); else SIMV++; return; } if(n==='armasb'){ window.ARMB=d; if(st.mode==='armas') redo(); else SIMV++; return; } if(n==='armas'){ window.ARMD=d; if(st.mode==='armas') redo(); else SIMV++; return; } return a0.apply(this,arguments); };
+  if(!MODE('armind')){
+    const mi={k:'armind',label:T('il'),title:T('iti'),unit:T('iu'),src:T('isr'),desc:T('idd'),type:'num',log:true,dom:[1,360],stops:['#232a3a','#3d4a73','#5b6fa8','#7fa3c7','#b9d6c9','#f6e8b0'],fmt:usdB,tick:v=>nf(v)};
+    MODES.push(mi); IC.armind='<path d="M3 20h18"/><path d="M5 20V10l5 3V10l5 3V6h4v14"/>';
+    NUM_MODES.push('armind'); HKEY.armind='armind'; NEED.armind=['armind'];
+    HSER.armind=(rid,y)=>{ const q=R[rid]; if(!q||!AI()) return null; return ai(q.iso, y==null? st.year : y); };
+    TLR.armind=[2002,2025,2025]; DCM.armind=['obs','2002–2025'];
+    window.EVX=Object.assign(window.EVX||{},{armind:(id,e)=>{ const d=AI(), v=d&&ai(e.iso,d.yN); return v==null? null : {v,y:d.yN}; }});
+    const i=GD[1].indexOf('armas'); GD[1].splice(i>=0? i+1 : GD[1].length, 0, 'armind');
+  }
+  const a0=applyChunk; applyChunk=function(n,d){ if(n==='armind'){ window.ARMI=d; if(st.mode==='armind' || st.mode==='armas') redo(); else SIMV++; return; } if(n==='refug'){ window.REFD=d; if(st.mode==='refug') redo(); else SIMV++; return; } if(n==='armasb'){ window.ARMB=d; if(st.mode==='armas') redo(); else SIMV++; return; } if(n==='armas'){ window.ARMD=d; if(st.mode==='armas') redo(); else SIMV++; return; } return a0.apply(this,arguments); };
 
   { const m0=setMode; setMode=function(k){ const was=st.mode, r=m0.apply(this,arguments); try{ if(k==='refug' && was!=='refug' && st.year===2025) setYear(2026); }catch(e){} return r; }; }
   // seletores na legenda
@@ -159,8 +182,15 @@
     const pl2=(a,c)=> a.length? `<polyline points="${a.map((v,i)=>X(i).toFixed(1)+','+Y(v||0).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>` : '';
     s+=pl2(A,cA)+pl2(B,cB); if(now!=null && now>=y0 && now<=y0+n-1) s+=`<line x1="${X(now-y0)}" x2="${X(now-y0)}" y1="${pt}" y2="${H-pb}" stroke="rgba(246,217,143,.45)" stroke-dasharray="2 3"/>`; return s+'</svg>'; };
   const p0=panel; panel=function(){ const r=p0.apply(this,arguments); try{
-      const k=st.mode; if(k!=='refug' && k!=='armas' && k!=='migr') return r; const el=document.getElementById('region'), q=st.sel&&R[st.sel]; if(!el||!q||st.tp||st.city||el.querySelector('.fxc')) return r;
+      const k=st.mode; if(k!=='refug' && k!=='armas' && k!=='migr' && k!=='armind') return r; const el=document.getElementById('region'), q=st.sel&&R[st.sel]; if(!el||!q||st.tp||st.city||el.querySelector('.fxc')) return r;
       const iso=q.iso, b=document.createElement('div'); b.className='evc fxc';
+      if(k==='armind'){ const d=AI(); if(!d) return r; const y=Math.max(d.y0,Math.min(d.yN,Math.round(st.year))), i=y-d.y0, a=d.c[iso], v=a&&a[i]!=null? a[i]/1000 : null, w=d.w[i]/1000, n=(d.n[iso]||[])[i]||0;
+        const ser=a? a.map(x=>x==null? 0 : x/1000) : null, cn= iso==='CHN'? ` ${T('icn')}` : '';
+        if(v==null){ b.innerHTML=`<h4>${T('il')} · ${y}</h4><p>${iso==='CHN' && y<2015? T('icn') : T('inone')+' '+y+'.'}</p>`+(ser? `<details class="fxd" open><summary>${T('ich')} · ${d.y0}–${d.yN}</summary>${line2(ser,ser.map(()=>0),d.y0,'#7fa3c7','rgba(0,0,0,0)',st.year)}</details>` : '')+`<p class="evs">${T('isr')}</p>`; place(el,b); return r; }
+        const list= y===d.yN && d.e[iso]? `<div class="fxo"><h5>${T('inum')} · ${y}</h5>${d.e[iso].map(x=>`<div class="fxor"><span>${x[0]}</span><b>${usdB(x[1]/1000)}</b></div>`).join('')}</div>` : '';
+        b.innerHTML=`<h4>${T('il')} · ${y}</h4><div class="fxk"><span>${T('irev')}</span><b>${usdB(v)} · ${nf(100*v/w, 100*v/w<10? 1 : 0)}% ${T('ishr')}</b><span>${T('inum')}</span><b>${n}</b></div>`+list
+          +`<details class="fxd" open><summary>${T('ich')} · ${d.y0}–${d.yN}</summary>${line2(ser,ser.map(()=>0),d.y0,'#7fa3c7','rgba(0,0,0,0)',st.year)}</details><p class="evs">${T('isr')}${cn}</p>`;
+        place(el,b); return r; }
       if(k==='refug'){ const d=RF(); if(!d) return r; const c=d.c[iso], lab=`${T('mid')}${/[a-zà-ú]$/.test(T('mid'))? ' ' : ''}${d.y}`;
         if(!c){ b.innerHTML=`<h4>${T('rl')} · ${lab}</h4><p>${T('none')}</p><p class="evs">${T('rsrc')}</p>`; place(el,b); return r; }
         const row=(l,v)=> v? `<span>${l}</span><b>${nf(v,0)}</b>` : '';
@@ -178,7 +208,7 @@
         place(el,b); bindS(b); return r; }
       if(k==='armas'){ const d=AR(), c=d&&d.c[iso]; if(!d) return r; const y=Math.max(1964,Math.min(d.yN,st.year)), q0=abil(iso,y), x=a5(iso,y,'x')||(q0? q0.ot : 0)||0, m=a5(iso,y,'m')||(q0? q0.it : 0)||0, w=d.c.WLD, wx=w&&w.x? a5('WLD',y,'x') : null;
         const A=(c&&c.x)||[], B=(c&&c.m)||[], n=d.yN-d.y0+1, z=a=>Array.from({length:n},(_,i)=>a[i]||0), sh=v=> wx? ` · ${nf(v/wx*100, v/wx<0.1? 1 : 0)}% ${T('wsh')}` : '';
-        const dot=c=>`<i class="fxi" style="background:${c}"></i>`, tv=v=>`${nf(v, v<10? 1 : 0)} TIV${v? sh(v) : ''}`, fr=finRow(iso);
+        const dot=c=>`<i class="fxi" style="background:${c}"></i>`, tv=v=>`${nf(v, v<10? 1 : 0)} TIV${v? sh(v) : ''}`, fr=finRow(iso)+indRow(iso);
         b.innerHTML=`<h4>${T('al')} · ${T('avg')} ${y-4}–${y}</h4><div class="fxk"><span>${dot('#e9813a')}${T('sold')}</span><b>${tv(x)}</b><span>${dot('#5fd0c5')}${T('bought')}</span><b>${tv(m)}</b>${fr}</div>`
           +(()=>{ const q=abil(iso,y); if(!q || !(q.it||q.ot)) return ''; const f=v=>nf(v, v<10? 1 : 0); return sankey({l:q.inn,lt:Math.max(q.it,m),r:q.out,rt:Math.max(q.ot,x),hl:T('afrom'),hr:T('ato'),f}); })()
           +`<details class="fxd"${window.ARMB? '' : ((x||m)?' open':'')}><summary>${T('ah')} · ${d.y0}–${d.yN}</summary>${line2(z(A),z(B),d.y0,'#e9813a','#5fd0c5',st.year)}</details><p class="evs">${T('as')} ${window.ARMB? T('abs') : ''}${fr? ' '+T('fsrc') : ''}</p>`;
