@@ -1,0 +1,28 @@
+name: Remessas, estudantes e ajuda (Banco Mundial, UNESCO, OCDE)
+on:
+  schedule:
+    - cron: '37 15 22 * *'
+  workflow_dispatch:
+  push:
+    paths: ['tools/fluxos.py']
+permissions:
+  contents: write
+concurrency: fluxos
+jobs:
+  fluxos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Baixa e calcula
+        run: python3 -u tools/fluxos.py
+      - name: Commit se mudou
+        run: |
+          git config user.name "atlas-bot"; git config user.email "actions@users.noreply.github.com"
+          git add d/remes.js d/estud.js d/oda.js
+          if git diff --cached --quiet; then echo "sem mudança"; exit 0; fi
+          git commit -m "Remessas, estudantes e ajuda: dados atualizados"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 10; done
