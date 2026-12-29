@@ -1,0 +1,29 @@
+name: Frete e seguro por par (OCDE ITIC)
+on:
+  schedule:
+    - cron: '23 14 12 4 *'   # 12 de abril: a OCDE atualiza o ITIC uma vez por ano
+  workflow_dispatch:
+  push:
+    paths: ['tools/frete.py']
+permissions:
+  contents: write
+concurrency:
+  group: frete
+  cancel-in-progress: false
+jobs:
+  frete:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python3 tools/frete.py
+      - name: Commit
+        run: |
+          git add d/fr.js d/fr_*.js
+          if git diff --cached --quiet; then echo "sem mudança"; exit 0; fi
+          git config user.name "atlas-bot"
+          git config user.email "atlas-bot@users.noreply.github.com"
+          git commit -m "Frete e seguro (OCDE ITIC): atualização anual"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 15; done

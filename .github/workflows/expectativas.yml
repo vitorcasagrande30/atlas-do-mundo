@@ -18,6 +18,11 @@ jobs:
           BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
           CBRT_KEY: ${{ secrets.CBRT_KEY }}
         run: python3 tools/atualiza_expectativas.py
+      - name: Busca Argentina, Chile, Índia e África do Sul (B8)
+        run: |
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+          pip install -q openpyxl
+          python3 tools/expectativas_paises.py || true
       - name: Novo build e commit
         run: |
           if git diff --quiet -- d/exp.js; then echo "sem mudança"; exit 0; fi
