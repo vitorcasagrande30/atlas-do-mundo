@@ -26,6 +26,7 @@
   const need=(n,cb)=>{ if(asked[n]) return; asked[n]=1; loadChunk(n).then(()=>{ try{ cb&&cb(); }catch(e){} }).catch(()=>{ asked[n]=0; }); };
   const money=v=>{ if(v==null) return '—'; const a=Math.abs(v), s=v<0?'−':''; return a>=1000? `${s}US$ ${nf(a/1000, a>=100000? 0 : a>=10000? 1 : 2)} ${T('bi')}` : `${s}US$ ${nf(a, a>=100? 0 : 1)} ${T('mi')}`; };
   const pname=c=>(HS&&HS[c]) || `${FN(famOf(c))} · SH ${c}`;
+  window.ATLAS_TR={TRD,CH,need,money,FN,FC,famOf,NM};   // para o Sankey de comércio (skc.js)
   const pair=(a,b)=>{ const da=TRD[a], db=TRD[b], Y=st.relY&&st.relY!==2024? String(st.relY) : null; let r=da&&da.p.find(x=>x[0]===b);
     if(r){ const yy=Y&&r[5]&&r[5][Y]; return {x:yy? yy[0] : r[1],m:yy? yy[1] : r[2],hx:r[3],hm:r[4],wx:Y? null : da.x}; }
     r=db&&db.p.find(x=>x[0]===a); if(r){ const yy=Y&&r[5]&&r[5][Y]; return {x:yy? yy[1] : r[2],m:yy? yy[0] : r[1],hx:r[4],hm:r[3],wx:Y||!da? null : da.x}; } return null; };
