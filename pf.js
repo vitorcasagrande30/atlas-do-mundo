@@ -17,7 +17,7 @@
    all:['Mostrar tudo','Show all','Mostrar todo','Tout afficher','Alles zeigen','Mostra tutto']
   }, T=k=>D[k][LI];
   const TITLE=new Set(['religp','vacina','armas','refug','ev','marcas','fluxo','barr']);   // mapas cujo título diz de que é o número
-  const LIGHT=new Set(['hist','passado','passado2','tax','rico','trx','aguaq','refug','armas','migd','ev','marcas','cor']);   // dados leves: podem ser buscados só para preencher a lista
+  const LIGHT=new Set(['hist','passado','passado2','tax','rico','trx','aguaq','refug','armas','migd','remes','estud','oda','ev','marcas','cor']);   // dados leves: podem ser buscados só para preencher a lista
   const EXPM=new Set(['pib','pibtot','cresc','infl','juros','divida']);
   const SKIP=new Set(['dutos','paises','rel','pxexp','pximp','pxprod','rios','aqb','represas','visto','eg']);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

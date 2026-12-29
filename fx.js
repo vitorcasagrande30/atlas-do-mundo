@@ -80,7 +80,7 @@
 
   // ---------- Sankey: entradas ← país → saídas. L e Rr: [[chave, valor]]; totais incluem o que não está na lista
   function sankey(o){ const W=320, colL='#5fd0c5', colR='#e9813a', pad=3, top=14;
-    const side=(a,tot)=>{ const s=a.slice(0,o.n||7).map(x=>[x[0],x[1]]), rest=tot-s.reduce((q,x)=>q+x[1],0); if(rest>tot*0.004 && rest>0) s.push(['_',rest]); return s; };
+    const side=(a,tot)=>{ const s=a.slice(0,o.n||7).map(x=>[x[0],x[1]]), rest=tot-s.reduce((q,x)=>q+x[1],0); if(rest>tot*0.004 && rest>0) s.push([a.length? '_' : '_u',rest]); return s; };
     const L=o.lt>0? side(o.l||[],o.lt) : [], Rr=o.rt>0? side(o.r||[],o.rt) : [];
     const SL=19, sc=150/Math.max(o.lt||0,o.rt||0,1), slots=a=>a.reduce((q,x)=>q+Math.max(SL,x[1]*sc+pad),0);
     const body=Math.max(slots(L),slots(Rr),60), H=top+body+6;
@@ -90,7 +90,7 @@
     const RL=o.lt>0? restOf(o.l||[],o.lt) : {more:[],und:0}, RR=o.rt>0? restOf(o.r||[],o.rt) : {more:[],und:0}, moreL=RL.more.length>0, moreR=RR.more.length>0;
     const olist=(q,side,h,col)=> q.more.length? `<div class="fxo" data-side="${side}" hidden><h5><i class="fxi" style="background:${col}"></i>${h} · ${T('oth')}</h5>${q.more.map(x=>`<button class="fxor${DATA.names[x[0]]&&CREG[x[0]]?' go':''}" data-iso="${x[0]}"><span>${nm(x[0])}</span><b>${f(x[1])}</b></button>`).join('')}${q.und? `<div class="fxor"><span>${T('und')}</span><b>${f(q.und)}</b></div>` : ''}</div>` : '';
     const hL=(o.lt||0)*sc, hR=(o.rt||0)*sc, cyL=top+(body-hL)/2, cyR=top+(body-hR)/2;
-    const lab=k=> k==='_'? T('oth') : nm(k), cut=s=> s.length>19? s.slice(0,18)+'…' : s;
+    const lab=k=> k==='_'? T('oth') : k==='_u'? T('und') : nm(k), cut=s=> s.length>19? s.slice(0,18)+'…' : s;
     const rib=(x0,y0,h0,x1,y1,h1,c)=>{ const m=(x0+x1)/2; return `<path d="M${x0},${y0.toFixed(1)}C${m},${y0.toFixed(1)} ${m},${y1.toFixed(1)} ${x1},${y1.toFixed(1)}L${x1},${(y1+h1).toFixed(1)}C${m},${(y1+h1).toFixed(1)} ${m},${(y0+h0).toFixed(1)} ${x0},${(y0+h0).toFixed(1)}Z" fill="${c}" fill-opacity=".32"/>`; };
     let g=`<svg viewBox="0 0 ${W} ${H}" class="fxs">`;
     g+=`<text x="${xl+bw}" y="9" text-anchor="end" class="fh">${o.hl||''}</text><text x="${xr}" y="9" class="fh">${o.hr||''}</text>`;
@@ -182,6 +182,7 @@
     const ys=[y0, y0+Math.round((n-1)/2), y0+n-1]; ys.forEach((y,i)=>{ s+=`<text x="${X(y-y0)}" y="${H-3}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${y}</text>`; });
     const pl2=(a,c)=> a.length? `<polyline points="${a.map((v,i)=>X(i).toFixed(1)+','+Y(v||0).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>` : '';
     s+=pl2(A,cA)+pl2(B,cB); if(now!=null && now>=y0 && now<=y0+n-1) s+=`<line x1="${X(now-y0)}" x2="${X(now-y0)}" y1="${pt}" y2="${H-pb}" stroke="rgba(246,217,143,.45)" stroke-dasharray="2 3"/>`; return s+'</svg>'; };
+  window.ATLAS_FXU={sankey,bindS,place,redo,big};
   const p0=panel; panel=function(){ const r=p0.apply(this,arguments); try{
       const k=st.mode; if(k!=='refug' && k!=='armas' && k!=='migr' && k!=='armind') return r; const el=document.getElementById('region'), q=st.sel&&R[st.sel]; if(!el||!q||st.tp||st.city||el.querySelector('.fxc')) return r;
       const iso=q.iso, b=document.createElement('div'); b.className='evc fxc';
