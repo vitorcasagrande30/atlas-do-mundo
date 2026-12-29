@@ -472,7 +472,6 @@ PACOTES = {
     'recarga_t': lambda: pack(memo('chg', recarga)[0], 0),                      # total de pontos públicos
     'recarga_r': lambda: pack(memo('chg', recarga)[1], 0),                      # só rápidos e ultrarrápidos
     'recarga_ev': lambda: pack(recarga_ev(), 1),                                # veículos elétricos leves por ponto público (número da IEA)
-    'usoia': lambda: dict(pack(memo('msia', ms_ia)[0], 1), x={'per': memo('msia', ms_ia)[1]}),   # uso de IA generativa, % de 15 a 64 anos (Microsoft); x.per = período de cada ano
     'pagi': lambda: dict(pack(memo('pagi', pag_inst)[0], 0), x={'s': memo('pagi', pag_inst)[1]}),   # pagamento instantâneo: ano do primeiro sistema; x.s = sistemas de cada país
     'lanc': lambda: pack(lancamentos(), 0),
     'sat': lambda: pack(satelites(False), 0),

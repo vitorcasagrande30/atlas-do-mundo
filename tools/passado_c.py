@@ -5,6 +5,7 @@ Um pacote por mapa; se uma fonte falhar, o arquivo antigo fica como está.
   gsoc     d/pc_gsoc.js     Gasto social público: saúde (OMS via Banco Mundial), educação (UNESCO via Banco Mundial), proteção social (OCDE SOCX; FMI COFOG 10)
   conc     d/pc_conc.js     Concentração das exportações: Banco Mundial, WITS TradeStats, parcela dos 16 grupos de produtos em cada ano
   imposto  d/pc_imposto.js  Imposto sobre o lucro das empresas: Tax Foundation, Corporate Tax Rates around the World (a mesma fonte da foto), 1980 em diante
+  comex    d/pc_comex.js    Parceiro líder e principal produto: CEPII BACI HS92 (2,4 GB; roda uma vez por ano, quando sai a versão de janeiro)
 Rodar: python3 tools/passado_c.py [pacote ...]"""
 import csv, io, json, os, re, sys, time, traceback, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -131,6 +132,22 @@ def rawh(u, accept, tries=6):
         try: return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': NAV, 'Accept': accept}), timeout=300).read()
         except Exception as e: print('  tentativa', t, u[:80], e, flush=True); time.sleep(min(90, 15 * (t + 1)))
     raise RuntimeError('sem resposta: ' + u)
+def limpa(H, E, P):
+    """Mesma regra para todos os países e anos (29/12/2026), para tirar o que não é medição: (1) zero ou quase zero (≤ 0,05% do PIB: país que não
+    informou, não país que não gasta); (2) saúde ou educação acima de 25% do PIB (nenhum governo chega perto; ex.: Zimbábue, educação 60,4% em 2020);
+    (3) queda isolada: valor menor que 1/2,5 dos dois vizinhos medidos (até 3 anos antes e depois), que volta no ano seguinte (ex.: Micronésia 0,01% em 2014).
+    Subidas fortes ficam (gasto de pandemia é real: Singapura 2020)."""
+    n = 0
+    for nome, D, teto in (('saúde', H, 25), ('educação', E, 25), ('proteção', P, 999)):
+        for c, d in D.items():
+            fora = set()
+            for y, v in d.items():
+                if v <= 0.05 or v > teto: fora.add(y); continue
+                ant = [d[q] for q in range(y - 1, y - 4, -1) if q in d and d[q] > 0.05][:1]
+                dep = [d[q] for q in range(y + 1, y + 4) if q in d and d[q] > 0.05][:1]
+                if ant and dep and v < ant[0] / 2.5 and v < dep[0] / 2.5: fora.add(y)
+            for y in fora: print('  limpeza', nome, c, y, d[y]); del d[y]; n += 1
+    print('  valores tirados:', n)
 def gsoc():
     """Três pilares, as mesmas fontes da foto de hoje (d/tax.js):
     saúde: OMS/GHED, gasto do governo, via Banco Mundial (SH.XPD.GHED.GD.ZS); educação: UNESCO via Banco Mundial (SE.XPD.TOTL.GD.ZS);
@@ -161,6 +178,7 @@ def gsoc():
     if len(P) < 100 or len(H) < 150 or len(E) < 150: raise RuntimeError('gasto social: poucos países')
     y0 = 1980; yN = max(max(d) for d in list(P.values()) + list(H.values()) + list(E.values()))
     arr = lambda d: [round(d[y], 2) if d and y in d else None for y in range(y0, yN + 1)]
+    limpa(H, E, P)
     out = {}
     for c in sorted(set(H) | set(E) | set(P)):
         o = {}
@@ -249,7 +267,63 @@ def imposto():
     print('  países', len(out), 'anos', y0, yN, {y: n.get(y) for y in (1980, 1990, 2000, 2010, 2020, yN)})
     for k in ('BRA', 'USA', 'DEU', 'IRL'): print('  ', k, out[k][0], out[k][20], out[k][-3:])
 
-PACOTES = {'classes': classes, 'depen': depen, 'gsoc': gsoc, 'conc': conc, 'imposto': imposto}
+# ---------------------------------------------------------------- parceiro líder e principal produto (CEPII BACI, HS92, 1995 em diante)
+BACI_URL = 'https://www.cepii.fr/DATA_DOWNLOAD/baci/data/BACI_HS92_V%s.zip'
+EU27 = set('AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE'.split())
+def comex():
+    """Exportações de bens de cada país, ano a ano, na base BACI do CEPII (a mesma do mapa de produto de hoje), classificação HS92 para a série ficar
+    comparável desde 1995. Parceiro líder: a mesma regra da foto — fatia das exportações que vai para a China, para os EUA e para a União Europeia
+    (os 27 de hoje, em todos os anos, para o critério não mudar); a maior delas, se passar de 20%; senão "diversificado".
+    Principal produto: o código de 4 dígitos que mais rende no ano. BACI_ZIP=caminho usa um arquivo já baixado; BACI_V=AAAAMM escolhe a versão."""
+    import pandas as pd, zipfile, tempfile
+    ver = os.environ.get('BACI_V'); zp = os.environ.get('BACI_ZIP')
+    if not ver:   # a versão mais nova que existir: janeiro deste ano ou do anterior
+        for v in ('%d01' % NOW, '%d01' % (NOW - 1)):
+            try: urllib.request.urlopen(urllib.request.Request(BACI_URL % v, headers=UA, method='HEAD'), timeout=60); ver = v; break
+            except Exception: pass
+        ver = ver or '202601'
+    if not zp:
+        zp = os.path.join(tempfile.gettempdir(), 'baci_hs92_%s.zip' % ver)
+        if not os.path.exists(zp) or os.path.getsize(zp) < 1e9:
+            print('  baixando BACI', ver, flush=True)
+            with urllib.request.urlopen(urllib.request.Request(BACI_URL % ver, headers=UA), timeout=600) as r, open(zp, 'wb') as f:
+                while True:
+                    b = r.read(1 << 22)
+                    if not b: break
+                    f.write(b)
+    z = zipfile.ZipFile(zp)
+    cc = pd.read_csv(z.open([n for n in z.namelist() if n.startswith('country_codes')][0]), dtype=str)
+    iso = {int(a): {'S19': 'TWN'}.get(b, MAP.get(b, b)) for a, b in zip(cc.country_code, cc.country_iso3)}
+    anos = sorted(int(re.search(r'_Y(\d{4})_', n).group(1)) for n in z.namelist() if re.search(r'_Y\d{4}_', n))
+    out = {}
+    for y in anos:
+        n = [x for x in z.namelist() if '_Y%d_' % y in x][0]
+        d = pd.read_csv(z.open(n), usecols=['i', 'j', 'k', 'v'], dtype={'i': 'int32', 'j': 'int32', 'k': 'int32', 'v': 'float64'})
+        d['i'] = d['i'].map(iso); d['j'] = d['j'].map(iso); d['h'] = (d['k'] // 100).astype('int32')
+        d = d[d.i != d.j]
+        tot = d.groupby('i').v.sum()
+        grp = d.j.map(lambda c: 'c' if c == 'CHN' else 'u' if c == 'USA' else 'e' if c in EU27 else None)
+        sh = d.assign(g=grp).dropna(subset=['g']).groupby(['i', 'g']).v.sum().unstack(fill_value=0).reindex(columns=['c', 'u', 'e'], fill_value=0)
+        tp = d.groupby(['i', 'j']).v.sum().reset_index().sort_values('v').groupby('i').tail(1).set_index('i')
+        hs = d.groupby(['i', 'h']).v.sum().reset_index().sort_values('v').groupby('i').tail(1).set_index('i')
+        for c, t in tot.items():
+            if not isinstance(c, str) or t < 1000: continue      # menos de US$ 1 milhão exportado no ano: fica de fora
+            r = sh.loc[c] if c in sh.index else pd.Series({'c': 0, 'u': 0, 'e': 0})
+            g = r.idxmax(); f = r[g] / t
+            o = out.setdefault(c, {})
+            o[y] = ('o' if f < 0.2 else g, round(f * 100), tp.loc[c, 'j'] if c in tp.index else '', round(tp.loc[c, 'v'] / t * 100) if c in tp.index else None,
+                    int(hs.loc[c, 'h']) if c in hs.index else None, round(hs.loc[c, 'v'] / t * 100) if c in hs.index else None)
+        print('  ano', y, len(tot), flush=True)
+    y0, yN = anos[0], anos[-1]; pk = {}
+    for c, a in sorted(out.items()):
+        ys = range(min(a), max(a) + 1); g = lambda i: [a[y][i] if y in a else None for y in ys]
+        # p: categoria do parceiro (c China, u EUA, e UE, o diversificado, - sem dado); f: fatia do maior dos três; t/ts: maior parceiro e fatia; h/hs: produto e fatia
+        pk[c] = {'a': min(a), 'p': ''.join(a[y][0] if y in a else '-' for y in ys), 'f': g(1), 't': g(2), 'ts': g(3), 'h': g(4), 'hs': g(5)}
+    if len(pk) < 150: raise RuntimeError('BACI: poucos países')
+    grava('pc_comex', {'y0': y0, 'yN': yN, 'v': ver, 'c': pk})
+    for k in ('BRA', 'USA', 'MEX', 'DEU', 'AUS'): print('  ', k, pk[k]['p'][:6], pk[k]['p'][-6:], pk[k]['h'][:2], pk[k]['h'][-2:])
+
+PACOTES = {'classes': classes, 'depen': depen, 'gsoc': gsoc, 'conc': conc, 'imposto': imposto, 'comex': comex}
 if __name__ == '__main__':
     falhas = 0
     for nome in (sys.argv[1:] or list(PACOTES)):
