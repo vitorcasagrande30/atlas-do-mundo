@@ -22,7 +22,7 @@ Decisões:
   - Setores de uso final: indústria; transportes; residências; comércio e serviços públicos; agricultura + "outros não especificados";
     uso não energético (matéria-prima). Bunkers internacionais (navios e aviões em rota internacional) ficam fora, como no balanço.
   - A ONU marca parte das células como estimativa dela (ESTIMATE=Y), quando o país não informa. Cada país-ano guarda a parcela estimada
-    (em energia, sobre as células usadas); acima de MAX_EST o país-ano fica fora (0). O site escreve a parcela quando ela existe.
+    (em energia, sobre as células usadas) e o site escreve a parcela. Desde 29/12/2026 não há corte (MAX_EST = 1): todo país-ano entra.
   - Diferenças estatísticas e transferências entre produtos não entram: o que entra e o que sai de cada nó pode não fechar exatamente.
 Precisa de: pip install pycountry.   Se a fonte falhar, nada é gravado e os arquivos antigos ficam."""
 import csv, gzip, io, json, os, sys, time, urllib.request
@@ -33,7 +33,7 @@ MAP = {'XKX': 'KOS', 'PSE': 'PSX', 'SSD': 'SDS', 'ESH': 'SAH'}
 AREA = {'251': 'FRA', '382': 'ITA', '579': 'NOR', '757': 'CHE', '412': 'KOS'}
 s = open(os.path.join(R, 'data.js'), encoding='utf-8').read(); i = s.index('"names":{'); NAMES = json.loads(s[i + 8:s.index('}', i) + 1])
 Y0 = 1990
-MAX_EST = 0.25          # parcela máxima do balanço que pode ser estimativa da ONU
+MAX_EST = 1.0           # sem corte (decisão do Vítor, 29/12/2026): oficial onde o país informa, estimativa da ONU onde não informa; o site escreve a parcela
 POR_PEDACO = 16         # países por arquivo d/enb_N.js
 BASE = 'https://data.un.org/ws/rest/data/UNSD,'
 COMB = (('B02_PO', 'B03_OP'), ('B04_NG',), ('B00_CL', 'B01_CP'), ('B05_BW',))      # petróleo, gás, carvão, biomassa e resíduos
