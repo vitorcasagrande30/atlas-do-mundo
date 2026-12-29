@@ -1,0 +1,523 @@
+{
+ "criterio": "Sistema de varejo aberto ao público, entre contas de instituições diferentes, disponível 24 horas por dia, todos os dias, com crédito ao recebedor em segundos. O ano é aquele em que o sistema passou a cumprir tudo isso: fase só de pagamentos do governo ou de empresas não conta, e sistema antigo que só depois ficou 24 horas conta pelo ano da mudança. Só entra o que está confirmado em fonte oficial (banco central, operador, BIS/CPMI, relatório com o Banco Mundial); fonte e fonte2 guardam os endereços e nota, o que a fonte diz. Na dúvida, fica fora. Serviços que só dão outra cara a um sistema já listado (PayNow, Osko, CoDi, DiMo) não entram. Países cuja moeda é o euro: além do que estiver aqui, o gerador acrescenta o SCT Inst pelo registro de participantes do European Payments Council.",
+ "fora_por_duvida": [
+  "Catar, Fawran (QCB, março de 2024): não achei confirmação oficial de que funciona 24 horas.",
+  "Camboja, Bakong (NBC): os relatórios do banco central não abriram; ano de lançamento e horário sem confirmação.",
+  "Vietnã, NAPAS 247: o operador confirma tempo real e 24/7, mas não o ano de início.",
+  "Chile, TEF em linha (CCA): não achei fonte oficial com o ano; só uma apresentação de associação do setor.",
+  "Cazaquistão, sistema de pagamentos instantâneos (NBK): o comunicado de junho de 2022 fala em plataforma atualizada; o primeiro ano não ficou claro.",
+  "Islândia, MBK-Inst (2001): horário de funcionamento sem confirmação.",
+  "Azerbaijão, AÖS: a página do banco central recusou a leitura.",
+  "Canadá, RTR: aparece na tabela do CPMI com 2022, mas era plano e não entrou em operação.",
+  "África: os demais sistemas em operação listados no SIIPS 2026 (Marrocos, Ruanda, Zâmbia, Uganda, Maláui, Moçambique, Etiópia, Angola, CEMAC e outros) ficaram sem ano de lançamento confirmado.",
+  "Zona do euro: esquemas nacionais anteriores ao SCT Inst (Bizum, Jiffy, Siirto) não foram verificados; vale o SCT Inst.",
+  "Não pesquisados: Israel, Kuwait, Omã, Uruguai, República Dominicana, Nepal, Bangladesh, Taiwan, Geórgia, Armênia, Ucrânia, Belarus, Uzbequistão."
+ ],
+ "sistemas": [
+  {
+   "iso": "ARG",
+   "sistema": "Transferencias inmediatas",
+   "ano": 2011,
+   "operador": "Red Link, Prisma",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "AUS",
+   "sistema": "New Payments Platform (NPP)",
+   "ano": 2018,
+   "operador": "NPP Australia",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "BRA",
+   "sistema": "Pix",
+   "ano": 2020,
+   "operador": "Banco Central do Brasil",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "CHN",
+   "sistema": "IBPS (Internet Banking Payment System)",
+   "ano": 2010,
+   "operador": "China National Clearing Center (People’s Bank of China)",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "HKG",
+   "sistema": "Faster Payment System (FPS)",
+   "ano": 2018,
+   "operador": "Hong Kong Interbank Clearing (HKICL)",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "IND",
+   "sistema": "IMPS",
+   "ano": 2010,
+   "operador": "National Payments Corporation of India (NPCI)",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "IND",
+   "sistema": "UPI",
+   "ano": 2016,
+   "operador": "National Payments Corporation of India (NPCI)",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "IDN",
+   "sistema": "BI-FAST",
+   "ano": 2021,
+   "operador": "Bank Indonesia",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "JPN",
+   "sistema": "Zengin (More Time System)",
+   "ano": 2018,
+   "operador": "Zengin-Net",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf",
+   "nota": "O Zengin é de 1973; o ano é o da operação 24 horas (More Time System)."
+  },
+  {
+   "iso": "KOR",
+   "sistema": "Electronic Banking System (EBS)",
+   "ano": 2001,
+   "operador": "Korea Financial Telecommunications and Clearings Institute (KFTC)",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "MEX",
+   "sistema": "SPEI",
+   "ano": 2015,
+   "operador": "Banco de México",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf",
+   "nota": "O SPEI é de 2004; o CPMI conta 2015 como o ano em que passou a ser pagamento rápido."
+  },
+  {
+   "iso": "RUS",
+   "sistema": "Sistema Bystrykh Platezhey (SBP)",
+   "ano": 2019,
+   "operador": "Bank of Russia",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "SAU",
+   "sistema": "sarie",
+   "ano": 2021,
+   "operador": "Saudi Central Bank (SAMA)",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "SGP",
+   "sistema": "FAST",
+   "ano": 2014,
+   "operador": "Banking Computer Services (BCS)",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "ZAF",
+   "sistema": "Real-Time Clearing (RTC)",
+   "ano": 2006,
+   "operador": "BankservAfrica",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "SWE",
+   "sistema": "BiR (Betalningar i realtid)",
+   "ano": 2012,
+   "operador": "Bankgirot",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "SWE",
+   "sistema": "RIX-INST",
+   "ano": 2022,
+   "operador": "Sveriges Riksbank",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf",
+   "fonte2": "https://www.riksbank.se/en-gb/payments--cash/payments-in-sweden/payments-report-2022/safety-and-efficiency/are-payments-in-sweden-efficient/rix-inst-can-increase-the-efficiency-of-the-swedish-payment-system-/",
+   "nota": "Riksbank: lançado em maio de 2022, aberto 24 horas todos os dias."
+  },
+  {
+   "iso": "CHE",
+   "sistema": "Twint",
+   "ano": 2017,
+   "operador": "Twint AG",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "TUR",
+   "sistema": "FAST",
+   "ano": 2021,
+   "operador": "Central Bank of the Republic of Türkiye",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "GBR",
+   "sistema": "Faster Payments",
+   "ano": 2008,
+   "operador": "Pay.UK",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "USA",
+   "sistema": "RTP",
+   "ano": 2017,
+   "operador": "The Clearing House",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf"
+  },
+  {
+   "iso": "USA",
+   "sistema": "FedNow",
+   "ano": 2023,
+   "operador": "Federal Reserve Banks",
+   "fonte": "https://www.bis.org/cpmi/publ/d201.pdf",
+   "fonte2": "https://www.bis.org/publ/bppdf/bispap152.htm",
+   "nota": "Em 2021 era plano; BIS Papers 152 confirma o lançamento em julho de 2023."
+  },
+  {
+   "iso": "MYS",
+   "sistema": "DuitNow",
+   "ano": 2018,
+   "operador": "Payments Network Malaysia (PayNet)",
+   "fonte": "https://paynet.my/press-release/2018/DuitNow-A-New-Way-to-Pay-Pay-to-Mobile-Numbers-Instantly.pdf",
+   "nota": "Aberto ao público em dezembro de 2018; instantâneo, 24x7."
+  },
+  {
+   "iso": "PHL",
+   "sistema": "InstaPay",
+   "ano": 2018,
+   "operador": "BancNet",
+   "fonte": "https://www.bsp.gov.ph/Pages/PAYMENTS%20AND%20SETTLEMENTS/National%20Retail%20Payment%20System/Empowering-Every-Juan-and-Maria.aspx",
+   "fonte2": "https://www.bsp.gov.ph/PaymentAndSettlement/FAQ_Instapay.pdf",
+   "nota": "Lançado em 23 de abril de 2018; tempo real; 24/7 (BSP). BancNet é a câmara (clearing switch operator)."
+  },
+  {
+   "iso": "PAK",
+   "sistema": "Raast",
+   "ano": 2022,
+   "operador": "State Bank of Pakistan",
+   "fonte": "https://www.sbp.org.pk/press/2022/Pr-15-Feb-2022.pdf",
+   "fonte2": "https://archive.sbp.org.pk/dfs/Raast-P2P.html",
+   "nota": "A 1ª fase (jan. 2021) só fazia pagamentos em lote de organizações para pessoas; transferência entre pessoas desde 15 de fevereiro de 2022. Dia e noite; do SBP."
+  },
+  {
+   "iso": "NGA",
+   "sistema": "NIBSS Instant Payment (NIP)",
+   "ano": 2011,
+   "operador": "Nigeria Inter-Bank Settlement System (NIBSS)",
+   "fonte": "https://nibss-plc.com.ng/from-3-day-wait-to-per-second-transaction-how-bank-transfers-work/",
+   "fonte2": "https://nibss-plc.com.ng/nibss-instant-payments-nip-the-game-changer/",
+   "nota": "2011; tempo real entre bancos; 24/7/365."
+  },
+  {
+   "iso": "POL",
+   "sistema": "Express Elixir",
+   "ano": 2012,
+   "operador": "Krajowa Izba Rozliczeniowa (KIR)",
+   "fonte": "https://www.kir.pl/aktualnosci/express-elixir-ma-juz-10-lat-wartosc-przelewow-natychmiastowych-rozliczonych-w-systemie-kir-przekroczyla-330-mld-zl,277",
+   "fonte2": "https://www.kir.pl/en/our-products/banks/clearing/express-elixir",
+   "nota": "Junho de 2012; 24/7/365; segundos."
+  },
+  {
+   "iso": "HUN",
+   "sistema": "Azonnali Fizetési Rendszer (AFR)",
+   "ano": 2020,
+   "operador": "GIRO Zrt.",
+   "fonte": "https://www.mnb.hu/letoltes/payment-systems-report-2020.pdf",
+   "fonte2": "https://www.mnb.hu/en/payments/instantpayments",
+   "nota": "2 de março de 2020; segundos, 24 horas, 365 dias."
+  },
+  {
+   "iso": "CZE",
+   "sistema": "CERTIS (okamžité platby)",
+   "ano": 2018,
+   "operador": "Česká národní banka",
+   "fonte": "https://www.cnb.cz/en/payments/certis/instant-payments/",
+   "nota": "Fim de 2018; 24/7; poucos segundos; o CNB opera."
+  },
+  {
+   "iso": "ROU",
+   "sistema": "Plăți Instant",
+   "ano": 2019,
+   "operador": "TRANSFOND",
+   "fonte": "https://www.transfond.ro/pdf/Comunicat%20LANSARE%20serviciu%20PLATI%20INSTANT%2022%20aprilie%202019.pdf",
+   "nota": "22 de abril de 2019; 24/7/365; menos de 10 segundos."
+  },
+  {
+   "iso": "SRB",
+   "sistema": "IPS NBS",
+   "ano": 2018,
+   "operador": "Narodna banka Srbije",
+   "fonte": "https://www.nbs.rs/internet/english/15/mediji/vesti/20181022.html",
+   "nota": "22 de outubro de 2018; 24/7/365; poucos segundos."
+  },
+  {
+   "iso": "DNK",
+   "sistema": "Straksclearing",
+   "ano": 2014,
+   "operador": "Finans Danmark (Nets)",
+   "fonte": "https://www.nationalbanken.dk/media/5gqhv0w5/initial-experience-with-instant-payments-mon1-15-uk.pdf",
+   "nota": "21 de novembro de 2014; segundos, 24/7/365; da associação de bancos, operado pela Nets."
+  },
+  {
+   "iso": "DNK",
+   "sistema": "TIPS DKK",
+   "ano": 2025,
+   "operador": "Danmarks Nationalbank (Eurosystem)",
+   "fonte": "https://www.norges-bank.no/contentassets/d9d288daa8684f81809fd5da2604af3b/payments-in-the-nordics.pdf",
+   "nota": "Substituiu o Straksclearing; migração concluída na Páscoa de 2025."
+  },
+  {
+   "iso": "NOR",
+   "sistema": "Straksbetaling",
+   "ano": 2013,
+   "operador": "Bits",
+   "fonte": "https://www.norges-bank.no/en/news-events/publications/Financial-Infrastructure-Report/financial-infrastructure-2024/web-report-financial-infrastructure-2024/",
+   "fonte2": "https://www.norges-bank.no/contentassets/d9d288daa8684f81809fd5da2604af3b/payments-in-the-nordics.pdf",
+   "nota": "Primeira solução de pagamento em tempo real do setor bancário, 2013."
+  },
+  {
+   "iso": "NOR",
+   "sistema": "NICS Real",
+   "ano": 2020,
+   "operador": "Bits",
+   "fonte": "https://www.norges-bank.no/en/news-events/publications/Financial-Infrastructure-Report/financial-infrastructure-2024/web-report-financial-infrastructure-2024/",
+   "fonte2": "https://www.norges-bank.no/contentassets/d9d288daa8684f81809fd5da2604af3b/payments-in-the-nordics.pdf",
+   "nota": "Substituiu a Straksbetaling em 2020; segundos, 24/7/365."
+  },
+  {
+   "iso": "HRV",
+   "sistema": "NKSInst",
+   "ano": 2020,
+   "operador": "Financijska agencija (Fina)",
+   "fonte": "https://www.hnb.hr/en/-/announcement-on-the-beginning-of-operation-of-the-nksinst-payment-system",
+   "nota": "29 de outubro de 2020, em kunas; 24/7/365; até 10 segundos."
+  },
+  {
+   "iso": "BGR",
+   "sistema": "BISERA6 (Blink)",
+   "ano": 2021,
+   "operador": "BORICA",
+   "fonte": "https://www.borica.bg/latest/novini/instant-payments-in-bulgaria-3-years-after-the-first-transaction",
+   "fonte2": "https://www.borica.bg/latest/novini/borika-vavejda-nezabavnite-plashtaniya-v-balgariya",
+   "nota": "Em levas; primeira transferência de cliente em 22 de novembro de 2021; 24/7/365, 10 segundos."
+  },
+  {
+   "iso": "KEN",
+   "sistema": "PesaLink",
+   "ano": 2017,
+   "operador": "Integrated Payment Services Limited (Kenya Bankers Association)",
+   "fonte": "https://www.kba.co.ke/gituku-kirika-joins-pesalink-operator-integrated-payment-services-limited-ipsl-as-chief-executive-officer/",
+   "fonte2": "https://pesalink.co.ke/resource-center/faqs",
+   "nota": "2017; tempo real entre bancos; 24 horas, 7 dias."
+  },
+  {
+   "iso": "GHA",
+   "sistema": "GhIPSS Instant Pay (GIP)",
+   "ano": 2015,
+   "operador": "Ghana Interbank Payment and Settlement Systems (GhIPSS)",
+   "fonte": "https://www.bog.gov.gh/wp-content/uploads/2019/08/Ghanas-Payment-Systems-Report-2015.pdf",
+   "fonte2": "https://ghipss.net/our-services/real-time-payments/ghipss-instant-pay-gip/",
+   "nota": "Agosto de 2015 (Bank of Ghana); tempo real entre bancos, 24/7 (GhIPSS)."
+  },
+  {
+   "iso": "TZA",
+   "sistema": "Tanzania Instant Payment System (TIPS)",
+   "ano": 2021,
+   "operador": "Bank of Tanzania",
+   "fonte": "https://www.bot.go.tz/Publications/Regular/Annual%20Report/en/2024020511594863.pdf",
+   "fonte2": "https://www.bot.go.tz/Publications/Other/Working%20Papers%20Series/en/2025051208011089.pdf",
+   "nota": "Em operação desde agosto de 2021; tempo real; 365 dias."
+  },
+  {
+   "iso": "BHR",
+   "sistema": "Fawri+",
+   "ano": 2015,
+   "operador": "The BENEFIT Company",
+   "fonte": "https://benefit.bh/MediaManager/Media/Reports/annual-report-2015.pdf",
+   "fonte2": "https://benefit.bh/others/fawri-plus/",
+   "nota": "5 de novembro de 2015; menos de 30 segundos; 24*7*365."
+  },
+  {
+   "iso": "ARE",
+   "sistema": "Aani",
+   "ano": 2023,
+   "operador": "Al Etihad Payments (Central Bank of the UAE)",
+   "fonte": "https://centralbank.ae/media/eccjvuib/al-etihad-payments-launches-aani-a-instant-payments-platform-for-digital-transactions-in-the-uae-en.pdf",
+   "nota": "16 de outubro de 2023; instantâneo, 24 horas, 7 dias."
+  },
+  {
+   "iso": "JOR",
+   "sistema": "CliQ",
+   "ano": 2020,
+   "operador": "Jordan Payments and Clearing Company (JoPACC)",
+   "fonte": "https://www.jopacc.com/media-center/news/jopacc-launches-new-system-instant-payments-cliq",
+   "nota": "10 de junho de 2020; segundos; 24/7."
+  },
+  {
+   "iso": "EGY",
+   "sistema": "Instant Payment Network (IPN)",
+   "ano": 2022,
+   "operador": "Central Bank of Egypt",
+   "fonte": "https://africanenda.org/siips/siips-report-2026",
+   "nota": "Março de 2022; do banco central (AfricaNenda, Banco Mundial e UNECA, SIIPS 2026)."
+  },
+  {
+   "iso": "CRI",
+   "sistema": "SINPE Móvil",
+   "ano": 2015,
+   "operador": "Banco Central de Costa Rica",
+   "fonte": "https://www.bis.org/publ/bppdf/bispap152.htm",
+   "fonte2": "https://www.bis.org/publ/work1228.htm",
+   "nota": "2015; operado pelo BCCR; todos os dias, a qualquer hora (BIS Papers 152)."
+  },
+  {
+   "iso": "PER",
+   "sistema": "Transferencias Inmediatas",
+   "ano": 2020,
+   "operador": "Cámara de Compensación Electrónica (CCE)",
+   "fonte": "https://www.bcrp.gob.pe/docs/Publicaciones/Revista-Moneda/moneda-189/moneda-189-03.pdf",
+   "nota": "Compensadas na CCE desde 2016, em horário comercial; 24 horas todos os dias desde o fim de 2020, que é o ano que conta."
+  },
+  {
+   "iso": "COL",
+   "sistema": "Transfiya",
+   "ano": 2020,
+   "operador": "ACH Colombia",
+   "fonte": "https://www.achcolombia.com.co/compania",
+   "fonte2": "https://www.achcolombia.com.co/documents/1176249/5313778/Reglamento_Transfiya_VF_1_Pub.pdf/9dc62724-93bc-5ad4-e775-7c2fc423988c",
+   "nota": "Fevereiro de 2020; 24/7, 365 dias; até 20 segundos (regulamento)."
+  },
+  {
+   "iso": "COL",
+   "sistema": "Bre-B",
+   "ano": 2025,
+   "operador": "Banco de la República",
+   "fonte": "https://www.banrep.gov.co/en/blog/bre-b-brief-history-interoperated-instant-payment-system",
+   "nota": "Em operação plena desde 6 de outubro de 2025."
+  },
+  {
+   "iso": "MUS",
+   "sistema": "MauCAS",
+   "ano": 2019,
+   "operador": "Bank of Mauritius",
+   "fonte": "https://www.bom.mu/sites/default/files/gov_speech_maucas-website.pdf",
+   "nota": "14 de agosto de 2019; segundos, entre quaisquer duas instituições; dia e noite."
+  },
+  {
+   "iso": "SLV",
+   "sistema": "Transfer365",
+   "ano": 2021,
+   "operador": "Banco Central de Reserva de El Salvador",
+   "fonte": "https://www.bcr.gob.sv/2021/06/07/bcr-pone-a-disposicion-de-los-usuarios-el-servicio-transfer365-para-realizar-operaciones-bancarias-24-7/",
+   "fonte2": "https://www.bcr.gob.sv/transfer-365/",
+   "nota": "5 de junho de 2021; na hora; 24 horas, 365 dias; entre as instituições do país."
+  },
+  {
+   "iso": "PRY",
+   "sistema": "Sistema de Pagos Instantáneos (SPI)",
+   "ano": 2022,
+   "operador": "Banco Central del Paraguay",
+   "fonte": "https://www.bcp.gov.py/en/web/institucional/w/avanza-implementaci%C3%B3n-del-spi",
+   "nota": "Piloto em 2022; 24 horas, 7 dias, a partir de 4 de julho de 2022."
+  },
+  {
+   "iso": "MDA",
+   "sistema": "MIA Plăți Instant",
+   "ano": 2024,
+   "operador": "Banca Națională a Moldovei",
+   "fonte": "https://bnm.md/en/content/mia-instant-payments-system-created-nbm-two-years-after-launch-regional-success-story",
+   "nota": "12 de março de 2024; 24/7; poucos segundos."
+  },
+  {
+   "iso": "LKA",
+   "sistema": "CEFTS",
+   "ano": 2015,
+   "operador": "LankaClear (LankaPay)",
+   "fonte": "https://www.cbsl.gov.lk/sites/default/files/Payments_Bulletin_3Q2016.pdf",
+   "fonte2": "https://www.lankapay.net/en/for-financial/real-time-payments-cefts",
+   "nota": "21 de agosto de 2015 (banco central); tempo real, 24/7, 365 dias (LankaPay)."
+  },
+  {
+   "iso": "THA",
+   "sistema": "PromptPay",
+   "ano": 2017,
+   "operador": "National ITMX",
+   "fonte": "https://www.bot.or.th/content/dam/bot/documents/en/research-and-publications/reports/payment-report/payment-systems-annual-report/Payment_2016_E.pdf",
+   "fonte2": "https://www.bis.org/publ/work1228.htm",
+   "nota": "Pagamentos do governo desde 25 nov. 2016; transferência pelos bancos desde 27 jan. 2017, que é o ano que conta (o BIS também dá 2017). O relatório do banco central não diz o horário; o BIS classifica o sistema como pagamento rápido."
+  },
+  {
+   "iso": "BEN",
+   "sistema": "PI-SPI",
+   "ano": 2025,
+   "operador": "BCEAO",
+   "fonte": "https://www.bceao.int/fr/communique-presse/liste-des-participants-autorises-ouvrir-les-services-de-pi-spi-au-public-30-sept-2025",
+   "fonte2": "https://www.bceao.int/fr/communique-presse/lancement-de-la-plateforme-interoperable-du-systeme-de-paiement-instantane-de",
+   "nota": "Lançado em 30 de setembro de 2025; havia participante autorizado no país na data do lançamento (lista do BCEAO)."
+  },
+  {
+   "iso": "BFA",
+   "sistema": "PI-SPI",
+   "ano": 2025,
+   "operador": "BCEAO",
+   "fonte": "https://www.bceao.int/fr/communique-presse/liste-des-participants-autorises-ouvrir-les-services-de-pi-spi-au-public-30-sept-2025",
+   "fonte2": "https://www.bceao.int/fr/communique-presse/lancement-de-la-plateforme-interoperable-du-systeme-de-paiement-instantane-de",
+   "nota": "Lançado em 30 de setembro de 2025; havia participante autorizado no país na data do lançamento (lista do BCEAO)."
+  },
+  {
+   "iso": "CIV",
+   "sistema": "PI-SPI",
+   "ano": 2025,
+   "operador": "BCEAO",
+   "fonte": "https://www.bceao.int/fr/communique-presse/liste-des-participants-autorises-ouvrir-les-services-de-pi-spi-au-public-30-sept-2025",
+   "fonte2": "https://www.bceao.int/fr/communique-presse/lancement-de-la-plateforme-interoperable-du-systeme-de-paiement-instantane-de",
+   "nota": "Lançado em 30 de setembro de 2025; havia participante autorizado no país na data do lançamento (lista do BCEAO)."
+  },
+  {
+   "iso": "GNB",
+   "sistema": "PI-SPI",
+   "ano": 2025,
+   "operador": "BCEAO",
+   "fonte": "https://www.bceao.int/fr/communique-presse/liste-des-participants-autorises-ouvrir-les-services-de-pi-spi-au-public-30-sept-2025",
+   "fonte2": "https://www.bceao.int/fr/communique-presse/lancement-de-la-plateforme-interoperable-du-systeme-de-paiement-instantane-de",
+   "nota": "Lançado em 30 de setembro de 2025; havia participante autorizado no país na data do lançamento (lista do BCEAO)."
+  },
+  {
+   "iso": "MLI",
+   "sistema": "PI-SPI",
+   "ano": 2025,
+   "operador": "BCEAO",
+   "fonte": "https://www.bceao.int/fr/communique-presse/liste-des-participants-autorises-ouvrir-les-services-de-pi-spi-au-public-30-sept-2025",
+   "fonte2": "https://www.bceao.int/fr/communique-presse/lancement-de-la-plateforme-interoperable-du-systeme-de-paiement-instantane-de",
+   "nota": "Lançado em 30 de setembro de 2025; havia participante autorizado no país na data do lançamento (lista do BCEAO)."
+  },
+  {
+   "iso": "NER",
+   "sistema": "PI-SPI",
+   "ano": 2025,
+   "operador": "BCEAO",
+   "fonte": "https://www.bceao.int/fr/communique-presse/liste-des-participants-autorises-ouvrir-les-services-de-pi-spi-au-public-30-sept-2025",
+   "fonte2": "https://www.bceao.int/fr/communique-presse/lancement-de-la-plateforme-interoperable-du-systeme-de-paiement-instantane-de",
+   "nota": "Lançado em 30 de setembro de 2025; havia participante autorizado no país na data do lançamento (lista do BCEAO)."
+  },
+  {
+   "iso": "SEN",
+   "sistema": "PI-SPI",
+   "ano": 2025,
+   "operador": "BCEAO",
+   "fonte": "https://www.bceao.int/fr/communique-presse/liste-des-participants-autorises-ouvrir-les-services-de-pi-spi-au-public-30-sept-2025",
+   "fonte2": "https://www.bceao.int/fr/communique-presse/lancement-de-la-plateforme-interoperable-du-systeme-de-paiement-instantane-de",
+   "nota": "Lançado em 30 de setembro de 2025; havia participante autorizado no país na data do lançamento (lista do BCEAO)."
+  },
+  {
+   "iso": "TGO",
+   "sistema": "PI-SPI",
+   "ano": 2025,
+   "operador": "BCEAO",
+   "fonte": "https://www.bceao.int/fr/communique-presse/liste-des-participants-autorises-ouvrir-les-services-de-pi-spi-au-public-30-sept-2025",
+   "fonte2": "https://www.bceao.int/fr/communique-presse/lancement-de-la-plateforme-interoperable-du-systeme-de-paiement-instantane-de",
+   "nota": "Lançado em 30 de setembro de 2025; havia participante autorizado no país na data do lançamento (lista do BCEAO)."
+  }
+ ]
+}

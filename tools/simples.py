@@ -2,7 +2,8 @@
 Cada pacote vira um arquivo d/sx_<pacote>.js = ATLAS_CHUNK("sx_<pacote>",{<mapa>:{y0,yN,c:{ISO:[...]}}}); null = sem dado no ano.
 O site (sx.js) mostra o dado do ano escolhido ou, se faltar, o mais recente até 5 anos antes.
 Fontes: OMS (Global Health Observatory), OIT (ILOSTAT), World Happiness Report (via Our World in Data), Banco Mundial (Women, Business and the Law), NCD-RisC,
-ONU (World Marriage Data e Anuário Demográfico), WID e tabela de medalhas olímpicas. Se uma fonte falhar, o mapa antigo fica como está.
+ONU (World Marriage Data e Anuário Demográfico), WID, tabela de medalhas olímpicas, IEA (Global EV Data Explorer), Microsoft (AI Diffusion Report),
+European Payments Council (registro do SCT Inst) e a tabela à mão tools/pagamento_instantaneo.json. Se uma fonte falhar, o mapa antigo fica como está.
 Precisa de: pip install pycountry openpyxl xlrd msoffcrypto-tool"""
 import csv, io, json, os, re, sys, time, traceback, urllib.request, urllib.parse, zipfile
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +45,7 @@ APELIDO = {'bolivia (plurinational state of)': 'BOL', 'bolivia': 'BOL', 'brunei 
   'republic of moldova': 'MDA', 'moldova': 'MDA', 'occupied palestinian territory': 'PSX', 'state of palestine': 'PSX', 'palestine': 'PSX', 'russian federation': 'RUS', 'russia': 'RUS', 'swaziland': 'SWZ', 'eswatini': 'SWZ', 'syrian arab republic': 'SYR', 'syria': 'SYR', 'taiwan': 'TWN', 'united republic of tanzania': 'TZA', 'tanzania': 'TZA',
   'turkey': 'TUR', 'türkiye': 'TUR', 'turkiye': 'TUR', 'united kingdom of great britain and northern ireland': 'GBR', 'united kingdom': 'GBR', 'united states of america': 'USA', 'venezuela (bolivarian republic of)': 'VEN', 'venezuela': 'VEN', 'viet nam': 'VNM', 'vietnam': 'VNM', 'kosovo': 'KOS', 'south sudan': 'SDS', 'western sahara': 'SAH',
   'guinea bissau': 'GNB', 'timor-leste': 'TLS', 'saint vincent and the grenadines': 'VCT', 'st. vincent and the grenadines': 'VCT', 'saint kitts and nevis': 'KNA', 'saint lucia': 'LCA', 'bahamas': 'BHS', 'gambia': 'GMB', 'netherlands (kingdom of the)': 'NLD', 'curaçao': 'CUW', 'réunion': 'REU', 'sint maarten (dutch part)': 'SXM',
-  'wallis and futuna islands': 'WLF', 'faeroe islands': 'FRO', 'faroe islands': 'FRO', 'united states virgin islands': 'VIR', 'british virgin islands': 'VGB', 'turks and caicos islands': 'TCA', 'falkland islands (malvinas)': 'FLK', 'holy see': 'VAT', 'china': 'CHN', 'niger': 'NER', 'dominica': 'DMA', 'guinea': 'GIN', 'ireland': 'IRL', 'georgia': 'GEO', 'sudan': 'SDN', 'samoa': 'WSM', 'netherlands': 'NLD'}
+  'wallis and futuna islands': 'WLF', 'faeroe islands': 'FRO', 'faroe islands': 'FRO', 'united states virgin islands': 'VIR', 'british virgin islands': 'VGB', 'turks and caicos islands': 'TCA', 'falkland islands (malvinas)': 'FLK', 'holy see': 'VAT', 'china': 'CHN', 'niger': 'NER', 'dominica': 'DMA', 'guinea': 'GIN', 'ireland': 'IRL', 'georgia': 'GEO', 'sudan': 'SDN', 'samoa': 'WSM', 'netherlands': 'NLD', 'korea': 'KOR', 'congo (drc)': 'COD', 'hong kong sar': 'HKG', 'macao sar': 'MAC', 'the netherlands': 'NLD', 'slovak republic': 'SVK'}
 def iso(nome=None, num=None, a2=None):
     """qualquer nome ou código de país -> código do site, ou None"""
     import pycountry
@@ -322,6 +323,109 @@ def satelites(sem_starlink):
     if not sem_starlink: print('  satélites sem país de hoje:', sorted(fora.items(), key=lambda x: -x[1])[:10])
     if len(D) < 50: raise RuntimeError('GCAT: poucos países')
     return {c: {NOW: D.get(c, 0)} for c in NAMES}
+def iea_ev(param):
+    """IEA, Global EV Data Explorer (api.iea.org/electric-vehicles): todas as linhas históricas de um parâmetro, ano a ano."""
+    out = []
+    for y in range(2010, NOW + 1):
+        out += json.loads(raw('https://api.iea.org/electric-vehicles?parameter=%s&category=Historical&year=%d' % (urllib.parse.quote(param), y)) or '[]')
+    return out
+def recarga():
+    """Pontos públicos de recarga de carros elétricos, por país e ano (IEA, Global EV Outlook). A IEA separa lentos, rápidos e ultrarrápidos, que se somam.
+    Devolve (todos, só rápidos e ultrarrápidos). Os números da IEA vêm arredondados a dois algarismos."""
+    T = {}; F = {}
+    for r in iea_ev('EV charging points'):
+        c = iso(r['region']) if r.get('region') else None
+        if not c or r.get('value') is None: continue
+        y = int(r['year']); v = float(r['value'])
+        T.setdefault(c, {}); T[c][y] = T[c].get(y, 0) + v
+        if 'slow' not in r['powertrain'].lower(): F.setdefault(c, {}); F[c][y] = F[c].get(y, 0) + v
+    if len(T) < 25: raise RuntimeError('IEA recarga: poucos países')
+    return T, F
+def recarga_ev():
+    """Veículos elétricos leves por ponto público de recarga: o número é o da própria IEA, não conta nossa."""
+    D = {}
+    for r in iea_ev('Electric LDVs per charging point'):
+        c = iso(r['region']) if r.get('region') else None
+        if c and r.get('value') is not None: D.setdefault(c, {})[int(r['year'])] = float(r['value'])
+    if len(D) < 25: raise RuntimeError('IEA carros por ponto: poucos países')
+    return D
+ONDA = {'H1': 6, 'H2': 12, 'Q1': 3, 'Q2': 6, 'Q3': 9, 'Q4': 12}      # mês em que cada período termina
+def ms_ia():
+    """Microsoft, AI Diffusion Report (github.com/microsoft/ai-diffusion-report, licença MIT): parcela das pessoas de 15 a 64 anos que usaram
+    alguma ferramenta de IA generativa no período, estimada pela Microsoft a partir do uso observado em aparelhos com Windows e ajustada à população.
+    Cada relatório traz todos os períodos; aqui cada ano fica com o último período publicado dele (2025 = 2º semestre; 2026 = o trimestre mais novo).
+    Fica fora quem tem a série idêntica à de outro país em todos os períodos: é a média da região repetida, não estimativa própria.
+    Devolve ({ISO:{ano:%}}, {ano:'Q2'})."""
+    base = 'https://raw.githubusercontent.com/microsoft/ai-diffusion-report/main/data/'; txt = None
+    for y in (NOW, NOW - 1):
+        for w in ('Q4', 'H2', 'Q3', 'Q2', 'H1', 'Q1'):
+            try: b = rawb(base + 'AI_Diffusion_%s%d_Update.csv' % (w, y), tries=2, timeout=60)
+            except Exception: continue
+            txt = b; break
+        if txt: break
+    if not txt:      # nome fora do padrão: pergunta à API do GitHub qual é o CSV mais novo da pasta
+        L = [f for f in json.loads(raw('https://api.github.com/repos/microsoft/ai-diffusion-report/contents/data')) if f['name'].lower().endswith('.csv')]
+        txt = rawb(sorted(L, key=lambda f: f['name'])[-1]['download_url'])
+    try: txt = txt.decode('utf-8-sig')
+    except UnicodeDecodeError: txt = txt.decode('mac_roman')
+    rows = list(csv.reader(io.StringIO(txt))); hd = rows[0]; cols = []
+    for j, h in enumerate(hd):
+        m = re.match(r'\s*([HQ]\d)\s+(\d{4})', h)
+        if m: cols.append((j, m.group(1), int(m.group(2))))
+    if not cols: raise RuntimeError('AI Diffusion: cabeçalho inesperado ' + str(hd))
+    serie = lambda r: tuple(r[j].strip() for j, w, y in cols); rep = {}
+    for r in rows[1:]:
+        if len(r) > cols[-1][0]: rep[serie(r)] = rep.get(serie(r), 0) + 1
+    usa = {}
+    for j, w, y in cols:
+        if y not in usa or ONDA[w] > ONDA[usa[y][1]]: usa[y] = (j, w)
+    D = {}; fora = []; rg = 0
+    for r in rows[1:]:
+        if len(r) <= cols[-1][0]: continue
+        if rep[serie(r)] > 1: rg += 1; continue
+        c = iso(r[0])
+        if not c: fora.append(r[0]); continue
+        for y, (j, w) in usa.items():
+            try: D.setdefault(c, {})[y] = float(r[j].replace('%', '').strip())
+            except ValueError: pass
+    print('  IA: %d com a média da região (fora); sem código no site: %s' % (rg, sorted(fora)))
+    if len(D) < 80: raise RuntimeError('AI Diffusion: poucos países')
+    return D, {str(y): w for y, (j, w) in usa.items()}
+# moeda do país é o euro (área do euro e microestados que usam o euro por acordo, mais Montenegro e Kosovo): para eles a transferência instantânea é a do esquema europeu SCT Inst
+EURO = ['AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT', 'NLD', 'PRT', 'SVK', 'SVN', 'ESP', 'AND', 'MCO', 'SMR', 'VAT', 'MNE', 'KOS']
+EURO_DESDE = {'HRV': 2023, 'BGR': 2026}     # adotaram o euro depois de 2017: antes disso o SCT Inst não era o pagamento na moeda do país
+def pag_inst():
+    """Pagamento instantâneo (tipo Pix): ano em que o país passou a ter um sistema de varejo aberto ao público, entre instituições diferentes, que funciona 24 horas, todos os dias, com crédito ao recebedor em segundos.
+    1) tools/pagamento_instantaneo.json, mantido à mão: só sistemas confirmados em fonte oficial (banco central, operador, BIS/CPMI), cada um com o endereço da fonte; o critério e o que ficou fora por dúvida estão no próprio arquivo.
+    2) Países cuja moeda é o euro: esquema SCT Inst (European Payments Council), pelo registro oficial de participantes; o ano é o da adesão mais antiga de uma instituição do país que está no registro
+       (nunca antes de 2017, início do esquema, nem antes de o país adotar o euro). O registro só traz quem participa hoje: se a primeira a aderir saiu, o ano pode ficar um pouco depois do real.
+       Onde a tabela à mão traz um sistema nacional anterior, vale o mais antigo no mapa e a ficha lista os dois.
+    Devolve ({ISO:{ano:ano de lançamento}} do lançamento até hoje, {ISO:[[nome, ano, operador], ...]})."""
+    S = {}
+    for e in json.load(open(os.path.join(R, 'tools', 'pagamento_instantaneo.json'), encoding='utf-8'))['sistemas']:
+        c = e['iso']
+        if c not in NAMES: print('  pagamento instantâneo: código fora do site', c); continue
+        S.setdefault(c, []).append([e['sistema'], int(e['ano']), e['operador']])
+    try:
+        b = rawb('https://www.europeanpaymentscouncil.eu/sites/default/files/participants_export/sct_inst/sct_inst.csv', ua=NAV, tries=3, timeout=120)
+        try: t = b.decode('utf-8-sig')
+        except UnicodeDecodeError: t = b.decode('cp1252')
+        first = {}
+        for r in csv.DictReader(io.StringIO(t)):
+            c = iso(r['Country'].title()); d = (r.get('Readiness Date') or '')[:4]
+            if c in EURO and d.isdigit() and int(d) <= NOW: first[c] = min(first.get(c, 9999), int(d))     # a data de saída do registro é sempre futura (saída anunciada): quem está na lista participa
+        if len(first) < 15: raise RuntimeError('registro do EPC: poucos países (%d)' % len(first))
+        for c, y in first.items():
+            y = max(2017, y, EURO_DESDE.get(c, 0))
+            if y <= NOW: S.setdefault(c, []).append(['SCT Inst', y, 'European Payments Council'])
+    except Exception as e:
+        raise RuntimeError('registro de participantes do EPC indisponível: %s' % e)
+    D = {}
+    for c, L in S.items():
+        L.sort(key=lambda x: x[1]); y0 = L[0][1]
+        D[c] = {y: y0 for y in range(y0, NOW + 1)}
+    if len(D) < 60: raise RuntimeError('pagamento instantâneo: poucos países (%d)' % len(D))
+    return D, S
 PACOTES = {
   'saude': {
     'obes':  lambda: pack(who('NCD_BMI_30A'), 1),                                # adultos com obesidade, %, padronizado por idade
@@ -364,6 +468,12 @@ PACOTES = {
     'conta_cel': lambda: pack(wb('con1', 28, 2011), 1),                          # têm celular próprio
     'frota': lambda: pack(owid('share-car-stocks-electric'), 2),                 # elétricos (puros e plug-in), % dos carros em circulação (IEA)
     'frota_t': lambda: pack({c: {y: v / 1e3 for y, v in ys.items()} for c, ys in owid('electric-car-stocks').items()}, 1),   # milhares de carros
+    'recarga': lambda: pack(por_hab(memo('chg', recarga)[0], 1e5), 1),          # pontos públicos de recarga por 100 mil habitantes (IEA)
+    'recarga_t': lambda: pack(memo('chg', recarga)[0], 0),                      # total de pontos públicos
+    'recarga_r': lambda: pack(memo('chg', recarga)[1], 0),                      # só rápidos e ultrarrápidos
+    'recarga_ev': lambda: pack(recarga_ev(), 1),                                # veículos elétricos leves por ponto público (número da IEA)
+    'usoia': lambda: dict(pack(memo('msia', ms_ia)[0], 1), x={'per': memo('msia', ms_ia)[1]}),   # uso de IA generativa, % de 15 a 64 anos (Microsoft); x.per = período de cada ano
+    'pagi': lambda: dict(pack(memo('pagi', pag_inst)[0], 0), x={'s': memo('pagi', pag_inst)[1]}),   # pagamento instantâneo: ano do primeiro sistema; x.s = sistemas de cada país
     'lanc': lambda: pack(lancamentos(), 0),
     'sat': lambda: pack(satelites(False), 0),
     'sat_s': lambda: pack(satelites(True), 0),
