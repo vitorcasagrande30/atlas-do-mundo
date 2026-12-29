@@ -132,7 +132,19 @@ META = {
  'de': (('Über', 'Was der Atlas der Welt ist, wer ihn macht und wie die Daten behandelt werden.'), ('Quellen und Methodik', 'Die Quelle jeder Karte im Atlas der Welt und wie man die Kennzeichnungen beobachtet, Projektion und Schätzung liest.'), ('Datenschutz', 'Der Atlas der Welt nutzt keine Cookies, verlangt keine Anmeldung und verkauft keine Daten.')),
  'it': (('Chi siamo', "Cos'è l'Atlante del Mondo, chi lo fa e come vengono trattati i dati."), ('Fonti e metodologia', "La fonte di ogni mappa dell'Atlante del Mondo e come leggere le etichette dato osservato, proiezione e stima."), ('Privacy', "L'Atlante del Mondo non usa cookie, non chiede registrazione e non vende dati.")),
 }
+LIC = {   # L1: licença do conteúdo do Atlas (decisão do Vítor, 29/12/2026: CC BY-NC 4.0). Os dados de cada fonte seguem a licença da fonte, listada em Fontes.
+ 'pt': ('Licença', 'Mapas, textos e cálculos do Atlas: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt_BR" rel="license noopener" target="_blank">Creative Commons Atribuição-NãoComercial 4.0 (CC BY-NC 4.0)</a>. Pode copiar e adaptar citando o Atlas do Mundo, sem uso comercial. Os dados de cada fonte seguem a licença da própria fonte, indicada em Fontes e metodologia.'),
+ 'en': ('Licence', 'Atlas maps, texts and calculations: <a href="https://creativecommons.org/licenses/by-nc/4.0/" rel="license noopener" target="_blank">Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0)</a>. You may copy and adapt them with credit to Atlas of the World, for non-commercial use. Each source’s data keeps that source’s licence, listed under Sources and methodology.'),
+ 'es': ('Licencia', 'Mapas, textos y cálculos del Atlas: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es" rel="license noopener" target="_blank">Creative Commons Atribución-NoComercial 4.0 (CC BY-NC 4.0)</a>. Puede copiarlos y adaptarlos citando el Atlas del Mundo, sin uso comercial. Los datos de cada fuente siguen la licencia de la propia fuente, indicada en Fuentes y metodología.'),
+ 'fr': ('Licence', 'Cartes, textes et calculs de l’Atlas : <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" rel="license noopener" target="_blank">Creative Commons Attribution - Pas d’utilisation commerciale 4.0 (CC BY-NC 4.0)</a>. Vous pouvez les copier et les adapter en citant l’Atlas du Monde, sans usage commercial. Les données de chaque source suivent la licence de cette source, indiquée dans Sources et méthodologie.'),
+ 'de': ('Lizenz', 'Karten, Texte und Berechnungen des Atlas: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" rel="license noopener" target="_blank">Creative Commons Namensnennung - Nicht kommerziell 4.0 (CC BY-NC 4.0)</a>. Kopieren und Bearbeiten mit Nennung des Atlas der Welt erlaubt, nicht kommerziell. Die Daten jeder Quelle unterliegen der Lizenz dieser Quelle, angegeben unter Quellen und Methodik.'),
+ 'it': ('Licenza', 'Mappe, testi e calcoli dell’Atlante: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.it" rel="license noopener" target="_blank">Creative Commons Attribuzione - Non commerciale 4.0 (CC BY-NC 4.0)</a>. Puoi copiarli e adattarli citando l’Atlante del Mondo, senza uso commerciale. I dati di ogni fonte seguono la licenza della fonte stessa, indicata in Fonti e metodologia.')}
+def lic(lg):
+    t, x = LIC.get(lg, LIC['en']); return f'<h2>{t}</h2><p>{x}</p>'
 def sobre(lg):
+    h = _sobre(lg); i = h.rfind('<h2>')      # a licença entra antes do contato, que é sempre a última seção
+    return h[:i] + lic(lg) + h[i:] if i > 0 else h + lic(lg)
+def _sobre(lg):
     n = n_maps(lg)
     if lg in SOBRE:
         t, w, u = SOBRE[lg]; return t.replace('{n}', str(n)).replace('{c}', (w if CT else u) + contato(lg))
@@ -157,7 +169,7 @@ def fontes(lg):
          '<h2>Reading the labels</h2><dl><dt>Observed</dt><dd>Measured data published by an official or academic source.</dd><dt>Official projection</dt><dd>Projection by an official body (UN, IBGE, IMF, central banks).</dd><dt>Published estimate</dt><dd>Estimate from a third-party study or index; not measured data.</dd><dt>Atlas calculation</dt><dd>Index built by the Atlas from observed data, with the method in the legend.</dd></dl>')
     for g, ms in groups(lg):
         h += f'<h2>{E(g)}</h2><dl>' + ''.join(f'<dt>{E(m[1])}</dt><dd>{E(m[4] or "")}</dd>' for m in ms if m[4]) + '</dl>'
-    return h
+    return h + lic(lg)
 def priv(lg):
     if lg in PRIV: return PRIV[lg].replace('{c}', contato(lg))
     if lg == 'pt':
