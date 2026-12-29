@@ -23,7 +23,7 @@ def get(u, tries=15, kind=list):
 L = sorted(set([round(0.6 * (150 / 0.6) ** (i / 49), 3) for i in range(50)] + [3.0, 4.2, 8.3, 25.0, 120.0]))   # 25 e 120: limites das classes do Atlas
 # dado oficial mais novo que o Banco Mundial ainda não tem: [valor %, ano, fonte, nota]
 NAC = {
- 'BRA': [23.1, 2024, 'IBGE, Síntese de Indicadores Sociais 2025', 'renda abaixo de R$ 694 por mês por pessoa (linha do Banco Mundial que o IBGE adota; o Brasil não tem linha oficial própria)'],
+ 'BRA': [24.8, 2025, 'IBGE, Síntese de Indicadores Sociais 2026', 'renda abaixo de R$ 773 por mês por pessoa em 2025 (linha de US$ 8,30 por dia do Banco Mundial, que o IBGE adota; o Brasil não tem linha oficial própria)'],
  'ARG': [32.3, 2026, 'INDEC, EPH, 1º semestre de 2026', 'renda abaixo da cesta básica total (alimentos e serviços), por adulto equivalente; só 31 cidades'],
  'USA': [10.2, 2025, 'US Census Bureau, Poverty in the United States: 2025', 'renda abaixo da linha oficial do governo (Official Poverty Measure), por família'],
  'CAN': [11.0, 2024, 'Statistics Canada, Canadian Income Survey 2024', 'renda abaixo da cesta básica oficial (Market Basket Measure, base 2023), que varia por região'],
@@ -32,8 +32,9 @@ NAC = {
  'ISR': [20.7, 2024, 'Instituto Nacional de Seguro Social, relatório de pobreza 2024', 'renda disponível abaixo da metade da mediana (pobreza relativa)'],
  'GBR': [16.0, 2024, 'DWP, Households Below Average Income, ano fiscal 2024/25', 'renda abaixo de 60% da mediana, antes dos custos de moradia (pobreza relativa)'],
 }
+# Brasil: SIS 2026 recalculou a série na linha nova (2024: 23,1% -> 26,5%); ver claude/historico-revisoes-dados.md
 # série nacional usada só para calibrar a régua em dólar (mesmo ano da pesquisa do PIP)
-HIST = {'BRA': {2023: 27.3, 2024: 23.1}, 'USA': {2022: 11.5, 2023: 11.1, 2024: 10.6, 2025: 10.2},
+HIST = {'BRA': {2024: 26.5, 2025: 24.8}, 'USA': {2022: 11.5, 2023: 11.1, 2024: 10.6, 2025: 10.2},
         'CAN': {2020: 7.0, 2021: 8.1, 2022: 10.6, 2023: 11.1, 2024: 11.0}, 'JPN': {2021: 15.4, 2024: 15.0},
         'KOR': {2022: 14.9, 2023: 14.9, 2024: 15.3, 2025: 15.2}, 'ISR': {2022: 20.8, 2023: 20.6, 2024: 20.7}, 'GBR': {2024: 16.0}}
 # série oficial do Banco Mundial na linha de US$ 8,30 (a mesma do mapa "pobreza" e da classe "pobres"):
