@@ -10,7 +10,7 @@
    [['Economia','Economy','Economía','Économie','Wirtschaft','Economia'],['pibtot','pib','trib','divida']],
    [['Comércio','Trade','Comercio','Commerce','Handel','Commercio'],['rel','fluxo','pxexp']],
    [['População','Population','Población','Population','Bevölkerung','Popolazione'],['popt','refug','migr']],
-   [['Sociedade','Society','Sociedad','Société','Gesellschaft','Società'],['desemp','assist','relig','lingua']],
+   [['Sociedade','Society','Sociedad','Société','Gesellschaft','Società'],['desemp','assist','obes','relig','lingua']],
    [['Poder','Power','Poder','Pouvoir','Macht','Potere'],['regime','democ','militar','armas','conflito']],
    [['Natureza','Nature','Naturaleza','Nature','Natur','Natura'],['clt','floresta','rios','aguapc','sismo','clima']],
    [['Infraestrutura','Infrastructure','Infraestructura','Infrastructures','Infrastruktur','Infrastrutture'],['energia','matriz','ev','internet','logist','mar']],
