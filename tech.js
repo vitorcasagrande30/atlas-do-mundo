@@ -78,6 +78,7 @@
   const MD=()=>window.MRC||null;
   const ACR=['BMW','BYD','MG','GWM','DS','JAC','GAC','SAIC','NIO','KGM','BAIC','DFSK','SWM','XEV','VW','GMC','RAM','DR','EVO','ORA','AITO','SEAT','DS'];
   const bn=b=>b.split(' ').map(w=>ACR.includes(w)? w : w[0]+w.slice(1).toLowerCase()).join(' ');
+  window.ATLAS_MRC={GR,gOf,bn,GN};   // para o Sankey de marcas (skm.js)
   const shares=(iso,y)=>{ const d=MD()&&MD().c[iso]; if(!d) return null; const yy=y||Object.keys(d.y).sort().pop(), v=d.y[yy]; if(!v) return null; let t=0; const g={}; for(const b in v){ t+=v[b]; const k=gOf(b,MD().b); g[k]=(g[k]||0)+v[b]; } if(!t) return null; for(const k in g) g[k]=g[k]/t*100; return {y:yy,g,t,v}; };
   const mval=iso=>{ const s=shares(iso); if(!s) return null; return st.mrcG==='CNALL'? (s.g.CN||0)+(s.g.CNX||0) : (s.g[st.mrcG]||0); };
   if(!MODE('marcas')){
