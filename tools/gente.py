@@ -50,8 +50,8 @@ def refug():
         it, ot = sum(c['in'].values()), sum(c['out'].values())
         if not (it or ot or c['ia'] or c['oa'] or c['idp'] or UN.get(k)): continue
         e = {'it': it, 'ot': ot}
-        if it: e['in'] = [[a, b] for a, b in c['in'].most_common(10)]
-        if ot: e['out'] = [[a, b] for a, b in c['out'].most_common(10)]
+        if it: e['in'] = [[a, b] for a, b in c['in'].most_common() if b >= 20]
+        if ot: e['out'] = [[a, b] for a, b in c['out'].most_common() if b >= 20]
         for f in ('ia', 'oa', 'idp'):
             if c[f]: e[f] = c[f]
         if UN.get(k): e['un'] = UN[k]
