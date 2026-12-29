@@ -426,7 +426,48 @@ def pag_inst():
         D[c] = {y: y0 for y in range(y0, NOW + 1)}
     if len(D) < 60: raise RuntimeError('pagamento instantâneo: poucos países (%d)' % len(D))
     return D, S
+def cofog(setor):
+    """FMI, GFS COFOG: gasto do governo por função, % do PIB. setor S13 = governo geral, S1311 = governo central (nunca misturados).
+    Devolve {função: {país: {ano: valor}}} para as dez funções (GF01 a GF10)."""
+    F = ['GF%02d_T' % i for i in range(1, 11)]
+    u = ('https://api.imf.org/external/sdmx/2.1/data/IMF.STA,GFS_COFOG/*.%s.G2MF.%s.POGDP_PT.A?startPeriod=1990' % (setor, '+'.join(F)))
+    rq = urllib.request.Request(u, headers=dict(UA, Accept='application/vnd.sdmx.data+csv;version=1.0.0'))
+    t = urllib.request.urlopen(rq, timeout=900).read().decode('utf-8')
+    O = {f[:4]: {} for f in F}
+    for r in csv.DictReader(io.StringIO(t)):
+        if not r.get('OBS_VALUE') or r.get('SECTOR') != setor: continue
+        c = MAP.get(r['COUNTRY'], r['COUNTRY'])
+        if c in NAMES: O[r['INDICATOR'][:4]].setdefault(c, {})[int(r['TIME_PERIOD'][:4])] = float(r['OBS_VALUE'])
+    if len(O['GF07']) < 40: raise RuntimeError('FMI COFOG: poucos países')
+    return O
 PACOTES = {
+  'estado': {
+    'cofog_01': lambda f='GF01', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofog_02': lambda f='GF02', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofog_03': lambda f='GF03', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofog_04': lambda f='GF04', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofog_05': lambda f='GF05', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofog_06': lambda f='GF06', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofog_07': lambda f='GF07', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofog_08': lambda f='GF08', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofog_09': lambda f='GF09', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofog_10': lambda f='GF10', s='S13': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_01': lambda f='GF01', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_02': lambda f='GF02', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_03': lambda f='GF03', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_04': lambda f='GF04', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_05': lambda f='GF05', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_06': lambda f='GF06', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_07': lambda f='GF07', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_08': lambda f='GF08', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_09': lambda f='GF09', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'cofogc_10': lambda f='GF10', s='S1311': pack(memo('cof'+s, lambda: cofog(s))[f], 2),
+    'sprot': lambda: pack(ilo('id=SDG_0131_SEX_SOC_RT_A&sex=SEX_T&classif1=SOC_CONTIG_TOTAL'), 1),   # OIT, ODS 1.3.1: % da população coberta por ao menos um benefício
+    'sprot_ido': lambda: pack(ilo('id=SDG_0131_SEX_SOC_RT_A&sex=SEX_T&classif1=SOC_CONTIG_PENSION'), 1),
+    'sprot_cri': lambda: pack(ilo('id=SDG_0131_SEX_SOC_RT_A&sex=SEX_T&classif1=SOC_CONTIG_CHILD'), 1),
+    'sprot_des': lambda: pack(ilo('id=SDG_0131_SEX_SOC_RT_A&sex=SEX_T&classif1=SOC_CONTIG_UNE'), 1),
+    'sprot_def': lambda: pack(ilo('id=SDG_0131_SEX_SOC_RT_A&sex=SEX_T&classif1=SOC_CONTIG_DISAB'), 1),
+  },
   'saude': {
     'obes':  lambda: pack(who('NCD_BMI_30A'), 1),                                # adultos com obesidade, %, padronizado por idade
     'alcool': lambda: pack(who('SA_0000001688'), 1),                             # litros de álcool puro por pessoa de 15+ por ano
