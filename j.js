@@ -182,6 +182,17 @@ html.limpo #legend{display:block!important;bottom:14px!important;top:auto!import
       }catch(e){ console.warn('pxRank',e); }
       return r; };
   }
-  const init0=init; init=function(){ init0(); tradePair(); pairOnMode(); pairArcs(); pxRank(); try{ legend(); }catch(e){} };
+  // C5: ao abrir o par A ↔ B, o mapa enquadra os dois países
+  function pairFrame(){
+    if(typeof selectTp!=='function') return; const s0=selectTp;
+    selectTp=function(layer,o){ const r=s0.apply(this,arguments);
+      try{ if(layer==='rel' && o && o.a && o.b && typeof EG_LL!=='undefined' && EG_LL[o.a] && EG_LL[o.b]){
+          const A=EG_LL[o.a], B=EG_LL[o.b]; let dx=B[0]-A[0]; if(dx>180) dx-=360; if(dx<-180) dx+=360;
+          let lng=A[0]+dx/2; if(lng>180) lng-=360; if(lng<-180) lng+=360; const lat=(A[1]+B[1])/2, span=Math.max(Math.abs(dx), Math.abs(B[1]-A[1])*1.6, 8);
+          const z=Math.max(st.view==='globo'? 1.2 : 0.9, Math.min(4.2, Math.log2(360/(span*1.5))));
+          vs={...vs, longitude:lng, latitude:Math.max(-60,Math.min(70,lat)), zoom:z}; deckgl.setProps({initialViewState:{...vs, transitionDuration:900}}); } }catch(e){ console.warn('pairFrame',e); }
+      return r; };
+  }
+  const init0=init; init=function(){ init0(); tradePair(); pairOnMode(); pairArcs(); pairFrame(); pxRank(); try{ legend(); }catch(e){} };
   if(document.readyState==='complete') init(); else addEventListener('load',init);
 })();

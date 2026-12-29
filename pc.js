@@ -286,9 +286,17 @@
       if(MODE('produto')){ TLR.produto=[d.y0,d.yN,d.yN]; FIXED.delete('produto'); srcNote('produto', t('nh').replace('{a}',d.y0).replace('{b}',d.yN)); }
       redo(st.mode==='produto'? 'produto' : 'parceiro'); });
     { const d0=dataYear; dataYear=function(rid,mode,y=st.year){ if((mode==='parceiro'||mode==='produto') && CX && R[rid]) return null; return d0.apply(this,arguments); }; }
+    // o bloco antigo "Principais destinos" (WITS 2023) passa a ser o da BACI do último ano; em anos antigos sai (o bloco novo diz o maior comprador do ano)
+    const DH=['Principais destinos','Main destinations','Principales destinos','Principales destinations','Wichtigste Ziele','Principali destinazioni'];
+    const dest=(el,iso,y)=>{ const h=[...el.querySelectorAll('.sub2')].find(x=>DH.includes(x.textContent.trim())); if(!h) return; const p=h.nextElementSibling;
+      const TR=window.ATLAS_TR, d=TR&&TR.TRD[iso];
+      if(y<CX.yN || !d || !d.p || !d.x){ if(TR && !d && TR.CH(iso)) TR.need(TR.CH(iso),()=>{ try{ if(st.mode==='parceiro') panel(); }catch(e){} }); h.remove(); if(p&&p.tagName==='P') p.remove(); return; }
+      const top=d.p.map(x=>[x[0], x[1]&&x[1][0]]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
+      h.textContent=DH[LI]+' · '+d.y; if(p&&p.tagName==='P') p.textContent=top.map(x=>nmC(x[0])+' '+nf(x[1]/d.x*100,0)+'%').join(' · '); };
     const p0=panel; panel=function(){ const r=p0.apply(this,arguments); try{
         if((st.mode!=='parceiro' && st.mode!=='produto') || !CX) return r; const el=document.getElementById('region'); if(!el) return r;
         const q=st.sel&&R[st.sel]; if(!q||st.tp||st.city||st.esel||hid(q.iso)) return r; if(el.querySelector('.pcc')) return r; const y=Math.round(st.year);
+        if(st.mode==='parceiro') try{ dest(el,q.iso,y); }catch(e){}
         if(st.mode==='produto' && y>=CX.yN) return r; const x=at(q.iso,Math.min(y,CX.yN)); if(!x) return r;
         const b=document.createElement('div'); b.className='evc pcc';
         b.innerHTML= st.mode==='parceiro'

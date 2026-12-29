@@ -151,7 +151,9 @@
       const bar=(lab,v)=> v==null? '' : `<div class="hb"><span>${lab}</span><div class="tr"><i style="width:${Math.min(100,v)}%"></i></div><b>${fmt(v)}</b></div>`;
       const hy=Object.keys(x.h||{}).sort().slice(-6);
       const b=document.createElement('div'); b.className='evc';
-      b.innerHTML=`<h4>${T('evl')} · ${when(x)}</h4>`+bar(T('bev'),x.b)+bar(T('phev'),x.p)+(x.n? `<p>${T('n12')}: <b>${nf(x.n,0)}</b></p>` : '')
+      const yS=Math.round(st.year), yE=(typeof TLR!=='undefined'&&TLR.ev)? TLR.ev[1] : 9999, old=yS<yE && x.h && x.h[yS]!=null;   // ano antigo na linha do tempo: o bloco mostra aquele ano (sem a divisão por tipo, que só existe para os últimos 12 meses)
+      const BOTH=['Puros e plug-in','Battery-electric and plug-in','Puros y enchufables','Électriques et hybrides rechargeables','Elektro und Plug-in','Elettriche e plug-in'][Math.max(0,['pt','en','es','fr','de','it'].indexOf((window.ATLAS_LANG||document.documentElement.lang||'pt').slice(0,2)))];
+      b.innerHTML= old? `<h4>${T('evl')} · ${yS}</h4>`+bar(BOTH,x.h[yS]) : `<h4>${T('evl')} · ${when(x)}</h4>`+bar(T('bev'),x.b)+bar(T('phev'),x.p)+(x.n? `<p>${T('n12')}: <b>${nf(x.n,0)}</b></p>` : '')
         +(hy.length>1? `<p>${T('hist')}: ${hy.map(y=>`${y} <b>${fmt(x.h[y])}</b>`).join(' · ')}</p>` : '')
         +`<p class="evs">${x.src==='ember'? 'Ember' : 'IEA'}</p>`;
       const at=el.querySelector('.wsh, .big, .rv, .val'); if(at) at.insertAdjacentElement('afterend',b); else el.appendChild(b);

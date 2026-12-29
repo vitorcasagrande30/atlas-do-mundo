@@ -228,6 +228,8 @@
   const p0=panel; panel=function(){ const r=p0.apply(this,arguments); try{ const m=BYK[st.mode], d=DD(st.mode); if(!d) return r; const el=document.getElementById('region'), q=st.sel&&R[st.sel]; if(!el||!q||el.querySelector('.sxy')) return r;
       const big=el.querySelector('.big'); if(!big) return r; let ref=big;
       const y=Math.min(d.yN,Math.round(st.year)), w=at(d.c[q.iso], y-d.y0, m.b||5);
+      // pagamento instantâneo: antes do lançamento o país ainda não tinha o sistema (não é falta de dado)
+      if(m.k==='pagi' && !w){ const a=d.c[q.iso]; const j=a? a.findIndex(v=>v!=null) : -1; if(j>=0 && d.y0+j>y) big.textContent=['Ainda não tinha · lançado em','Not yet · launched in','Todavía no tenía · lanzado en','Pas encore · lancé en','Noch nicht · eingeführt','Non ancora · lanciato nel'][LI]+' '+(d.y0+j); }
       if(w && d.y0+w[1]!==y){ const s=document.createElement('div'); s.className='absl sxy'; s.textContent=`${LBL[LI]} ${d.y0+w[1]}`; ref.insertAdjacentElement('afterend',s); ref=s; }
       // as outras variantes do mesmo mapa, logo abaixo do número
       if(m.v){ const t=m.v.map((o,i)=>{ if(i===vi(m)) return ''; const D=SX[o[0]], x=D&&at(D.c[q.iso], Math.min(D.yN,Math.round(st.year))-D.y0, m.b||5); return x? `${o[1][LI]}: <b>${((o[2]||{}).f||m.f)(x[0])}</b>` : ''; }).filter(Boolean).join(' · ');

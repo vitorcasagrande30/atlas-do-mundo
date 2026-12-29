@@ -70,6 +70,8 @@
     const g=E.ix.g[iso]; if(g==null) return done(wrap('',`<p>${T('none')}</p>`));
     if(!E.c[iso]) return wait(['enb_'+g]);
     const want=Math.round(st.year), pin= S.pin && S.pin.iso===iso && S.pin.at===want && E.c[iso].a[S.pin.y-E.ix.y0]? S.pin.y : null, y= pin!=null? pin : pick(iso,want);
+    if(pin==null && want<E.ix.y0){ const z=near(iso,E.ix.y0); const PRE=['A ONU só tem balanço de energia desde {z}.','The UN only has energy balances from {z}.','La ONU solo tiene balances de energía desde {z}.','L’ONU n’a de bilans énergétiques que depuis {z}.','Die UN hat Energiebilanzen erst ab {z}.','L’ONU ha bilanci energetici solo dal {z}.'][LI];
+      return done(wrap('', z==null? `<p>${T('none')}</p>` : `<p>${PRE.replace('{z}',z)} <button class="lnk" type="button" data-skey="${z}">${T('see').replace('{z}',z)} →</button></p>`)); }   // antes de 1990 não mostra o balanço de 1990 como se fosse do ano escolhido
     if(y==null){ const z=near(iso,want); return done(wrap('', z==null? `<p>${T('none')}</p>` : `<p>${T('old').replace('{y}',Math.max(E.ix.y0,Math.min(E.ix.yN,want))).replace('{z}',z)} <button class="lnk" type="button" data-skey="${z}">${T('see').replace('{z}',z)} →</button></p>`)); }
     const r=rec(iso,y), F=['pet','gas','car','bio'], sup=F.reduce((s,p)=>s+r[p].sup,0)+r.nuc+r.hid+r.eol+r.cal+r.imp, used=Math.max(0,sup-r.exp), lost=F.reduce((s,p)=>s+r[p].ls,0)+r.els;   // usada no país = oferta interna (tira a eletricidade exportada)
     const svg=diagram(r); if(!svg || !(sup>0)) return done(wrap('',`<p>${T('none')}</p>`));
