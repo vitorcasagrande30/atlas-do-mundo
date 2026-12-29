@@ -5,6 +5,7 @@ import csv, io, json, os, re, sys, time, urllib.request, urllib.parse, zipfile, 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {'User-Agent': 'atlasoftheworld.org data routine (contato no site)'}
 Y0 = 2015
+NOW_Y = time.gmtime().tm_year
 
 def get(u, data=None, tries=4, raw=False, hdr=None):
     h = dict(UA); h.update(hdr or {})
@@ -44,6 +45,7 @@ B = {
  'JAC':['CN','CN'],'BAIC':['CN','CN'],'MAXUS':['CN','CN'],'SAIC':['CN','CN'],'WULING':['CN','CN'],'BAOJUN':['CN','CN'],'DFSK':['CN','CN'],'FORTHING':['CN','CN'],'SKYWELL':['CN','CN'],'AIWAYS':['CN','CN'],'XEV':['CN','CN'],
  'NETA':['CN','CN'],'ZHIDOU':['CN','CN'],'SOUEAST':['CN','CN'],'JETOUR SOUEAST':['CN','CN'],'KAIYI':['CN','CN'],'ICAR':['CN','CN'],'FIREFLY':['CN','CN'],'GEOMETRY':['CN','CN'],'RADAR':['CN','CN'],'SWM':['CN','CN'],'DR':['IT','IT'],'EVO':['IT','IT'],
  # Outros
+ 'CAOA CHERY':['CN','CN'],'CAOA CHANGAN':['CN','CN'],'OMODA JAECOO':['CN','CN'],
  'TATA':['IN','IN'],'MAHINDRA':['IN','IN'],'VINFAST':['VN','VN'],'PROTON':['MY','CN'],'PERODUA':['MY','MY'],'LADA':['RU','RU'],'TOGG':['TR','TR'],
 }
 NORM = {'MERCEDES BENZ':'MERCEDES-BENZ','MERCEDES-AMG':'MERCEDES-BENZ','MERCEDES AMG':'MERCEDES-BENZ','CITROËN':'CITROEN','ŠKODA':'SKODA','SKODA AUTO':'SKODA','LANDROVER':'LAND ROVER','LAND-ROVER':'LAND ROVER','ROLLS ROYCE':'ROLLS-ROYCE',
@@ -345,7 +347,46 @@ def esp():
             print('  ESP', y, m, sum(out[str(y)].values()) - n0, flush=True)
     put('ESP', out, 'DGT (Espanha), microdados mensais de matrículas', 'Carros de passeio (turismos) novos matriculados.', last)
 
-COLETORES = [('FIN', fin), ('NLD', nld), ('GBR', gbr), ('DEU', deu), ('IRL', irl), ('CHE', che), ('ESP', esp)]   # Dinamarca: a Statistikbanken não divide por marca
+# ---------- Brasil: Fenabrave, Informativo mensal de emplacamentos (PDF) ----------
+def bra():
+    """Ranking por marca acumulado no ano, segmento Automóveis (sem comerciais leves), do informativo de dezembro de cada ano
+    (no ano corrente, o mais recente). O PDF traz só as 21 maiores marcas; o resto do total do segmento entra como OUTRAS.
+    O site mantém os informativos desde 2024; anos fechados que já não estejam no site ficam da rodada anterior."""
+    import subprocess, tempfile
+    BASE = 'https://www.fenabrave.org.br/portal/files/'
+    html = get('https://www.fenabrave.org.br/portal/conteudo/emplacamentos', hdr={'User-Agent': 'Mozilla/5.0'})
+    fs = {}
+    for f in re.findall(r'portal/files/((\d{4})_(\d{2})_02[^"\']*?\.pdf)', html):
+        fs.setdefault(int(f[1]), {})[int(f[2])] = f[0]
+    for y in range(2024, NOW_Y):
+        if 12 not in fs.get(y, {}): fs.setdefault(y, {})[12] = '%d_12_02.pdf' % y
+    NM = {'VW': 'VOLKSWAGEN', 'GM': 'CHEVROLET', 'M.BENZ': 'MERCEDES-BENZ', 'CAOA CHERY': 'CHERY', 'CAOA CHANGAN': 'CHANGAN', 'OMODA JAECOO': 'OMODA'}
+    out, last = {}, ''
+    for y in sorted(fs):
+        if y < NOW_Y and cached('BRA', y): out[str(y)] = cached('BRA', y); continue
+        for m in sorted(fs[y], reverse=True):
+            try: b = get(BASE + urllib.parse.quote(fs[y][m]), raw=True, tries=2, hdr={'User-Agent': 'Mozilla/5.0'})
+            except Exception as e: print('  BRA sem', fs[y][m], e); continue
+            if b[:4] != b'%PDF': continue
+            with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as tf: tf.write(b)
+            t = subprocess.run(['pdftotext', '-layout', tf.name, '-'], capture_output=True, text=True).stdout; os.unlink(tf.name)
+            tot = re.search(r'A\) Autos\s+[\d.]+\s+[\d.]+\s+([\d.]+)', t)
+            pg = next((p for p in t.split('\f') if re.search(r'Ranking por marca acumulado at[ée]', p)), None)
+            if not tot or not pg: print('  BRA PDF sem tabela:', fs[y][m]); continue
+            h = re.search(r'acumulado at[ée]\s+(\w+)/(\d{4})', pg)
+            if not h or int(h.group(2)) != y: continue
+            d = {}
+            for ln in pg.split('AUTOMÓVEIS + COMERCIAIS')[0].splitlines():
+                r = re.match(r'\s*\d+º\s+(.+?)\s+([\d.]+)\s+[\d,]+%', ln)
+                if r: n = NM.get(r.group(1).strip(), r.group(1).strip()); d[n] = d.get(n, 0) + int(r.group(2).replace('.', ''))
+            total = int(tot.group(1).replace('.', ''))
+            if len(d) < 10 or sum(d.values()) > total: print('  BRA tabela estranha:', fs[y][m]); continue
+            d['OUTRAS'] = total - sum(d.values())
+            out[str(y)] = d; last = max(last, '%d-%02d' % (y, m)); print('  BRA', y, m, total, flush=True); break
+    if not last: last = (OLD.get('BRA') or {}).get('u', '')
+    put('BRA', out, 'Fenabrave (Brasil), Informativo mensal de emplacamentos', 'Automóveis novos emplacados (sem comerciais leves, como picapes e furgões). A Fenabrave publica só as 21 maiores marcas; o resto aparece como “outras”.', last)
+
+COLETORES = [('FIN', fin), ('NLD', nld), ('GBR', gbr), ('DEU', deu), ('IRL', irl), ('CHE', che), ('ESP', esp), ('BRA', bra)]   # Dinamarca: a Statistikbanken não divide por marca
 for iso, f in COLETORES:
     print('==', iso, flush=True)
     try: f()
