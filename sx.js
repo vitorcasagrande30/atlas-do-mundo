@@ -134,6 +134,8 @@
     for(const m of M) if(d[dk(m)]) span(m);
     const cur=BYK[st.mode]; if(cur && d[dk(cur)]){ try{ setYear(d[dk(cur)].yD); }catch(e){} redo(); } else SIMV++; };
   { const m0=setMode; setMode=function(k){ const was=st.mode, r=m0.apply(this,arguments); try{ const d=DD(k); if(d && was!==k) setYear(d.yD); }catch(e){} return r; }; }
+  // para outros módulos: valor mais recente do país e o ano dele (undefined se o mapa não é deste molde)
+  window.ATLAS_SXAT=(k,iso)=>{ const m=BYK[k]; if(!m) return undefined; const d=DD(k), q=d&&at(d.c[iso], d.yN-d.y0, m.b||5); return q? {v:q[0],y:d.y0+q[1]} : null; };
   // seletor de variante na legenda (homens × mulheres, poder de compra × dólares…)
   const PICK=['Mostrar','Show','Mostrar','Afficher','Anzeigen','Mostra'];
   const FOTO=['foto de','snapshot from','foto de','instantané de','Momentaufnahme von','istantanea di'];
