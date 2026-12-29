@@ -1,0 +1,1 @@
+ATLAS_CHUNK("pxh_computadores",{"k":"computadores","y0":1995,"y1":2023,"v":"202601","r":0.828});

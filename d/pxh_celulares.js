@@ -1,0 +1,1 @@
+ATLAS_CHUNK("pxh_celulares",{"k":"celulares","y0":1995,"y1":2023,"v":"202601","r":2.084});
