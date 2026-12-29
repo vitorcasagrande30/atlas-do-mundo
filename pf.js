@@ -104,3 +104,21 @@
   { const m0=setMode; setMode=function(){ all=false; return m0.apply(this,arguments); }; }
   try{ if(st.sel) panel(); }catch(e){}
 })();
+
+/* Ficha do país inteiro (29/12): blocos antigos que falavam do estado principal passam a falar do país.
+   Portos e capacidade elétrica do estado saem; religião usa o dado nacional; a nota "dado do país inteiro,
+   você tocou em X" some; "Em foco" deixa de repetir na primeira linha o número que a ficha já mostra. */
+(function(){
+  if(typeof st==='undefined' || window.ATLAS_PN) return; window.ATLAS_PN=1;
+  const NATL=r=>!!(r && st.selC && st.lvl==='c' && typeof clMulti==='function' && clMulti(r.iso));
+  if(typeof transpReg==='function'){ const f=transpReg; transpReg=function(r){ return NATL(r)? '' : f.apply(this,arguments); }; }
+  if(typeof capRegBlock==='function'){ const f=capRegBlock; capRegBlock=function(r){ return NATL(r)? '' : f.apply(this,arguments); }; }
+  if(typeof cultBlock==='function' && typeof REL!=='undefined'){ const f=cultBlock; cultBlock=function(r){
+    if(!NATL(r) || !REL.r[r.id] || !REL.c[r.iso]) return f.apply(this,arguments);
+    const s=REL.r[r.id]; delete REL.r[r.id]; try{ return f.apply(this,arguments); } finally{ REL.r[r.id]=s; } }; }
+  if(typeof focusBlock==='function'){ const f=focusBlock; focusBlock=function(r){ const h=f.apply(this,arguments); if(!h || (r && r.sub && !NATL(r))) return h;
+    try{ const d=document.createElement('div'); d.innerHTML=h; const rk=d.querySelector('.focus .risk'), rows=rk? rk.children : [], nm=(DATA.names[r.iso]||r.name||'');
+      if(rows.length>1 && rows[0].firstElementChild && rows[0].firstElementChild.textContent.startsWith(nm)){ rows[0].remove(); try{ const m=MODE(st.mode), k=m.hist||m.k, rk=HIST.rank&&HIST.rank[k]&&HIST.rank[k][r.iso]; if(rk && rows.length>1 && document.querySelector('#region .pos')) rows[rows.length-1].remove(); }catch(e){} return d.innerHTML; } }catch(e){}
+    return h; }; }
+  const p0=panel; panel=function(){ const out=p0.apply(this,arguments); try{ const r=st.sel&&R[st.sel]; if(NATL(r)){ const n=document.querySelector('#region .natnote'); if(n) n.remove(); document.querySelectorAll('#region .focus .tagp').forEach(x=>x.remove()); } }catch(e){} return out; };
+})();

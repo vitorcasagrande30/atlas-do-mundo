@@ -205,7 +205,7 @@ function clChart(o, best){ const W=320, H=150, L=30, Rr=30, Tp=10, Bt=22, iw=(W-
   [0, pmax/2, pmax].forEach(v=>{ h+=`<text x="${L-3}" y="${P(v)+3.5}" font-size="9" fill="#7fb8e6" text-anchor="end">${nf(v)}</text>`; });
   h+=line(o[2],'#7fb3db',1.6)+line(o[0],'#f0c050',2.2)+line(o[1],'#e0652f',1.8);
   for(let m=0;m<12;m++) h+=`<text x="${X0(m)}" y="${H-8}" font-size="9" fill="${bs.has(m)?'#bfe8a8':'#a89d86'}" text-anchor="middle">${MON[m].slice(0,3)}</text>`;
-  h+=`<text x="${L-3}" y="${Tp-1}" font-size="8.5" fill="#7fb8e6" text-anchor="end">mm</text></svg>`;
+  h+=`<text x="${L-3}" y="${H-8}" font-size="8.5" fill="#7fb8e6" text-anchor="end">mm</text></svg>`;
   h+=`<div class="xlg"><span><i style="background:#e0652f"></i>${T('máxima')}</span><span><i style="background:#f0c050"></i>${T('média')}</span><span><i style="background:#7fb3db"></i>${T('mínima')}</span><span><i style="background:#4f9fd8;height:8px"></i>${T('chuva')}</span>${best? `<span><i style="background:rgba(143,207,122,.5);height:8px"></i>${T('melhor época')}</span>`:''}</div>`;
   return h; }
 
