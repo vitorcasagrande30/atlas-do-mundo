@@ -89,7 +89,7 @@ def owid(slug, col=None):
     for r in csv.DictReader(io.StringIO(raw('https://ourworldindata.org/grapher/%s.csv?v=1&csvType=full&useColumnShortNames=true' % slug))):
         c = MAP.get(r.get('code') or r.get('Code'), r.get('code') or r.get('Code')); k = col or [x for x in r if x.lower() not in ('entity', 'code', 'year')][0]
         if c in NAMES and r[k] not in ('', None): D.setdefault(c, {})[int(r.get('year') or r.get('Year'))] = float(r[k])
-    if len(D) < 80: raise RuntimeError(slug + ': poucos países')
+    if len(D) < 30: raise RuntimeError(slug + ': poucos países')
     return D
 _C = {}
 def memo(k, f):
@@ -272,6 +272,56 @@ def medalhas(porhab):
 COPAS = {1930: 'URY', 1934: 'ITA', 1938: 'ITA', 1950: 'URY', 1954: 'DEU', 1958: 'BRA', 1962: 'BRA', 1966: 'GBR', 1970: 'BRA', 1974: 'DEU', 1978: 'ARG', 1982: 'ITA', 1986: 'ARG', 1990: 'DEU', 1994: 'BRA', 1998: 'FRA', 2002: 'BRA', 2006: 'ITA', 2010: 'ESP', 2014: 'DEU', 2018: 'FRA', 2022: 'ARG', 2026: 'ESP'}
 def copas():
     return {c: {y: sum(1 for a, w in COPAS.items() if a <= y and w == c) for y in range(1930, max(max(COPAS), NOW) + 1)} for c in NAMES}
+def wb(ind, fonte=None, d0=1990):
+    """Banco Mundial, qualquer indicador: {ISO:{ano:valor}}. fonte=28 é o Global Findex."""
+    D = {}; pg = 1
+    while True:
+        j = json.loads(raw('https://api.worldbank.org/v2/country/all/indicator/%s?format=json&per_page=20000&page=%d' % (ind, pg) + ('&source=%d' % fonte if fonte else '&date=%d:%d' % (d0, NOW))))
+        for r in j[1] or []:
+            c = r['countryiso3code'] or r['country']['id']; c = MAP.get(c, c)
+            if c in NAMES and r['value'] is not None: D.setdefault(c, {})[int(r['date'])] = float(r['value'])
+        if pg >= j[0]['pages']: break
+        pg += 1
+    if len(D) < 40: raise RuntimeError(ind + ': poucos países')
+    return D
+def por_hab(D, mult=1e6):
+    P = memo('popserie', lambda: wb('SP.POP.TOTL'))
+    return {c: {y: v / P[c][y] * mult for y, v in ys.items() if y in P.get(c, {})} for c, ys in D.items()}
+# catálogo GCAT (Jonathan McDowell, CC BY): códigos de país próprios
+GCAT = {'UK': 'GBR', 'J': 'JPN', 'F': 'FRA', 'D': 'DEU', 'I': 'ITA', 'E': 'ESP', 'L': 'LUX', 'S': 'SWE', 'N': 'NOR', 'B': 'BEL', 'P': 'PRT', 'T': 'THA', 'DK': 'DNK', 'NL': 'NLD', 'CH': 'CHE', 'A': 'AUT', 'SF': 'FIN', 'H': 'HUN', 'PL': 'POL', 'CZ': 'CZE', 'GR': 'GRC', 'TR': 'TUR', 'IL': 'ISR', 'IR': 'IRN', 'KR': 'KOR', 'KP': 'PRK', 'TW': 'TWN', 'HK': 'HKG', 'UAE': 'ARE', 'SU': 'RUS'}   # União Soviética conta como Rússia, como nas armas
+def gcat_iso(s):
+    s = s.strip()
+    if s in GCAT: return GCAT[s] if GCAT[s] in NAMES else None
+    return iso(a2=s) if len(s) == 2 else None
+def gcat_tsv(u):
+    L = [l.rstrip('\n').split('\t') for l in rawb('https://planet4589.org/space/gcat/tsv/' + u, ua=NAV, tries=30).decode('utf-8', 'replace').split('\n') if l and not l.startswith('# ')]
+    h = [x.strip().lstrip('#') for x in L[0]]
+    return h, [r for r in L[1:] if len(r) >= len(h) - 2]
+def lancamentos():
+    """Lançamentos orbitais bem-sucedidos por ano, pelo país da organização que lançou (os da Arianespace contam para a França; os da Rocket Lab na Nova Zelândia, para a Nova Zelândia; os soviéticos, para a Rússia)."""
+    ho, O = gcat_tsv('tables/orgs.tsv'); org = {r[0].strip(): r[2].strip() for r in O}
+    h, R = gcat_tsv('launch/launch.tsv'); iA = h.index('Agency'); iC = h.index('LaunchCode'); iD = h.index('Launch_Date')
+    D = {}; fora = {}
+    for r in R:
+        if not r[iC].strip().startswith('OS'): continue
+        y = int(r[iD].strip()[:4]); st = org.get(r[iA].strip().split('/')[0], '?'); c = gcat_iso(st)
+        if c: D.setdefault(c, {}); D[c][y] = D[c].get(y, 0) + 1
+        else: fora[st] = fora.get(st, 0) + 1
+    print('  lançamentos sem país de hoje:', sorted(fora.items(), key=lambda x: -x[1])[:8])
+    y0 = min(min(v) for v in D.values())
+    return {c: {y: D.get(c, {}).get(y, 0) for y in range(y0, NOW + 1)} for c in NAMES}
+def satelites(sem_starlink):
+    """Satélites ativos hoje, pelo país do dono (GCAT). Organizações internacionais (ESA, Eutelsat, Intelsat…) não entram em nenhum país."""
+    h, R = memo('gcatsat', lambda: gcat_tsv('derived/currentcat.tsv')); iA = h.index('Active'); iS = h.index('State'); iN = h.index('Name')
+    D = {}; fora = {}
+    for r in R:
+        if r[iA].strip() != 'A' or (sem_starlink and r[iN].strip().startswith('Starlink')): continue
+        c = gcat_iso(r[iS])
+        if c: D[c] = D.get(c, 0) + 1
+        else: fora[r[iS].strip()] = fora.get(r[iS].strip(), 0) + 1
+    if not sem_starlink: print('  satélites sem país de hoje:', sorted(fora.items(), key=lambda x: -x[1])[:10])
+    if len(D) < 50: raise RuntimeError('GCAT: poucos países')
+    return {c: {NOW: D.get(c, 0)} for c in NAMES}
 PACOTES = {
   'saude': {
     'obes':  lambda: pack(who('NCD_BMI_30A'), 1),                                # adultos com obesidade, %, padronizado por idade
@@ -299,6 +349,24 @@ PACOTES = {
     'medal': lambda: pack(medalhas(True), 2),                                    # medalhas olímpicas por milhão de habitantes
     'medal_t': lambda: pack(medalhas(False), 0),
     'copas': lambda: pack(copas(), 0),                                           # títulos da Copa do Mundo, acumulados
+  },
+  'tec': {
+    'ped': lambda: pack({c: {y: v for y, v in ys.items() if 0 < v < 10} for c, ys in wb('GB.XPD.RSDV.GD.ZS').items()}, 2),                             # gasto com pesquisa e desenvolvimento, % do PIB (UNESCO)
+    'ped_p': lambda: pack(wb('SP.POP.SCIE.RD.P6'), 0),                           # pesquisadores por milhão de habitantes
+    'pat': lambda: pack(por_hab(memo('pat', lambda: wb('IP.PAT.RESD', d0=1980))), 1),   # pedidos de patente de residentes por milhão de habitantes (OMPI)
+    'pat_t': lambda: pack(memo('pat', lambda: wb('IP.PAT.RESD', d0=1980)), 0),
+    'hitec': lambda: pack(wb('TX.VAL.TECH.MF.ZS', d0=2007), 1),                  # alta tecnologia, % das exportações de manufaturados
+    'hitec_u': lambda: pack({c: {y: v / 1e9 for y, v in ys.items()} for c, ys in wb('TX.VAL.TECH.CD', d0=2007).items()}, 2),   # em US$ bilhões
+    'conta': lambda: pack(wb('account.t.d', 28, 2011), 1),                       # Findex: adultos com conta
+    'conta_pg': lambda: pack(wb('g20.any', 28, 2011), 1),                        # fizeram ou receberam pagamento digital
+    'conta_lj': lambda: pack(wb('merchant.pay', 28, 2011), 1),                   # pagaram comerciante de forma digital
+    'conta_mm': lambda: pack(wb('mobileaccount.t.d', 28, 2011), 1),              # conta de dinheiro pelo celular
+    'conta_cel': lambda: pack(wb('con1', 28, 2011), 1),                          # têm celular próprio
+    'frota': lambda: pack(owid('share-car-stocks-electric'), 2),                 # elétricos (puros e plug-in), % dos carros em circulação (IEA)
+    'frota_t': lambda: pack({c: {y: v / 1e3 for y, v in ys.items()} for c, ys in owid('electric-car-stocks').items()}, 1),   # milhares de carros
+    'lanc': lambda: pack(lancamentos(), 0),
+    'sat': lambda: pack(satelites(False), 0),
+    'sat_s': lambda: pack(satelites(True), 0),
   },
 }
 if __name__ == '__main__':
