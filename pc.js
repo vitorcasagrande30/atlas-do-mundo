@@ -100,17 +100,17 @@
   } }catch(e){ console.warn('pc depen',e); }
 
   // ================================================================ 3. Gasto social público (saúde, educação, proteção social): as mesmas fontes da foto de hoje, ano a ano
-  // DESLIGADO em 29/12/2026: a conferência dos números reprovou d/pc_gsoc.js (valores absurdos na fonte e degrau na série de educação,
+  // Desligado e religado em 29/12/2026: a conferência dos números reprovou d/pc_gsoc.js (valores absurdos na fonte e degrau na série de educação,
   // p. ex. EUA 5,4% em 2021 e 6,9% em 2022). Com GSOC_ON=false o mapa segue como foto de hoje: sem linha do tempo, sem baixar o pacote, sem mexer na foto.
-  const GSOC_ON=false;
+  const GSOC_ON=true;      // religado em 29/12/2026: a série vem limpa de tools/passado_c.py (limpa), com a mesma regra para todos
   try{ if(GSOC_ON && MODE('gsoc')){
     const T={
-      note:['Antes de 2025: o valor do ano ou o mais recente dos três anos anteriores, pilar por pilar; saúde desde 2000, educação e proteção social desde 1980.',
-            'Before 2025: the figure for the year, or the latest within the previous three years, pillar by pillar; health since 2000, education and social protection since 1980.',
-            'Antes de 2025: el valor del año o el más reciente de los tres años anteriores, pilar por pilar; salud desde 2000, educación y protección social desde 1980.',
-            'Avant 2025 : la valeur de l’année ou la plus récente des trois années précédentes, pilier par pilier ; santé depuis 2000, éducation et protection sociale depuis 1980.',
-            'Vor 2025: der Wert des Jahres oder der jüngste der drei Jahre davor, Säule für Säule; Gesundheit seit 2000, Bildung und Sozialschutz seit 1980.',
-            'Prima del 2025: il valore dell’anno o il più recente dei tre anni precedenti, pilastro per pilastro; sanità dal 2000, istruzione e protezione sociale dal 1980.'],
+      note:['Antes de 2025: o valor do ano ou o mais recente dos três anos anteriores, pilar por pilar; saúde desde 2000, educação e proteção social desde 1980. Valores que não são medição (zero, saúde ou educação acima de 25% do PIB, queda isolada que volta no ano seguinte) ficam de fora, com a mesma regra para todos.',
+            'Before 2025: the figure for the year, or the latest within the previous three years, pillar by pillar; health since 2000, education and social protection since 1980. Values that are not measurements (zero, health or education above 25% of GDP, an isolated drop that bounces back the next year) are left out, with the same rule for all.',
+            'Antes de 2025: el valor del año o el más reciente de los tres años anteriores, pilar por pilar; salud desde 2000, educación y protección social desde 1980. Los valores que no son medición (cero, salud o educación por encima del 25% del PIB, caída aislada que vuelve al año siguiente) quedan fuera, con la misma regla para todos.',
+            'Avant 2025 : la valeur de l’année ou la plus récente des trois années précédentes, pilier par pilier ; santé depuis 2000, éducation et protection sociale depuis 1980. Les valeurs qui ne sont pas des mesures (zéro, santé ou éducation au-delà de 25 % du PIB, chute isolée qui revient l’année suivante) sont écartées, avec la même règle pour tous.',
+            'Vor 2025: der Wert des Jahres oder der jüngste der drei Jahre davor, Säule für Säule; Gesundheit seit 2000, Bildung und Sozialschutz seit 1980. Werte, die keine Messung sind (null, Gesundheit oder Bildung über 25 % des BIP, ein einzelner Einbruch, der im Folgejahr zurückkehrt), bleiben draußen, mit derselben Regel für alle.',
+            'Prima del 2025: il valore dell’anno o il più recente dei tre anni precedenti, pilastro per pilastro; sanità dal 2000, istruzione e protezione sociale dal 1980. I valori che non sono misure (zero, sanità o istruzione oltre il 25% del PIL, calo isolato che rientra l’anno dopo) restano fuori, con la stessa regola per tutti.'],
       h:['Os três pilares em','The three pillars in','Los tres pilares en','Les trois piliers en','Die drei Säulen','I tre pilastri nel'],
       k:{h:['Saúde','Health','Salud','Santé','Gesundheit','Sanità'], e:['Educação','Education','Educación','Éducation','Bildung','Istruzione'], p:['Proteção social','Social protection','Protección social','Protection sociale','Sozialschutz','Protezione sociale']},
       s:{o:['OCDE','OECD','OCDE','OCDE','OECD','OCSE'], g:['FMI, governo geral','IMF, general government','FMI, gobierno general','FMI, administrations publiques','IWF, Gesamtstaat','FMI, amministrazioni pubbliche'],
@@ -220,6 +220,83 @@
         place(el,b);
       }catch(e){ console.warn('pc conc',e); } return r; };
   } }catch(e){ console.warn('pc conc',e); }
+
+  // ================================================================ 7. Imposto sobre o lucro das empresas (Tax Foundation, a mesma fonte da foto): 1980 até a edição mais nova
+  // Só a vista "Empresas" tem passado; renda e herança seguem como foto. O valor de hoje passa a ser o último ano da série (decisão do Vítor, 29/12/2026).
+  try{ if(MODE('imposto')){
+    const N=['Empresas: série anual de {a} a {b}, alíquota de cada ano (edição de {b} da Tax Foundation).',
+             'Companies: annual series from {a} to {b}, the rate in force each year ({b} edition of the Tax Foundation data).',
+             'Empresas: serie anual de {a} a {b}, tipo de cada año (edición {b} de la Tax Foundation).',
+             'Sociétés : série annuelle de {a} à {b}, taux de chaque année (édition {b} de la Tax Foundation).',
+             'Unternehmen: jährliche Reihe von {a} bis {b}, Satz des jeweiligen Jahres (Ausgabe {b} der Tax Foundation).',
+             'Imprese: serie annuale dal {a} al {b}, aliquota di ogni anno (edizione {b} della Tax Foundation).'][LI];
+    let IM=null; const m=MODE('imposto'), h0=HSER.imposto, corp=()=>st.ricoV==='c';
+    const at=(iso,y)=>{ const a=IM&&IM.c[iso]; if(!a) return null; const j=Math.min(a.length-1, Math.round(y)-IM.y0); for(let i=j, n=0; i>=0 && n<=0; i--, n++) if(a[i]!=null) return [a[i], IM.y0+i]; return null; };
+    const last=iso=>{ const a=IM&&IM.c[iso]; if(!a) return null; let j=a.length-1; while(j>=0 && a[j]==null) j--; return j>=0? [a[j], IM.y0+j] : null; };
+    HSER.imposto=(rid,y)=>{ if(!corp() || !IM || y==null) return h0(rid,y); const q=R[rid]; if(!q) return null; if(hid(q.iso)) return y>=IM.yN? h0(rid,y) : null; const v= y>=IM.yN? last(q.iso) : at(q.iso,y); return v? v[0] : null; };
+    { const d0=dataYear; dataYear=function(rid,mode,y=st.year){ if(mode==='imposto' && corp() && IM && R[rid]){ const v= y>=IM.yN? last(R[rid].iso) : at(R[rid].iso,y); return v&&v[1]!==Math.round(y)? v[1] : null; } return d0.apply(this,arguments); }; }
+    // a faixa de anos existe só na vista Empresas
+    const sync=()=>{ if(!IM) return false; const on=corp(), had=!FIXED.has('imposto'); if(on){ TLR.imposto=[IM.y0r,IM.yN,IM.yN]; FIXED.delete('imposto'); LATE.imposto=1; } else { FIXED.add('imposto'); delete TLR.imposto; } return on!==had; };
+    const src=Object.getOwnPropertyDescriptor(m,'src'); Object.defineProperty(m,'src',{configurable:true,enumerable:true,get:()=>{ let s=String(src.get? src.get.call(m) : src.value||''); if(corp() && IM) s=s.replace(/,?\s*2023\.?\s*$/,'.')+' '+N.replace('{a}',IM.y0r).replace(/\{b\}/g,IM.yN); return s; }});
+    try{ Object.defineProperty(DCM.imposto,2,{configurable:true,get:()=>st.ricoV==='h'? '2020' : st.ricoV==='c'? String(IM? IM.yN : 2023) : '2026'}); }catch(e){}
+    need('imposto',['pc_imposto']);
+    chunk('pc_imposto',d=>{ IM=d; window.PC_IMPOSTO=d; const n={}; let tot=0; for(const i in d.c){ tot++; d.c[i].forEach((v,j)=>{ if(v!=null) n[d.y0+j]=(n[d.y0+j]||0)+1; }); }
+      d.y0r=d.y0; for(let y=d.y0;y<=d.yN;y++){ if((n[y]||0)>=tot/3){ d.y0r=y; break; } }       // a faixa começa quando um terço dos países já tem alíquota
+      fresh(); sync(); if(st.mode==='imposto' && corp() && st.year===2025) st.year=d.yN; redo('imposto'); });
+    // o cartão "Para quem tem dinheiro" e a foto usam o mesmo último ano da série
+    const fresh=()=>{ if(!IM || !RDX || RDX._pc) return; RDX._pc=1; for(const iso in IM.c){ const v=last(iso); if(v) RDX.corp[iso]=[v[0],v[1]]; } };
+    let RDX=null; { const a1=applyChunk; applyChunk=function(n,d){ if(n==='rico') RDX=d; const r=a1.apply(this,arguments); if(n==='rico') try{ fresh(); }catch(e){} return r; }; }
+    const l0=legend; legend=function(){ let ch=false; try{ if(st.mode==='imposto') ch=sync(); }catch(e){} const r=l0.apply(this,arguments); if(ch) setTimeout(()=>{ try{ if(corp() && st.year===2025) setYear(IM.yN); tlDraw(); }catch(e){} },0); return r; };
+  } }catch(e){ console.warn('pc imposto',e); }
+
+  // ================================================================ 8. Parceiro líder e principal produto (CEPII BACI, HS92, ano a ano desde 1995)
+  // Parceiro: a mesma regra da foto (China, EUA ou UE — os 27 de hoje — se a maior fatia passar de 20%; senão diversificado), agora na BACI até o último ano.
+  // Produto: o código de 4 dígitos que mais rende em cada ano; o último ano segue sendo o da foto de hoje (BACI HS22).
+  try{ if(MODE('parceiro') || MODE('produto')){
+    const T={
+      np:['Série de {a} a {b} na base BACI do CEPII (HS92): a regra do mapa aplicada a cada ano, com a União Europeia contada sempre com os 27 países de hoje.',
+          'Series from {a} to {b} in CEPII’s BACI database (HS92): the map’s rule applied to each year, with the European Union always counted as today’s 27 members.',
+          'Serie de {a} a {b} en la base BACI del CEPII (HS92): la regla del mapa aplicada a cada año, con la Unión Europea contada siempre con los 27 países de hoy.',
+          'Série de {a} à {b} dans la base BACI du CEPII (SH92) : la règle de la carte appliquée à chaque année, l’Union européenne comptée toujours avec ses 27 membres actuels.',
+          'Reihe von {a} bis {b} in der BACI-Datenbank des CEPII (HS92): die Regel der Karte für jedes Jahr, die EU stets mit den heutigen 27 Mitgliedern.',
+          'Serie dal {a} al {b} nella banca dati BACI del CEPII (SH92): la regola della mappa applicata a ogni anno, con l’Unione europea contata sempre con i 27 paesi di oggi.'],
+      nh:['Antes de {b}: o produto (código de 4 dígitos) que mais rendeu em cada ano desde {a}, na base BACI do CEPII em HS92, para a série ser comparável.',
+          'Before {b}: the product (4-digit code) that earned most in each year since {a}, in CEPII’s BACI database in HS92, so the series is comparable.',
+          'Antes de {b}: el producto (código de 4 dígitos) que más rindió cada año desde {a}, en la base BACI del CEPII en HS92, para que la serie sea comparable.',
+          'Avant {b} : le produit (code à 4 chiffres) qui a le plus rapporté chaque année depuis {a}, dans la base BACI du CEPII en SH92, pour une série comparable.',
+          'Vor {b}: das Produkt (vierstelliger Code) mit dem höchsten Erlös in jedem Jahr seit {a}, in der BACI-Datenbank des CEPII in HS92, damit die Reihe vergleichbar ist.',
+          'Prima del {b}: il prodotto (codice a 4 cifre) che ha reso di più ogni anno dal {a}, nella banca dati BACI del CEPII in SH92, perché la serie sia confrontabile.'],
+      tp:['Maior comprador em','Largest buyer in','Mayor comprador en','Premier acheteur en','Größter Abnehmer','Primo acquirente nel'],
+      g3:['Maior fatia entre China, EUA e UE','Largest share among China, US and EU','Mayor cuota entre China, EE. UU. y UE','Part la plus forte entre Chine, États-Unis et UE','Größter Anteil unter China, USA und EU','Quota maggiore tra Cina, USA e UE'],
+      th:['Principal produto em','Main product in','Producto principal en','Premier produit en','Wichtigstes Produkt','Prodotto principale nel'],
+      of:['das exportações','of exports','de las exportaciones','des exportations','der Exporte','delle esportazioni']
+    }, t=k=>T[k][LI];
+    let CX=null; const CAT={c:'chn',u:'usa',e:'eu',o:'out'};
+    const at=(iso,y)=>{ const c=CX&&CX.c[iso]; if(!c) return null; const j=Math.round(y)-c.a; if(j<0||j>=c.p.length||c.p[j]==='-') return null; return {y:Math.round(y),p:c.p[j],f:c.f[j],t:c.t[j],ts:c.ts[j],h:c.h[j],hs:c.hs[j]}; };
+    const nmC=x=>{ try{ return (DATA.names&&DATA.names[x==='TWN'&&!DATA.names.TWN? 'S19' : x])||x; }catch(e){ return x; } };
+    const hn=h=>{ try{ return hsName(String(h).padStart(4,'0')); }catch(e){ return String(h); } };
+    if(MODE('parceiro')){ const h0=HSER.parceiro;
+      HSER.parceiro=(rid,y)=>{ if(!CX || y==null) return h0? h0(rid,y) : undefined; const q=R[rid]; if(!q) return null; if(hid(q.iso)) return null; const x=at(q.iso,Math.min(y,CX.yN)); return x? CAT[x.p] : null; };
+      need('parceiro',['pc_comex']); }
+    if(MODE('produto')){ const h0=HSER.produto;
+      HSER.produto=(rid,y)=>{ if(!CX || y==null || y>=CX.yN) return h0? h0(rid,y) : undefined; const q=R[rid]; if(!q) return null; if(hid(q.iso)) return null; const x=at(q.iso,y); return x&&x.h!=null? hsFam(String(x.h).padStart(4,'0')) : null; };
+      need('produto',['pc_comex']); }
+    chunk('pc_comex',d=>{ CX=d; window.PC_COMEX=d;
+      if(MODE('parceiro')){ TLR.parceiro=[d.y0,d.yN,d.yN]; FIXED.delete('parceiro'); DCM.parceiro=['obs',String(d.yN)]; srcNote('parceiro', t('np').replace('{a}',d.y0).replace('{b}',d.yN), /Banco Mundial \(WITS\)[^.]*\.|World Bank \(WITS\)[^.]*\.|Banco Mundial \(WITS\)[^.]*\.|Banque mondiale \(WITS\)[^.]*\.|Weltbank \(WITS\)[^.]*\.|Banca Mondiale \(WITS\)[^.]*\./); }
+      if(MODE('produto')){ TLR.produto=[d.y0,d.yN,d.yN]; FIXED.delete('produto'); srcNote('produto', t('nh').replace('{a}',d.y0).replace('{b}',d.yN)); }
+      redo(st.mode==='produto'? 'produto' : 'parceiro'); });
+    { const d0=dataYear; dataYear=function(rid,mode,y=st.year){ if((mode==='parceiro'||mode==='produto') && CX && R[rid]) return null; return d0.apply(this,arguments); }; }
+    const p0=panel; panel=function(){ const r=p0.apply(this,arguments); try{
+        if((st.mode!=='parceiro' && st.mode!=='produto') || !CX) return r; const el=document.getElementById('region'); if(!el) return r;
+        const q=st.sel&&R[st.sel]; if(!q||st.tp||st.city||st.esel||hid(q.iso)) return r; if(el.querySelector('.pcc')) return r; const y=Math.round(st.year);
+        if(st.mode==='produto' && y>=CX.yN) return r; const x=at(q.iso,Math.min(y,CX.yN)); if(!x) return r;
+        const b=document.createElement('div'); b.className='evc pcc';
+        b.innerHTML= st.mode==='parceiro'
+          ? `<div class="pcr"><span>${t('tp')} ${x.y}</span><b>${nmC(x.t)}${x.ts!=null? ' · '+nf(x.ts)+'%' : ''}</b></div><div class="pcr"><span>${t('g3')}</span><b>${nf(x.f)}%</b></div>`
+          : `<div class="pcr"><span>${t('th')} ${x.y}</span><b>${hn(x.h)}</b></div><div class="pcr"><span>${t('of')}</span><b>${nf(x.hs)}%</b></div>`;
+        place(el,b);
+      }catch(e){ console.warn('pc comex',e); } return r; };
+  } }catch(e){ console.warn('pc comex',e); }
 
   try{ if(TLR[st.mode]) tlDraw(); }catch(e){}
 })();

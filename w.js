@@ -33,7 +33,7 @@
   const a0=applyChunk; applyChunk=function(n,d){ if(n==='rico'){ RD=d; return; } return a0.apply(this,arguments); };
   const pc=v=>nf(v, v%1? 1 : 0)+'%';
   const m={k:'imposto',type:'num',label:T('l'),unit:'%',fmt:pc,tick:v=>v+'%',stops:MODE('trib')? MODE('trib').stops : MODE('pib').stops};
-  Object.defineProperties(m,{title:{get:()=>T('t'+st.ricoV),enumerable:true},desc:{get:()=>T('d'),enumerable:true},src:{get:()=>T(st.ricoV==='p'?'sp':st.ricoV==='h'?'sh':'sc'),enumerable:true},dom:{get:()=>st.ricoV==='c'? [0,40] : [0,60],enumerable:true}});
+  Object.defineProperties(m,{title:{get:()=>T('t'+st.ricoV),enumerable:true,configurable:true},desc:{get:()=>T('d'),enumerable:true,configurable:true},src:{get:()=>T(st.ricoV==='p'?'sp':st.ricoV==='h'?'sh':'sc'),enumerable:true,configurable:true},dom:{get:()=>st.ricoV==='c'? [0,40] : [0,60],enumerable:true,configurable:true}});
   MODES.push(m); IC.imposto='<path d="M4 20h16M6 20V10M10 20V6M14 20v-8M18 20V4"/><circle cx="18" cy="4" r="1.500"/>'; NUM_MODES.push('imposto'); HKEY.imposto='imposto'; IDX.imposto={d:T('d'),c:T('how'),f:''}; FIXED.add('imposto'); NEED.imposto=['rico']; DCM.imposto=['obs','2025'];
   HSER.imposto=rid=>{ if(!RD) return null; const x=(st.ricoV==='p'? RD.pit : st.ricoV==='h'? (RD.her||{}) : RD.corp)[R[rid].iso]; return x? x[0] : null; };
   DCM.imposto=['obs', rid=>{ if(!RD) return null; const x=(st.ricoV==='p'? RD.pit : st.ricoV==='h'? (RD.her||{}) : RD.corp)[R[rid]&&R[rid].iso]; return x? String(x[1]) : null; }, '2025']; Object.defineProperty(DCM.imposto,2,{get:()=>st.ricoV==='h'? '2020' : st.ricoV==='c'? '2023' : '2026'});
