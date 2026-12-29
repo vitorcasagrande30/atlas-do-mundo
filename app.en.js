@@ -1744,7 +1744,7 @@ FIXED.clear(); MODES.forEach(m=>{ if(!TLR[m.k]) FIXED.add(m.k); });
 // ---------------- 3. classes de dado de cada modo
 const yOf = f => rid => { const v=rid&&R[rid]? f(R[rid].iso, rid) : null; return v? String(v) : null; };
 Object.assign(DCM, {
-  pib:['ofi','2025'], divida:['ofi','2025'], cresc:['obs','2025'], gini:['obs',yOf((iso,rid)=>dataYear(rid,'gini')),'latest available year'], classe:['calc','2025'], custo:['calc','nov/2026'],
+  pib:['ofi','2025'], divida:['ofi','2025'], cresc:['obs','2025'], gini:['obs',yOf((iso,rid)=>dataYear(rid,'gini')),'latest available year'], classe:['calc','2025'], custo:['calc','Nov 2026'],
   dep:['calc','2019 to 2024'], econ:['calc','2024'], indus:['obs','2026'], eg:['calc','2024'], peso:['obs','2025'], fluxo:['obs','2023 and 2024'], abert:['obs',yOf(iso=>(EG.xs[iso]||[])[1]),'2024'], saldo:['obs',yOf(iso=>(EG.ca[iso]||[])[1]),'2024'],
   popt:['ofi','2025'], dens:['ofi','2025'], pop:['ofi','2025'], idade:['ofi','2025'], mediana:['ofi','2025'], fec:['ofi','2025'], vida:['ofi','2025'], migr:['ofi','2025'],
   pobreza:['obs','latest available year'], regime:['obs',String(TLR.democ[1])], democ:['obs',String(TLR.democ[1])], sistema:['obs','2025'], estab: WG? ['obs',String(WG.years[WG.years.length-1])] : ['calc','2024'], bloco:['calc','2020 to 2025'],
@@ -1861,7 +1861,7 @@ flowTip = function(d){ const v=d.v[0]/5*1e6, nm=k=>DATA.names[k]||k;
 const fmtOf = (k,v) => { const m=MODE(k); return v==null? '—' : m.type==='cat'? (CATS[k][v]||[v])[0] : m.fmt(v); };
 // gráfico pequeno do indicador aberto: série observada em linha cheia, projeção oficial em tracejado
 spark = function(id){ const m=MODE(st.mode), t=tlOf(); if(!t || m.type==='cat') return ''; const [a,b,o]=t, stp= b-a>110? 5 : 1, pts=[]; for(let y=a;y<=b;y+=stp){ const v=val(id,st.mode,'base',y); if(v!=null&&isFinite(v)) pts.push([y,v]); } if(pts.length<2) return '';
-  const W=308,H=96,P=6, vs2=pts.map(p=>p[1]); let lo=Math.min(...vs2), hi=Math.max(...vs2); if(hi-lo<1e-6){ hi+=1; lo-=1; } const pad=(hi-lo)*.12; lo-=pad; hi+=pad;
+  const W=308,H=96,P=6, vs2=pts.map(p=>p[1]); let lo=Math.min(...vs2), hi=Math.max(...vs2); if(hi-lo<1e-6){ if(lo>=0){ lo=Math.max(0,lo-1); hi=lo+3; } else { hi+=1; lo-=1; } } const pad=(hi-lo)*.12; lo-=pad; hi+=pad;
   const X=y=>P+(y-a)/(b-a)*(W-2*P), Y=v=>H-P-(v-lo)/(hi-lo)*(H-2*P), path=q=>q.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
   const cut= o==null? a-1 : o, obs=pts.filter(p=>p[0]<=cut), prj=pts.filter(p=>p[0]>=Math.min(cut, b)); const cv=val(id,st.mode), cx=X(clampY(st.year,a,b));
   let g=`<svg class="spark" viewBox="0 0 ${W} ${H}">`; [0.25,.5,.75].forEach(q=>g+=`<line x1="${P}" x2="${W-P}" y1="${P+q*(H-2*P)}" y2="${P+q*(H-2*P)}" stroke="rgba(255,240,210,.07)"/>`);
@@ -2274,7 +2274,7 @@ spark = function(id){ const m=MODE(st.mode), t=tlOf(), SN = v => (typeof TBASE!=
   const W=308, H=132, PL=44, PR=8, PT=10, PB=20, vals=pts.map(p=>p[1]), srt=vals.slice().sort((x,y)=>x-y), q=f=>srt[Math.min(srt.length-1, Math.floor(f*srt.length))];
   let lo=srt[0], hi=srt[srt.length-1], clip=null; const p75=q(.75), p25=q(.25), thr=p75+4*Math.max(1e-9, p75-p25, Math.abs(p75)*.25), over=pts.filter(p=>p[1]>thr);
   if(pts.length>=8 && hi>0 && hi>thr*2.5 && over.length<=pts.length*.25){ const pk=pts.find(p=>p[1]===hi); clip=[pk[0], hi, over[0][0], over[over.length-1][0]]; hi=thr; }
-  if(hi-lo<1e-6){ hi+=1; lo-=1; }
+  if(hi-lo<1e-6){ if(lo>=0){ lo=Math.max(0,lo-1); hi=lo+3; } else { hi+=1; lo-=1; } }
   // marcas redondas no eixo
   const raw=(hi-lo)/3, mag=Math.pow(10, Math.floor(Math.log10(raw))), st2=[1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=raw)||raw; let y0=Math.floor(lo/st2)*st2, y1=Math.ceil(hi/st2)*st2; if(lo>=0 && y0<0) y0=0;
   const X=y=>PL+(y-a)/(b-a)*(W-PL-PR), Y=v=>H-PB-(Math.min(v,y1)-y0)/(y1-y0)*(H-PT-PB), path=qq=>qq.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
@@ -2379,10 +2379,11 @@ const pxP = () => { const p=pxBase(); if(!p || !st.pxs || !p.s || !p.s[st.pxs]) 
 const PXSIDE = {pxexp:'x', pximp:'m', pxprod:'q'};
 const pxVal = (iso, side) => { const p=pxP(); if(!p) return null; if(side==='x'){ const v=p.x[iso]; return v? v[0] : null; } if(side==='m'){ const v=p.m[iso]; return v==null? null : v; } const v=p.q&&p.q[iso]; return v==null? null : v; };
 const pxMax = side => { const p=pxP(); if(!p) return 1000; let mx=0; const o= side==='x'? p.x : side==='m'? p.m : (p.q||{}); for(const k in o){ const v= side==='x'? o[k][0] : o[k]; if(v>mx) mx=v; } return mx||1000; };
+const pxQN = x=>({"arroz em casca": "paddy rice", "café verde": "green coffee", "açúcar bruto": "raw sugar", "cacau em amêndoa": "cocoa beans", "algodão em caroço": "seed cotton", "vinho": "wine"})[x]||x;   // nome do que a FAO mede (cacau em amêndoa, arroz em casca…), na língua da página
 const pxName = () => { const p=pxP(); return p? p.n : 'produto'; };
 const tonK = v => v>=1000? nf(v/1000, v>=1e4? 0 : 1)+' M t' : nf(v)+' K t';
 const PXSTOPS=['#1b2230','#2f4a5f','#3f7f7a','#8fb86a','#e3c35a','#f6e8b0'];
-const pxMode = (k, label, verbo, desc) => ({k, label, get title(){ return verbo+': '+pxName().toLowerCase(); }, unit: k==='pxprod'? 'thousand metric tons per year' : 'US$ per year', desc, type:'num', log:true,
+const pxMode = (k, label, verbo, desc) => ({k, label, get title(){ const p=pxP(); return verbo+': '+(k==='pxprod'&&p&&p.qn? pxQN(p.qn) : pxName().toLowerCase()); }, unit: k==='pxprod'? 'thousand metric tons per year' : 'US$ per year', desc, type:'num', log:true,
   get dom(){ const mx=pxMax(PXSIDE[k]); return [Math.max(k==='pxprod'? 1 : 1, mx/3000), mx]; }, stops:PXSTOPS, fmt: k==='pxprod'? tonK : usdMi, tick: k==='pxprod'? (v=>v>=1000? nf(v/1000)+' M t' : nf(v)+' K t') : (v=>v>=1000? nf(v/1000)+'B' : nf(v)+'M'),
   src: k==='pxprod'? 'FAO, FAOSTAT, crop and livestock production, latest available year (2023 or 2024). CC BY 4.0 license. Production data exist only for agricultural products.' : 'CEPII, BACI database (January 2026 version), built on UN Comtrade. Goods, 2024; the latest year may still be revised. Value declared in trade between countries.'});
 MODES.push(pxMode('pxexp','Who exports','Who exports','Choose a product and see how much of it each country sells abroad in a year. The arcs are the largest flows: they leave in gold from the seller and arrive in teal at the buyer. Tap a country to see who it sells to.'),
@@ -2410,7 +2411,7 @@ const _legend44 = legend;
 legend = function(){ _legend44(); if(!PXSIDE[st.mode]) return; const el=document.getElementById('legend'), p0=el&&el.querySelector('h3 + p'); if(!p0) return; const D=PXD(), p=pxP(), onlyQ= st.mode==='pxprod';
   const box=document.createElement('div'); box.className='pxpick';
   box.innerHTML=`<label>Product</label><select id="pxSel">${D.g.map(([g,ks])=>{ const o=ks.filter(k=>D.p[k] && (!onlyQ || D.p[k].q)).map(k=>`<option value="${k}" ${k===st.pxk?'selected':''}>${D.p[k].n}</option>`).join(''); return o? `<optgroup label="${g}">${o}</optgroup>` : ''; }).join('')}</select>`+
-    (p? `<div class="pxw">${st.mode==='pxprod'? (p.q? `Data from ${p.qy}${p.qn? ' · measured as '+p.qn : ''}.` : 'No production data for this product.') : `World trade in this product in ${D.y}: <b>${usdMi(p.w)}</b>.`}</div>` : '<div class="pxw">Loading products…</div>');
+    (p? `<div class="pxw">${st.mode==='pxprod'? (p.q? `Data from ${p.qy}${p.qn? ' · measured as '+pxQN(p.qn) : ''}.` : 'No production data for this product.') : `World trade in this product in ${D.y}: <b>${usdMi(p.w)}</b>.`}</div>` : '<div class="pxw">Loading products…</div>');
   p0.insertAdjacentElement('afterend', box); const s=box.querySelector('#pxSel'); if(s) s.onchange=()=>pxSet(s.value); };
 // ficha: fatia do mundo e parceiros no produto
 const _panel44 = panel;
