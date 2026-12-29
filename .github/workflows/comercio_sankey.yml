@@ -1,0 +1,28 @@
+name: Sankey de comércio (CEPII BACI)
+on:
+  schedule:
+    - cron: '23 16 26 * *'
+  workflow_dispatch:
+  push:
+    paths: ['tools/comercio_sankey.py']
+permissions:
+  contents: write
+concurrency: comercio_sankey
+jobs:
+  comercio_sankey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Baixa e calcula (não faz nada se a versão da BACI é a que já está no site)
+        run: python3 -u tools/comercio_sankey.py
+      - name: Commit se mudou
+        run: |
+          git config user.name "atlas-bot"; git config user.email "actions@users.noreply.github.com"
+          git add d/skc_*.js
+          if git diff --cached --quiet; then echo "sem mudança"; exit 0; fi
+          git commit -m "Sankey de comércio: BACI atualizada"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 10; done
