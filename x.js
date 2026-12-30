@@ -448,7 +448,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .xcmp .evg{margin-top:8px}
 </style>`);
 
-window.XAPI={photoHTML,photoCredit,clAt,clBlock,clIdx,bestMonths,bestTxt,head,closeTp,esc};
+window.XAPI={photoHTML,photoCredit,clAt,clBlock,clIdx,bestMonths,bestTxt,head,closeTp,esc,clChart,llTxt,srcLine,ptName,setPx:p=>{ clickPx=p; },CLV,MON,deg,mm,nm,B,BASE,LANG,LI};
 // atualiza a tela se o módulo chegar depois do arranque
 try{ drawModes(); legend(); }catch(e){}
 })();
