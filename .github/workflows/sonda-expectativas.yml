@@ -1,0 +1,19 @@
+name: Sonda expectativas (acesso aos sites)
+on:
+  workflow_dispatch:
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Testa acesso a BanRep, BCU e NBP
+        run: |
+          for u in \
+            "https://nbp.pl/wp-content/uploads/2026/12/2026Q4_SPFs.pdf" \
+            "https://amakro.nbp.pl/" \
+            "https://www.banrep.gov.co/es/estadisticas/encuesta-mensual-expectativas-analistas-economicos" \
+            "https://suameca.banrep.gov.co/estadisticas-economicas/encuestas" \
+            "https://www.bcu.gub.uy/Estadisticas-e-Indicadores/Paginas/Encuesta-de-Expectativas-Economicas.aspx" \
+            "https://www.bcu.gub.uy/" ; do
+            r=$(curl -s -m 60 -A "Mozilla/5.0 (AtlasDoMundo/1.0)" -o /tmp/x -w "%{http_code} %{content_type} %{size_download}" "$u" || true)
+            echo "$r :: $(head -c 4 /tmp/x | tr -dc '[:print:]') :: $u"
+          done
