@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Baixa a BACI HS92 (versão de janeiro mais nova) e a FAO, e calcula
-        run: pip install -q pandas pycountry && python3 -u tools/produtos_hist.py
+        run: pip install -q pandas pycountry && python3 -u tools/produtos_hist.py && python3 -u tools/produtos_hist_alt.py
       - name: Commit se mudou
         run: |
           git config user.name "atlas-bot"; git config user.email "actions@users.noreply.github.com"

@@ -1,0 +1,32 @@
+name: Conflitos ano a ano (UCDP)
+on:
+  schedule:
+    - cron: '37 13 15 7 *'   # 15 de julho: o UCDP solta a versão nova em junho
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: conflitos
+  cancel-in-progress: false
+jobs:
+  conflitos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Versão nova do UCDP (AA1 do ano corrente, senão a do ano anterior)
+        run: |
+          pip install -q pycountry
+          Y=$(date +%y); P=$((Y-1))
+          for V in ${Y}1 ${P}1; do if curl -sfI https://ucdp.uu.se/downloads/organizedviolencecy/organizedviolencecy-$V-csv.zip >/dev/null; then echo "UCDP_V=$V" >> $GITHUB_ENV; break; fi; done
+      - run: python3 tools/conflitos_ano.py
+      - name: Commit
+        run: |
+          git add d/confy.js
+          if git diff --cached --quiet; then echo "sem mudança"; exit 0; fi
+          git config user.name "atlas-bot"
+          git config user.email "atlas-bot@users.noreply.github.com"
+          git commit -m "Conflitos ano a ano (UCDP): versão nova"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 15; done
