@@ -64,6 +64,28 @@ def ranks(lg):
             if m.get('type') == 'cat' or len(rows) < 30: continue
             for i, r in enumerate(rows): out.setdefault(r[0], []).append((m['title'] or m['label'], url(lg, gsl, s), r[3], i + 1, len(rows)))
     return out
+def sup():
+    """As abas do mapa, lidas do próprio nav.js (SUP): [(nomes nas 6 línguas, mapas-âncora)]."""
+    t = open(os.path.join(R, 'nav.js'), encoding='utf-8').read()
+    a = t.index('const SUP=['); b = t.index('];', a)
+    out = [(json.loads('[' + n.replace("'", '"') + ']'), json.loads('[' + k.replace("'", '"') + ']') if k else []) for n, k in re.findall(r"\[\[('[^\]]*')\](?:,\[([^\]]*)\])?\]", t[a:b])]
+    for i, k in re.findall(r"SUP\[(\d+)\]\[1\]=\[([^\]]*)\]", t):
+        out[int(i)] = (out[int(i)][0], json.loads('[' + k.replace("'", '"') + ']'))
+    return out
+LI = {'pt': 0, 'en': 1, 'es': 2, 'fr': 3, 'de': 4, 'it': 5}
+def abas(lg, G):
+    """Agrupa os temas pelas abas, como o nav.js: cada aba pega os temas que contêm um mapa-âncora; tema que sobra vira aba própria no fim."""
+    d = load(lg); keys = {P.slug(g): set(ks) for g, ks in d['groups']}; used = set(); out = []
+    for nomes, anc in sup():
+        gs = []
+        for k in anc:
+            for g, gsl, ms in G:
+                if gsl not in used and ms and k in keys.get(gsl, ()):
+                    used.add(gsl); gs.append((g, gsl, ms)); break
+        if gs: out.append((nomes[LI[lg]], gs))
+    for g, gsl, ms in G:
+        if ms and gsl not in used: out.append((g, [(g, gsl, ms)]))
+    return out
 def build(lg):
     c = CFG[lg]; CS = cslugs(); G = index(lg); OL = [k for k in P.LANGS() if k != lg]
     OK = {o: {m['k']: (gsl, s) for g, gsl, ms in index(o) for m, s in ms} for o in OL}
@@ -107,9 +129,15 @@ def build(lg):
         opg = {o: (f"/{CFG[o]['dir']}/{GKO[o][gi]}" if GKO[o].get(gi) else '/' + CFG[o]['dir']) for o in OL}
         open(os.path.join(R, c['dir'], gsl + '.html'), 'w', encoding='utf-8').write(P.shell(lg, f"/{c['dir']}/{gsl}", opg, c['tema'].format(g=g), c['temad'].format(g=g), tb))
     ib = f'<p class="crumb"><a href="{c["home"]}">{E(P.CFG[lg]["nome"])}</a> › {E(c["idx"])}</p><h1>{E(c["idxt"])}</h1><p class="lead">{E(c["idxd"])}</p>'
-    for g, gsl, ms in G:
-        if not ms: continue
-        ib += f'<h2><a href="/{c["dir"]}/{gsl}" style="text-decoration:none">{E(g)}</a> <span class="note">· {E(c["nmaps"].format(n=len(ms)))}</span></h2><ul class="cols">' + ''.join(f'<li><a href="{url(lg, gsl, s)}">{E(m["label"])}</a></li>' for m, s in ms) + '</ul>'
+    for aba, gs in abas(lg, G):   # índice pelas 9 abas do mapa (nav.js); os endereços dos temas e dos mapas não mudam
+        nm = sum(len(ms) for g, gsl, ms in gs)
+        if len(gs) == 1 and gs[0][0] == aba:   # aba com um tema só, de mesmo nome: sem subtítulo repetido
+            g, gsl, ms = gs[0]
+            ib += f'<h2><a href="/{c["dir"]}/{gsl}" style="text-decoration:none">{E(g)}</a> <span class="note">· {E(c["nmaps"].format(n=nm))}</span></h2><ul class="cols">' + ''.join(f'<li><a href="{url(lg, gsl, s)}">{E(m["label"])}</a></li>' for m, s in ms) + '</ul>'
+            continue
+        ib += f'<h2>{E(aba)} <span class="note">· {E(c["nmaps"].format(n=nm))}</span></h2>'
+        for g, gsl, ms in gs:
+            ib += f'<h3><a href="/{c["dir"]}/{gsl}" style="text-decoration:none">{E(g)}</a> <span class="note">· {E(c["nmaps"].format(n=len(ms)))}</span></h3><ul class="cols">' + ''.join(f'<li><a href="{url(lg, gsl, s)}">{E(m["label"])}</a></li>' for m, s in ms) + '</ul>'
     open(os.path.join(R, c['dir'] + '.html'), 'w', encoding='utf-8').write(P.shell(lg, '/' + c['dir'], {o: '/' + CFG[o]['dir'] for o in OL}, c['idxt'], c['idxd'], ib))
     return n
 if __name__ == '__main__':
