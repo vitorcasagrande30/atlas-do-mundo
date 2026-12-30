@@ -47,7 +47,7 @@
   };
   const ac0=applyChunk;
   applyChunk=function(n,d){
-    if(n==='pyrh'){ PH=d; attach(); try{ if(document.getElementById('stats').classList.contains('open') && SS.y<2025) statsCards(); }catch(e){} return; }
+    if(n==='pyrh'){ PH=d; attach(); try{ if(document.getElementById('stats').classList.contains('open') && SS.y<2025) statsCards(); }catch(e){} try{ if(st.sel && document.querySelector('.p3p')) panel(); }catch(e){} return; }   // a escala da pirâmide da ficha depende do passado: redesenha quando ele chega
     const r=ac0.apply(this,arguments);
     if(n==='pyr') attach();
     if(n==='hist') histOk=true;

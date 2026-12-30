@@ -41,7 +41,7 @@
   // série do mapa aberto: {a: primeiro ano, b: último ano da série (o seguinte é a foto), o: {iso: [valores]}, w: [mundo] }
   const ser=k=>{ const h=H[st.pxk]; if(!h) return null;
     if(k==='pxprod'){ const p=prod(); return h.q&&p&&p.q? {a:h.q0, b:h.q1, o:h.q} : null; }
-    const b= st.pxs? (h.s&&h.s[st.pxs]) : (h.x? h : null); return b&&b[SD[k]]? {a:h.y0, b:h.y1, o:b[SD[k]], w:b.w} : null; };
+    const b= st.pxs? (h.s&&h.s[st.pxs]) : (h.x? h : null); return b&&b[SD[k]]? {a:b.a||h.y0, b:h.y1, o:b[SD[k]], w:b.w, hv:b.hv} : null; };   // b.a/b.hv: série que começa numa versão mais nova da BACI (HS07, HS12, HS17)
   const vAt=(s,iso,y)=>{ const a=s&&s.o[iso]; if(!a) return null; const v=a[Math.round(y)-s.a]; return v==null? null : v; };
   const past=k=>{ const s=ser(k); return !!s && !FIXED.has(k) && st.year!=null && Math.round(st.year)<=s.b; };
   const H0={}; for(const k in SD) H0[k]=HSER[k];
@@ -67,8 +67,8 @@
       if(!SD[st.mode]) return r; const el=document.getElementById('legend'); if(!el) return r; const s=ser(st.mode), y=Math.round(st.year);
       if(!s && st.mode!=='pxprod' && H[st.pxk] && !el.querySelector('.pxhn')){ const w=el.querySelector('.pxw'); if(w) w.insertAdjacentHTML('afterend',`<div class="pxw pxhn" style="opacity:.75">${t('ns').replace(/\{c\}/g,FY())}</div>`); }
       if(!past(st.mode)) return r;
-      el.querySelectorAll('.fxt:not(.pxrk)').forEach(x=>x.remove());
-      const w=el.querySelector('.pxw'); if(w){ if(st.mode==='pxprod') w.textContent=t('qd').replace('{y}',y); else { const v=s.w&&s.w[y-s.a]; if(v) w.innerHTML=t('wt').replace('{y}',y)+' <b>'+money(v)+'</b>.'; } }
+      el.querySelectorAll('.fxt:not(.pxrk), .pxkey').forEach(x=>x.remove());   // os arcos (e a chave deles) são só do ano da foto
+      const w=el.querySelector('.pxw'); if(w){ if(st.mode==='pxprod') w.textContent=t('qd').replace('{y}',y); else { const v=s.w&&s.w[y-s.a]; if(v) w.innerHTML=t('wt').replace('{y}',y)+' <b>'+money(v)+'</b>'+(/\.$/.test(money(v))?'':'.'); } }
     }catch(e){ console.warn('pxh legend',e); } return r; }; }
   // ficha: gráfico da série do país, com o ano da linha do tempo marcado
   const css=document.createElement('style'); css.textContent='.pxhc{margin:10px 0;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:rgba(0,0,0,.22)}.pxhc h4{margin:0 0 6px}.pxhc p{margin:6px 0 0;font-size:11.5px;color:var(--mute);line-height:1.35}.pxhc svg{width:100%;height:auto;display:block}.pxhc text{fill:var(--mute);font-size:9px}.pxhc .gl{stroke:rgba(255,255,255,.08)}.pxhc .pcr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;padding:2px 0}.pxhc .pcr span{color:var(--ink2)}.pxhc .pcr b{font-variant-numeric:tabular-nums}'; document.head.appendChild(css);
@@ -93,7 +93,7 @@
       if(s.b<end) svg+=`<line x1="${X(s.b-s.a+.5).toFixed(1)}" x2="${X(s.b-s.a+.5).toFixed(1)}" y1="${pt}" y2="${Hh-pb}" stroke="rgba(255,255,255,.18)" stroke-dasharray="2 2"/>`;
       const iy=y-s.a; svg+=`<line x1="${X(iy).toFixed(1)}" x2="${X(iy).toFixed(1)}" y1="${pt}" y2="${Hh-pb}" stroke="rgba(255,255,255,.35)"/>`; if(vy!=null) svg+=`<circle cx="${X(iy).toFixed(1)}" cy="${Y(vy).toFixed(1)}" r="3" fill="${col}"/>`;
       svg+='</svg>';
-      const note= k==='pxprod'? t('nq').replace('{a}',s.a).replace('{b}',end) : t('nt').replace('{a}',s.a).replace('{b}',s.b).replace('{c}',end).replace('{r}', (()=>{ const h=H[st.pxk], rr= st.pxs? null : h&&h.r; if(rr==null) return '≤ 10'; const z=Math.abs(rr-1)*100; return (rr<1?'−':'+')+nf(z, z<1? 1 : 0); })());
+      const note= k==='pxprod'? t('nq').replace('{a}',s.a).replace('{b}',end) : t('nt').replace(/1992/g, s.hv? '20'+s.hv.slice(2) : '1992').replace(/HS92/g, s.hv||'HS92').replace('{a}',s.a).replace('{b}',s.b).replace('{c}',end).replace('{r}', (()=>{ const h=H[st.pxk], rr= st.pxs? null : h&&h.r; if(rr==null) return '≤ 10'; const z=Math.abs(rr-1)*100; return (rr<1?'−':'+')+nf(z, z<1? 1 : 0); })());
       const b=document.createElement('div'); b.className='evc pxhc';
       b.innerHTML=`<h4>${k==='pxexp'? t('hx') : k==='pximp'? t('hm') : t('hq')}</h4>`+
         `<div class="pcr"><span>${t('in')} ${y}</span><b>${vy==null? t('none') : fm(vy)+(wy? ' · '+nf(vy/wy*100, vy/wy<0.1? 1 : 0)+'% '+t('wd') : '')}</b></div>`+svg+`<p>${note}</p>`;

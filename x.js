@@ -90,7 +90,8 @@ Object.assign(IDX, {
   hidro:{d:T('Os principais rios e canais usados para transportar carga.'), c:T('Traçado do Atlas sobre a rede HydroRIVERS, do início da navegação comercial até a foz. A carga vem do órgão de cada país e tem unidades diferentes: toneladas ou toneladas-quilômetro.'), f:T('Toneladas-quilômetro somam o peso vezes a distância; não dá para comparar com toneladas.')},
 });
 const clDc = () => { try{ if(clTyp()) return '1996–2025'; const y=clYr(); return y[0]===y[1]? String(y[0]) : y[0]+'–'+y[1]; }catch(e){ return '1996–2025'; } };
-Object.assign(DCM, {clt:['obs',clDc], clx:['obs',clDc], cln:['obs',clDc], clp:['obs',clDc], clw:['obs',clDc], cls:['obs',clDc],
+const clE = () => { const a=['obs',clDc]; Object.defineProperty(a, 2, {get:clDc, enumerable:true}); return a; };   // sem região selecionada, a legenda também mostra o período
+Object.assign(DCM, {clt:clE(), clx:clE(), cln:clE(), clp:clE(), clw:clE(), cls:clE(),
   rios:['obs','1971–2000'], aguapc:['obs', rid=>aqYear(rid,'pc'), T('último ano disponível')], aguadep:['obs', rid=>aqYear(rid,'dep'), T('último ano disponível')], aguaret:['obs', rid=>aqYear(rid,'ret'), T('último ano disponível')],
   aqb:['ofi','2019 · 2030 · 2050 · 2080'], represas:['obs','2024'], hidro:['obs', rid=>{ const c=X.hid&&X.hid.c[R[rid].iso]; return c? String(c[1]) : null; }, '2023–2025']});
 // séries de água por ano (AQUASTAT)
@@ -295,7 +296,7 @@ tooltip = function(info){ const o=info.object, id=info.layer&&info.layer.id;
 
 // ---------------- legenda
 const _legend = legend;
-legend = function(){ _legend(); const m=MODE(st.mode); if(!m) return; const el=document.getElementById('legend'); if(!el) return;
+legend = function(){ _legend(); const m=MODE(st.mode); if(!m) return; const el=document.getElementById('legend'); if(!el) return; if(CLM.has(st.mode)){ const sp=el.querySelector('.dcl span'); if(sp) sp.textContent=clDc(); }
   const kill = s => el.querySelectorAll(s).forEach(x=>x.remove());
   if(CLM.has(m.k)){ const k=CLV[m.k][2], [xs,cs]=RAMP[k]; kill('.ramp'); kill('.ticks'); kill('.rkt [data-auto]');
     const tk=xs.map((x,i)=>`<span style="left:${(i/(xs.length-1)*100).toFixed(2)}%">${nf(x)}</span>`).join('');
