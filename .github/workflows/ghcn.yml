@@ -1,0 +1,38 @@
+name: Estações de clima (NOAA GHCN-Daily)
+on:
+  schedule:
+    - cron: '23 13 6 * *'
+  push:
+    paths: ['tools/ghcn.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paginas
+  cancel-in-progress: false
+jobs:
+  ghcn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Baixa o inventário do GHCN-Daily e refaz as estações
+        run: python3 tools/ghcn.py
+      - name: Novo build e commit
+        run: |
+          git config user.name "atlas-bot"
+          git config user.email "atlas-bot@users.noreply.github.com"
+          git add -A d/ghcn d/ghcn_t.js d/ghcn_p.js
+          if git diff --cached --quiet; then echo "nada mudou"; exit 0; fi
+          git commit -m "Clima: estações oficiais da NOAA (GHCN-Daily) atualizadas" -q
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs -q || { git rebase --abort; sleep 5; continue; }
+            B=$(TZ=America/Sao_Paulo date +%y%m%d%H%M)
+            OLD=$(python3 -c "import json;print(json.load(open('build.json'))['b'])" 2>/dev/null || true)
+            if [ -n "$OLD" ] && [ "$B" -gt "$OLD" ]; then sed -i "s/$OLD/$B/g" build.json mapa.html map.html mapa-es.html carte.html karte.html mappa.html; git add build.json mapa.html map.html mapa-es.html carte.html karte.html mappa.html; git commit -m "Build $B: estações de clima" -q || true; fi
+            git push -q && exit 0; sleep 5
+          done
+          exit 1
