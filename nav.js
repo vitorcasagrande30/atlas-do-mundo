@@ -15,7 +15,7 @@
    [['Natureza','Nature','Naturaleza','Nature','Natur','Natura'],['clt','floresta','rios','aguapc','sismo','clima']],
    [['Infraestrutura','Infrastructure','Infraestructura','Infrastructures','Infrastruktur','Infrastrutture'],['energia','matriz','ev','internet','logist','mar']],
    [['Viagem','Travel','Viajes','Voyage','Reisen','Viaggi']],
-  ]; SUP[8][1]=['tur','turpc','visto'];
+  ]; SUP[8][1]=['tur','turpc','visto']; window.ATLAS_SUP=SUP;
   const plan=()=>{ const used=new Set(), out=SUP.map(s=>{ const gs=[]; for(const k of s[1]){ const i=GROUPS.findIndex(g=>g[1].includes(k)); if(i>=0 && !used.has(i)){ used.add(i); gs.push(i); } } return {n:s[0][LI], gs}; }).filter(s=>s.gs.length);
     GROUPS.forEach((g,i)=>{ if(!used.has(i) && g[1].length) out.push({n:g[0], gs:[i]}); }); return out; };
   { const c=document.createElement('style'); c.textContent='#modes .sups{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(227,183,90,.28);margin-bottom:3px}#modes .sups::-webkit-scrollbar{display:none}'
