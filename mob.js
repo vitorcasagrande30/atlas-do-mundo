@@ -23,6 +23,7 @@
     sct:['Buscar país','Search country','Buscar país','Chercher un pays','Land suchen','Cerca paese'],
     year:['Ano','Year','Año','Année','Jahr','Anno'], leg:['Legenda','Legend','Leyenda','Légende','Legende','Legenda'],
     full:['Ficha completa','Full profile','Ficha completa','Fiche complète','Vollständiges Profil','Scheda completa'],
+    rk1:['Ranking','Ranking','Ranking','Classement','Rangliste','Classifica'],
     info:['Fonte e definição','Source and definition','Fuente y definición','Source et définition','Quelle und Definition','Fonte e definizione'],
     blocs:['Blocos','Blocs','Bloques','Blocs','Bündnisse','Blocchi'],
     sells:['Para quem vende','Who it sells to','A quién vende','À qui il vend','An wen es verkauft','A chi vende']
@@ -64,7 +65,11 @@ body.mob #mobNav{display:grid}
 #mobNav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:#8f887a;min-height:48px}
 #mobNav button.on{color:#f2d48f;font-weight:600}
 #mobBar{position:fixed;left:0;right:0;top:0;z-index:80;display:none;background:#11151b;border-bottom:1px solid #23272e;padding:6px 8px 8px;box-sizing:border-box}
-body.mob.mob-rank #mobBar,body.mob.mob-ficha #mobBar,body.mob.mob-mapa #mobBar{display:block}
+body.mob.mob-rank #mobBar,body.mob.mob-ficha #mobBar,body.mob.mob-mapa #mobBar,body.mob.mob-leg #mobBar{display:block}
+#mobBar .sg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 6px 0;padding:4px;border-radius:12px;background:#1a1d23}
+#mobBar .sg3 button{all:unset;cursor:pointer;height:38px;border-radius:9px;text-align:center;font-size:14px;font-weight:500;color:#a99f8c}
+#mobBar .sg3 button.on{background:#3a2f18;color:#f2d48f;font-weight:600}
+#mobBar .sg3 button:disabled{color:#4a4436;cursor:default}
 body.mob.mob-mapa #mobBar{background:rgba(17,21,27,.92)}
 #mobBar .r1{display:flex;align-items:center;gap:2px}
 #mobBar .ib{all:unset;cursor:pointer;flex:none;width:44px;height:44px;display:grid;place-items:center;color:#d9b56a;border-radius:10px}
@@ -111,10 +116,10 @@ body.mob-home #mobHome,body.mob-temas #mobTemas,body.mob-paises #mobPaises{displ
 .mobRow span{flex:1;min-width:0}.mobRow em{font-style:normal;color:#8f887a}
 .mobIn{box-sizing:border-box;width:100%;height:46px;padding:0 14px;border-radius:12px;background:#1c1a16;border:1px solid #4a3f2a;color:#ece6d8;font:400 15px Inter,sans-serif;outline:none;margin:10px 0 12px}
 /* ranking e ficha em tela cheia */
-body.mob.mob-rank #side,body.mob.mob-ficha #side{display:block!important;overflow-y:auto;-webkit-overflow-scrolling:touch;position:fixed!important;left:0!important;right:0!important;top:var(--mbh)!important;bottom:var(--mnh)!important;width:auto!important;max-height:none!important;z-index:60!important;pointer-events:auto;gap:0}
-body.mob:not(.mob-rank):not(.mob-ficha) #side{display:none!important}
+body.mob.mob-rank #side,body.mob.mob-ficha #side,body.mob.mob-leg #side{display:block!important;overflow-y:auto;-webkit-overflow-scrolling:touch;position:fixed!important;left:0!important;right:0!important;top:var(--mbh)!important;bottom:var(--mnh)!important;width:auto!important;max-height:none!important;z-index:60!important;pointer-events:auto;gap:0}
+body.mob:not(.mob-rank):not(.mob-ficha):not(.mob-leg) #side{display:none!important}
 body.mob #rankBox,body.mob #region{background:#11151b!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body.mob.mob-rank #region,body.mob.mob-ficha #rankBox{display:none!important}
+body.mob.mob-rank #region,body.mob.mob-ficha #rankBox,body.mob.mob-leg #region,body.mob.mob-leg #rankBox{display:none!important}
 body.mob.mob-rank #rankBox{display:block!important;overflow:visible!important;max-height:none!important;height:auto!important;padding:10px 16px 76px}
 body.mob.mob-rank #rankBox>h4:first-child,body.mob.mob-rank #rankBox .rkt:has([data-pot]){display:none}
 body.mob #rkList{max-height:none!important;overflow:visible!important;min-height:0;padding-right:0}
@@ -133,14 +138,16 @@ body.mob #region .totsw button{min-height:38px;padding:0 14px;font-size:13.5px}
 /* opções do mapa (o que no computador fica na legenda): produto, país, visão, mês… */
 #legend>.mobTg{display:none}
 body.mob #side>#legend{display:block!important;position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;max-height:none!important;transform:none!important;opacity:1!important;margin:0!important;padding:10px 16px 0!important;background:#11151b!important;border:0!important;border-bottom:1px solid #23272e!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;font-size:14px;pointer-events:auto}
-body.mob #side>#legend>:not(.mobKeep):not(.mobTg){display:none!important}
-body.mob #side>#legend.mobMore>.mobInfo{display:block!important}
+body.mob #side>#legend:not(.mobFull)>:not(.mobKeep):not(.mobTg){display:none!important}
+body.mob #side>#legend.mobFull>.wh,body.mob #side>#legend.mobFull>.lgx,body.mob #side>#legend.mobFull>.mobTg{display:none!important}
+body.mob #side>#legend.mobFull{border-bottom:0!important;padding-bottom:40px!important;font-size:14.5px}
+body.mob #side>#legend:not(.mobFull).mobMore>.mobInfo{display:block!important}
 body.mob.mob-ficha #side>#legend:not(.mobSel){display:none!important}
 body.mob #side>#legend>.mobTg{all:unset;display:block;cursor:pointer;font-size:12.5px;color:#a99f8c;padding:9px 0 11px}
 body.mob #side>#legend button:not(.mobTg){min-height:36px;font-size:13.5px}
 body.mob #side>#legend select{width:100%;height:44px;font-size:15px;border-radius:10px}
 body.mob #side>#legend .totsw,body.mob #side>#legend .pxpick{margin:0 0 8px}
-body.mob #side>#legend .fxt,body.mob #side>#legend .pxw,body.mob #side>#legend .pxnt{display:none!important}
+body.mob #side>#legend:not(.mobFull) .fxt,body.mob #side>#legend:not(.mobFull) .pxw,body.mob #side>#legend:not(.mobFull) .pxnt{display:none!important}
 body.mob #side>#legend .xmon{display:flex;flex-wrap:wrap;gap:4px}
 #mobPin{position:fixed;left:10px;right:10px;bottom:calc(var(--mnh) + 8px);z-index:70;display:none;align-items:center;gap:9px;height:50px;padding:0 14px;border-radius:14px;background:#2a2416;border:1px solid #6b5a35;box-sizing:border-box;color:#ece6d8;cursor:pointer;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 body.mob.mob-rank #mobPin.on{display:flex}
@@ -170,7 +177,8 @@ body.mob #langMenu.mobOpen{display:flex!important;position:fixed!important;left:
     let tg=L.querySelector(':scope>.mobTg'); if(!tg){ tg=document.createElement('button'); tg.type='button'; tg.className='mobTg'; tg.onclick=()=>{ L.classList.toggle('mobMore'); tg.textContent=T('info')+(L.classList.contains('mobMore')? ' ▴' : ' ▾'); }; L.appendChild(tg); }
     tg.textContent=T('info')+(L.classList.contains('mobMore')? ' ▴' : ' ▾'); }
   function placeLegend(){ const L=$('legend'), side=$('side'), s=cur().s; if(!L||!side) return; L.classList.remove('mobMore');
-    if(s==='rank'||s==='ficha'){ if(L.parentElement!==side || side.firstElementChild!==L) side.insertBefore(L, side.firstChild); markLegend(); }
+    L.classList.toggle('mobFull', s==='leg');
+    if(s==='rank'||s==='ficha'||s==='leg'){ if(L.parentElement!==side || side.firstElementChild!==L) side.insertBefore(L, side.firstChild); markLegend(); }
     else if(L.parentElement!==document.body){ const c=$('cards'); document.body.insertBefore(L, c||null); } }
   if(typeof legend==='function'){ const lg0=legend; legend=function(){ const r=lg0.apply(this,arguments); try{ if(document.body.classList.contains('mob') && $('legend').parentElement===$('side')) markLegend(); }catch(e){} return r; }; }
 
@@ -178,17 +186,17 @@ body.mob #langMenu.mobOpen{display:flex!important;position:fixed!important;left:
   const stack=[]; let busy=0, filt='';   // filt: '' mundo | 'c0'..'c4' continente | 'b:chave' bloco
   const cur=()=>stack[stack.length-1]||{s:'home'};
   const inner=f=>{ busy++; try{ return f(); } finally{ busy--; } };
-  const SCR=['home','temas','paises','rank','ficha','mapa'];
+  const SCR=['home','temas','paises','rank','ficha','mapa','leg'];
   function show(){ const e=cur(), b=document.body; b.classList.add('mob'); ['region','legend'].forEach(i=>{ const w=$(i); if(w) w.classList.remove('wmin'); });   /* janela recolhida no modo antigo deixava a ficha em branco */ SCR.forEach(s=>b.classList.toggle('mob-'+s, s===e.s)); b.classList.remove('lgopen');
-    nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.s===(e.s==='rank'||e.s==='mapa'? 'temas' : e.s==='ficha'? (e.from||'paises') : e.s)));
+    nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.s===(e.s==='rank'||e.s==='mapa'||e.s==='leg'? 'temas' : e.s==='ficha'? (e.from||'paises') : e.s)));
     inner(()=>{
-      if(e.s==='rank'||e.s==='mapa'){ if(e.mode && st.mode!==e.mode) setMode(e.mode); if(st.sel||st.tp||st.city){ try{ select(null); }catch(_){} } }
+      if(e.s==='rank'||e.s==='mapa'||e.s==='leg'){ if(e.mode && st.mode!==e.mode) setMode(e.mode); if(st.sel||st.tp||st.city){ try{ select(null); }catch(_){} } }
       if(e.s==='rank'){ st.rank=true; rank(); }
       if(e.s==='ficha'){ if(e.mode && st.mode!==e.mode) setMode(e.mode); if(e.tp){ if(!st.tp) try{ selectTp(e.tp[0], e.tp[1]); }catch(_){} } else if(e.sel && (st.sel!==e.sel || st.tp || st.city)){ try{ CL.nextC=true; }catch(_){} select(e.sel); } }
     });
     placeLegend(); drawBar(); if(e.s==='home') drawHome(); if(e.s==='temas') drawTemas(); if(e.s==='paises') drawPaises();
-    if(e.s==='ficha'||e.s==='rank'){ const r=$('side'); if(r && !e.keep) r.scrollTop=0; }
-    if(e.s==='rank') setTimeout(()=>{ try{ const l=$('rkList'), L=$('legend'); if(cur()===e && l && !l.children.length && !(L&&L.querySelector('select.xpass'))){ e.s='mapa'; show(); } }catch(_){} }, 1800);   /* mapa sem ranking por país (clima, rios): abre direto no mapa */
+    if(e.s==='ficha'||e.s==='rank'||e.s==='leg'){ const r=$('side'); if(r && !e.keep) r.scrollTop=0; }
+    if(e.s==='rank') setTimeout(()=>{ try{ const l=$('rkList'), L=$('legend'); if(cur()===e && l && !l.children.length && !(L&&L.querySelector('select.xpass'))){ e.s='mapa'; e.norank=1; show(); } }catch(_){} }, 1800);   /* mapa sem ranking por país (clima, rios): abre direto no mapa */
     try{ if(typeof hashSync==='function') hashSync(); }catch(_){}
   }
   function push(e){ stack.push(e); try{ history.pushState({mob:stack.length}, ''); }catch(_){} show(); }
@@ -200,19 +208,21 @@ body.mob #langMenu.mobOpen{display:flex!important;position:fixed!important;left:
 
   // ---------- barra do topo (voltar, título, mapa, compartilhar, ano, filtros)
   const tabOf=k=>{ const P=plan(), gi=GROUPS.findIndex(g=>g[1].includes(k)); return P.findIndex(p=>p.gs.includes(gi)); };
-  function drawBar(){ const e=cur(); if(!['rank','ficha','mapa'].includes(e.s)){ bar.innerHTML=''; return; }
+  function drawBar(){ const e=cur(); if(!['rank','ficha','mapa','leg'].includes(e.s)){ bar.innerHTML=''; return; }
     const P=plan(), ti=tabOf(st.mode), gi=GROUPS.findIndex(g=>g[1].includes(st.mode)), t= (typeof tlOf==='function')? tlOf() : null;
     let ttl=mlabel(st.mode); try{ const m=MODE(st.mode); if(e.s==='rank' && m && m.title) ttl=m.title; }catch(_){}
     let h=`<div class="r1"><button class="ib" data-a="back" aria-label="${T('back')}">${ic(IC.back)}</button><div class="mtt"><small>${esc((P[ti]||{}).n||'')}${gi>=0&&P[ti]&&P[ti].gs.length>1? ' › '+esc(GROUPS[gi][0]) : ''}</small><b>${esc(ttl)}</b></div>`;
-    if(e.s==='mapa') h+=`<button class="pill" data-a="leg">${T('leg')}</button>`; else h+=`<button class="pill" data-a="map">${ic(IC.map).replace(/22/g,'16')}${T('map')}</button>`;
+    if(e.s==='ficha') h+=`<button class="pill" data-a="map">${ic(IC.map).replace(/22/g,'16')}${T('map')}</button>`;
     h+=`<button class="ib" data-a="share" aria-label="${T('share')}">${ic(IC.share).replace(/22/g,'20')}</button></div>`;
+    if(e.s!=='ficha') h+=`<div class="sg3">`+[['rank','rk1'],['mapa','map'],['leg','leg']].map(([v,k])=>`<button data-v="${v}"${e.s===v?' class="on"':''}${v==='rank'&&e.norank?' disabled':''}>${T(k)}</button>`).join('')+'</div>';
     if(t && e.s!=='ficha' || (t && e.s==='ficha' && !e.tp)) h+=`<div class="yr"><button data-a="y-" aria-label="−"${st.year<=t[0]?' disabled':''}>◀</button><label><input type="number" inputmode="numeric" min="${t[0]}" max="${t[1]}" value="${st.year}" aria-label="${T('year')}"><span>${t[0]}–${t[1]}</span></label><button data-a="y+" aria-label="+"${st.year>=t[1]?' disabled':''}>▶</button></div>`;
     if(e.s==='rank'){ const B=window.BLOCS||{}; h+=`<div class="ch"><button data-f=""${filt===''?' class="on"':''}>${T('world')}</button>`+CN6.map((c,i)=>`<button data-f="c${i}"${filt==='c'+i?' class="on"':''}>${c[LI]}</button>`).join('')+'<i></i>'+Object.keys(B).map(k=>`<button data-f="b:${k}"${filt==='b:'+k?' class="on"':''}>${esc(String(B[k][0]).split(' (')[0])}</button>`).join('')+'</div>'; }
     if(e.s==='ficha' && !e.tp && st.sel){ h+=`<div class="ch">`+P.map((p,i)=>`<button data-t="${i}"${i===ti?' class="on"':''}>${esc(i===0? T('full') : p.n)}</button>`).join('')+'</div>'; }
     bar.innerHTML=h; const on=bar.querySelector('.ch .on'), chb=bar.querySelector('.ch'); if(on&&chb) chb.scrollLeft=Math.max(0,on.offsetLeft-60);
     document.body.style.setProperty('--mbh', bar.offsetHeight+'px'); }
   const goYear=y=>{ const t=tlOf(); if(!t||!isFinite(y)) return; y=Math.max(t[0],Math.min(t[1],Math.round(y))); if(y!==st.year) inner(()=>setYear(y)); drawBar(); if(cur().s==='rank') afterRank(); };
-  bar.addEventListener('click', ev=>{ const b=ev.target.closest('[data-a],[data-f],[data-t]'); if(!b) return; const a=b.dataset.a;
+  bar.addEventListener('click', ev=>{ const b=ev.target.closest('[data-a],[data-f],[data-t],[data-v]'); if(!b) return; const a=b.dataset.a;
+    if(b.dataset.v){ const e=cur(); if(b.disabled || e.s===b.dataset.v) return; e.s=b.dataset.v; e.mode=st.mode; return show(); }   /* troca de visão no mesmo lugar: o voltar continua indo para a lista de temas */
     if(a==='back') return back(); if(a==='y-') return goYear(st.year-1); if(a==='y+') return goYear(st.year+1);
     if(a==='map') return push({s:'mapa', mode:st.mode}); if(a==='leg') return document.body.classList.toggle('lgopen');
     if(a==='share'){ const u=location.href, tt=document.title; if(navigator.share) navigator.share({title:tt,url:u}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(u).then(()=>{ try{ toast(T('copied')); }catch(_){} }); return; }
@@ -238,7 +248,7 @@ body.mob #langMenu.mobOpen{display:flex!important;position:fixed!important;left:
   const sel0=select; select=function(id){ const r=sel0.apply(this,arguments); try{ if(!busy && document.body.classList.contains('mob')){ if(id) setTimeout(()=>{ if(st.sel && !st.tp && !st.city) toFicha({sel:st.sel, tp:null}); },0); else if(cur().s==='ficha' && !st.tp && !st.city) back(); } }catch(e){} return r; };
   if(typeof selectTp==='function'){ const tp0=selectTp; selectTp=function(k,o){ const r=tp0.apply(this,arguments); try{ if(!busy) toFicha({tp:[k,o], sel:null}); }catch(e){} return r; }; }
   if(typeof selectCity==='function'){ const c0=selectCity; selectCity=function(){ const r=c0.apply(this,arguments); try{ if(!busy) toFicha({city:1, sel:null, tp:null}); }catch(e){} return r; }; }
-  const mode0=setMode; setMode=function(k){ const r=mode0.apply(this,arguments); try{ if(!busy && document.body.classList.contains('mob')){ const s=cur().s; if(s==='home'||s==='temas'||s==='paises') setTimeout(()=>push({s:'rank', mode:st.mode}),0); else { cur().mode=st.mode; drawBar(); } } }catch(e){} return r; };
+  const mode0=setMode; setMode=function(k){ const r=mode0.apply(this,arguments); try{ if(!busy && document.body.classList.contains('mob')){ const s=cur().s; if(s==='home'||s==='temas'||s==='paises') setTimeout(()=>push({s:'rank', mode:st.mode}),0); else { cur().mode=st.mode; if(s!=='ficha') cur().norank=0; drawBar(); } } }catch(e){} return r; };
   const year0=setYear; setYear=function(){ const r=year0.apply(this,arguments); try{ if(!busy && document.body.classList.contains('mob')) drawBar(); }catch(e){} return r; };
 
   // ---------- telas próprias
