@@ -3,7 +3,7 @@
    Telas: home, temas, paises, rank, ficha, mapa. Pilha própria + history.pushState (o voltar do aparelho funciona). Corre por último. */
 (function(){
   if(window.ATLAS_MOB || typeof st==='undefined' || typeof rank!=='function' || typeof select!=='function') return;
-  let emb=false; try{ emb= window.top!==window || /[?&]limpo=1/.test(location.search); }catch(e){ emb=true; }
+  let emb=false; try{ emb= window.top!==window || /[?&](limpo|embed)=1/.test(location.search); }catch(e){ emb=true; }
   if(emb) return;
   const narrow=()=> innerWidth/(typeof FZ==='number'&&FZ>0? FZ : 1) <= 760;
   if(!narrow()) return;
@@ -150,7 +150,7 @@ body.mob #langMenu.mobOpen{display:flex!important;position:fixed!important;left:
   const cur=()=>stack[stack.length-1]||{s:'home'};
   const inner=f=>{ busy++; try{ return f(); } finally{ busy--; } };
   const SCR=['home','temas','paises','rank','ficha','mapa'];
-  function show(){ const e=cur(), b=document.body; b.classList.add('mob'); SCR.forEach(s=>b.classList.toggle('mob-'+s, s===e.s)); b.classList.remove('lgopen');
+  function show(){ const e=cur(), b=document.body; b.classList.add('mob'); ['region','legend'].forEach(i=>{ const w=$(i); if(w) w.classList.remove('wmin'); });   /* janela recolhida no modo antigo deixava a ficha em branco */ SCR.forEach(s=>b.classList.toggle('mob-'+s, s===e.s)); b.classList.remove('lgopen');
     nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x.dataset.s===(e.s==='rank'||e.s==='mapa'? 'temas' : e.s==='ficha'? (e.from||'paises') : e.s)));
     inner(()=>{
       if(e.s==='rank'||e.s==='mapa'){ if(e.mode && st.mode!==e.mode) setMode(e.mode); if(st.sel||st.tp||st.city){ try{ select(null); }catch(_){} } }
