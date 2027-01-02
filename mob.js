@@ -128,7 +128,12 @@ body.mob .rk .n{font:600 14px Cinzel,serif;color:#a99f8c}
 body.mob .rk .v{font-weight:600;color:#f2d48f;font-size:14.5px}
 body.mob .rk .m{font-size:11.5px;min-width:0}
 body.mob .rk .mw{display:block;font-size:11px;color:#a99f8c;margin-top:1px}
-body.mob .rk.mobHide{display:none}
+body.mob .rk.mobHide,body.mob .rkc2.mobHide,body.mob .bkr.mobHide,body.mob .rkc2.mobF small{display:none}
+body.mob .rk>:nth-child(2){min-width:0}
+body.mob .rk .v{max-width:46vw;white-space:normal;text-align:right;overflow-wrap:anywhere}
+body.mob .rkc2{min-height:44px;font-size:15px}body.mob .rkcl .bkr{min-height:40px;font-size:14.5px;align-items:center}
+body.mob.mob-rank.mobNoPick #rankBox,body.mob.mobNoPick #mobBar .ch{display:none!important}
+body.mob #region button.lnk{display:inline-block;padding:9px 2px;min-height:0}body.mob #region button:not(.lnk):not(.x){min-height:36px}body.mob #region select{min-height:42px;font-size:15px}
 body.mob #rkQ{height:44px;font-size:15px;border-radius:12px}
 body.mob #rankBox .rkt button{min-height:38px;padding:0 14px;font-size:13.5px}
 body.mob.mob-ficha #region{display:block!important;transform:none!important;transition:none;max-height:none!important;height:auto!important;overflow:visible!important;padding:14px 16px 40px!important;width:auto!important;left:auto!important;top:auto!important;position:static!important;font-size:15px}
@@ -183,7 +188,7 @@ body.mob #langMenu.mobOpen{display:flex!important;position:fixed!important;left:
   if(typeof legend==='function'){ const lg0=legend; legend=function(){ const r=lg0.apply(this,arguments); try{ if(document.body.classList.contains('mob') && $('legend').parentElement===$('side')) markLegend(); }catch(e){} return r; }; }
 
   // ---------- pilha de telas
-  const stack=[]; let busy=0, filt='';   // filt: '' mundo | 'c0'..'c4' continente | 'b:chave' bloco
+  const stack=[]; let busy=0, filt='', framed=0;   // filt: '' mundo | 'c0'..'c4' continente | 'b:chave' bloco
   const cur=()=>stack[stack.length-1]||{s:'home'};
   const inner=f=>{ busy++; try{ return f(); } finally{ busy--; } };
   const SCR=['home','temas','paises','rank','ficha','mapa','leg'];
@@ -194,6 +199,8 @@ body.mob #langMenu.mobOpen{display:flex!important;position:fixed!important;left:
       if(e.s==='rank'){ st.rank=true; rank(); }
       if(e.s==='ficha'){ if(e.mode && st.mode!==e.mode) setMode(e.mode); if(e.tp){ if(!st.tp) try{ selectTp(e.tp[0], e.tp[1]); }catch(_){} } else if(e.sel && (st.sel!==e.sel || st.tp || st.city)){ try{ CL.nextC=true; }catch(_){} select(e.sel); } }
     });
+    if(e.s!=='rank') b.classList.remove('mobNoPick');
+    if(e.s==='mapa'){ try{ if(e.at && R[e.at] && st.view==='plano'){ const r=R[e.at]; e.at=null; framed=1; if(isFinite(r.lng) && isFinite(r.lat)){ vs=clampView({...vs, longitude:r.lng, latitude:r.lat, zoom:Math.max(vs.zoom,2.6)}, 'plano'); deckgl.setProps({initialViewState:{...vs, transitionDuration:0}}); } } else if(!framed && st.view==='plano'){ framed=1; const r=R[mainId(HOMEC)]; if(r){ vs=clampView({...vs, longitude:r.lng, latitude:Math.max(-20,Math.min(45,r.lat)), zoom:0.8}, 'plano'); deckgl.setProps({initialViewState:{...vs, transitionDuration:0}}); } } }catch(_){} }
     placeLegend(); drawBar(); if(e.s==='home') drawHome(); if(e.s==='temas') drawTemas(); if(e.s==='paises') drawPaises();
     if(e.s==='ficha'||e.s==='rank'||e.s==='leg'){ const r=$('side'); if(r && !e.keep) r.scrollTop=0; }
     if(e.s==='rank') setTimeout(()=>{ try{ const l=$('rkList'), L=$('legend'); if(cur()===e && l && !l.children.length && !(L&&L.querySelector('select.xpass'))){ e.s='mapa'; e.norank=1; show(); } }catch(_){} }, 1800);   /* mapa sem ranking por país (clima, rios): abre direto no mapa */
@@ -224,7 +231,7 @@ body.mob #langMenu.mobOpen{display:flex!important;position:fixed!important;left:
   bar.addEventListener('click', ev=>{ const b=ev.target.closest('[data-a],[data-f],[data-t],[data-v]'); if(!b) return; const a=b.dataset.a;
     if(b.dataset.v){ const e=cur(); if(b.disabled || e.s===b.dataset.v) return; e.s=b.dataset.v; e.mode=st.mode; return show(); }   /* troca de visão no mesmo lugar: o voltar continua indo para a lista de temas */
     if(a==='back') return back(); if(a==='y-') return goYear(st.year-1); if(a==='y+') return goYear(st.year+1);
-    if(a==='map') return push({s:'mapa', mode:st.mode}); if(a==='leg') return document.body.classList.toggle('lgopen');
+    if(a==='map') return push({s:'mapa', mode:st.mode, at:st.sel||null}); if(a==='leg') return document.body.classList.toggle('lgopen');
     if(a==='share'){ const u=location.href, tt=document.title; if(navigator.share) navigator.share({title:tt,url:u}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(u).then(()=>{ try{ toast(T('copied')); }catch(_){} }); return; }
     if(b.dataset.f!=null){ filt=b.dataset.f; drawBar(); afterRank(); const rb=$('side'); if(rb) rb.scrollTop=0; return; }
     if(b.dataset.t!=null){ const p=plan()[+b.dataset.t]; if(!p) return; const k=GROUPS[p.gs[0]][1][0], e=cur(); inner(()=>{ try{ if(k==='rel' && st.sel && R[st.sel]) st.relC=R[st.sel].iso; }catch(_){} setMode(k); }); e.mode=k; drawBar(); const r=$('side'); if(r) r.scrollTop=0; } });
@@ -233,7 +240,11 @@ body.mob #langMenu.mobOpen{display:flex!important;position:fixed!important;left:
 
   // ---------- ranking: filtro por continente ou bloco, posição nos dois recortes, país fixo
   function afterRank(){ if(cur().s!=='rank') return; const rb=$('rankBox'); if(!rb) return; const rows=[...rb.querySelectorAll('#rkList .rk[data-id]')];
-    const set= filt.startsWith('c')? CONT[+filt.slice(1)] : filt.startsWith('b:')? ((window.BLOCS||{})[filt.slice(2)]||[])[1] : null; let k=0;
+    const set0= filt.startsWith('c')? CONT[+filt.slice(1)] : filt.startsWith('b:')? ((window.BLOCS||{})[filt.slice(2)]||[])[1] : null, set= set0 && typeof set0.has!=='function'? new Set(set0) : set0; let k=0;
+    let isCat=false; try{ const m=MODE(st.mode); isCat= !!(m && m.type==='cat'); if(isCat){ const C={}; if(set) for(const iso in CREG){ if(!DATA.names[iso] || !set.has(iso)) continue; const v=val(mainId(iso), m.k); if(v!=null) C[v]=(C[v]||0)+1; }
+        rb.querySelectorAll('.rkc2').forEach(row=>{ const b=row.querySelector(':scope>b'); if(!b) return; if(row._n==null) row._n=b.textContent; const c= set? (C[row.dataset.rkc]||0) : null; b.textContent= set? c : row._n; row.classList.toggle('mobF', !!set); row.classList.toggle('mobHide', !!set && !c); });
+        rb.querySelectorAll('.rkcl .bkr[data-rkiso]').forEach(x=>x.classList.toggle('mobHide', !!set && !set.has(x.dataset.rkiso))); } }catch(_){}
+    try{ const L=$('legend'), sx=L&&L.querySelector('select.xpass'), np= !!(sx && !sx.value && !rows.length && !isCat && !rb.querySelector('#rkList .rk')); if(document.body.classList.contains('mobNoPick')!==np){ document.body.classList.toggle('mobNoPick', np); document.body.style.setProperty('--mbh', bar.offsetHeight+'px'); } }catch(_){}
     rows.forEach(row=>{ const n=row.querySelector('.n'); if(!n) return; if(row._w==null) row._w=n.textContent; const iso=isoOfRow(row), okk= !set || (iso && set.has(iso)); row.classList.toggle('mobHide', !okk);
       let mw=row.querySelector('.mw'); if(set && okk){ k++; n.textContent=k; if(!mw){ mw=document.createElement('span'); mw.className='mw'; const d=row.children[1]; if(d) d.appendChild(mw); } mw.textContent=row._w+'º '+T('inw'); } else { n.textContent=row._w; if(mw) mw.remove(); } });
     const mine=rows.find(r=>isoOfRow(r)===HOMEC && !r.classList.contains('mobHide'));
